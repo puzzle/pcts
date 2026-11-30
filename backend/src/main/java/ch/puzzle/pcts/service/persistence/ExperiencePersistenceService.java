@@ -22,4 +22,7 @@ public class ExperiencePersistenceService extends PersistenceBase<Experience, Ex
     public List<Experience> findAllByMember(Member member) {
         return repository.findAllByMember(member);
     }
+    public Experience getByIdIncludingDeleted(Long id) {
+        return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
+    }
 }
