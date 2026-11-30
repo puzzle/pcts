@@ -80,8 +80,8 @@ public class CalculationController {
     @Operation(summary = "Get a copy of a calculation")
     @ApiResponse(responseCode = "200", description = "A single calculation copy.", content = {
             @Content(mediaType = "application/json", schema = @Schema(implementation = CalculationInputDto.class)) })
-    @GetMapping("{id}/copy")
-    public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long id) {
-        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(id)));
+    @GetMapping("{id}/{roleId}/copy")
+    public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long id, @PathVariable Long roleId) {
+        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(id, roleId)));
     }
 }
