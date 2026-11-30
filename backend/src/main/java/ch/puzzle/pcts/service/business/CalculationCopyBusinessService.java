@@ -1,5 +1,11 @@
 package ch.puzzle.pcts.service.business;
 
+import static ch.puzzle.pcts.Constants.*;
+
+import ch.puzzle.pcts.dto.error.ErrorKey;
+import ch.puzzle.pcts.dto.error.FieldKey;
+import ch.puzzle.pcts.dto.error.GenericErrorDto;
+import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.certificatecalculation.CertificateCalculation;
 import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
@@ -8,10 +14,8 @@ import ch.puzzle.pcts.model.calculation.leadershipexperiencecalculation.Leadersh
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,18 +24,24 @@ public class CalculationCopyBusinessService {
     private final CalculationTemplateBusinessService calculationTemplateBusinessService;
     private final LeadershipExperienceBusinessService leadershipExperienceBusinessService;
     private final CertificateBusinessService certificateBusinessService;
+    private final MemberBusinessService memberBusinessService;
+    private final RoleBusinessService roleBusinessService;
 
     public CalculationCopyBusinessService(CalculationBusinessService calculationBusinessService,
                                           CalculationTemplateBusinessService calculationTemplateBusinessService,
                                           LeadershipExperienceBusinessService leadershipExperienceBusinessService,
-                                          CertificateBusinessService certificateBusinessService) {
+                                          CertificateBusinessService certificateBusinessService,
+                                          MemberBusinessService memberBusinessService,
+                                          RoleBusinessService roleBusinessService) {
         this.calculationBusinessService = calculationBusinessService;
         this.calculationTemplateBusinessService = calculationTemplateBusinessService;
         this.leadershipExperienceBusinessService = leadershipExperienceBusinessService;
         this.certificateBusinessService = certificateBusinessService;
+        this.memberBusinessService = memberBusinessService;
+        this.roleBusinessService = roleBusinessService;
     }
 
-    public Calculation getCopyById(Long id) {
+    public Calculation getCopyById(Long id, Long roleId) {
         if (id == null) {
             return null;
         }
@@ -44,7 +54,7 @@ public class CalculationCopyBusinessService {
 
         Member member = existingCalculation.getMember();
 
-        Role role = existingCalculation.getRole();
+        Role role = roleBusinessService.getById(roleId);
 
         List<LeadershipExperienceCalculation> leadershipCalculations = this
                 .fetchLeadershipexperienceCalculations(role, member);
@@ -64,6 +74,18 @@ public class CalculationCopyBusinessService {
         existingCalculation.setExperienceCalculations(experienceCalculations);
         existingCalculation.setDegreeCalculations(degreeCalculations);
         existingCalculation.setPoints(BigDecimal.ZERO);
+
+        Set<Role> memberRoles = memberBusinessService.getAllRolesByMemberId(member.getId());
+        if (!memberRoles.contains(role)) {
+            Map<FieldKey, String> attributes = Map
+                    .of(FieldKey.ENTITY, MEMBER, FieldKey.FIELD, "role", FieldKey.IS, role.getId().toString());
+
+            throw new PCTSException(HttpStatus.BAD_REQUEST,
+                                    List.of(new GenericErrorDto(ErrorKey.NOT_FOUND, attributes)));
+        }
+
+        existingCalculation.setRole(role);
+
         return existingCalculation;
     }
 
