@@ -6,8 +6,12 @@ import { CalculationModel } from './calculationDto';
 export const calculationTemplateResolver: ResolveFn<CalculationModel> = (route, state) => {
   const calculationService = inject(CalculationService);
 
+  const copyFrom: string | null = route.paramMap.get('copyFrom');
   const memberId: string | null = route.paramMap.get('id');
   const roleId: string | null = route.paramMap.get('roleId');
+  if (copyFrom !== null) {
+    return calculationService.copyCalculation(Number(copyFrom), Number(roleId));
+  }
 
   if (!memberId) {
     throw new Error('member id is missing in the route');
