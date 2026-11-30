@@ -36,53 +36,39 @@ public class CalculationCopyBusinessService {
             return null;
         }
 
-        Calculation calculation = calculationBusinessService.getById(id);
-        Calculation calculationTemplate = calculationTemplateBusinessService
-                .getCalculationTemplate(calculation.getMember().getId(), calculation.getRole().getId());
+        Calculation existingCalculation = calculationBusinessService.getById(id);
+        Calculation unratedCalculation = calculationTemplateBusinessService
+                .getCalculationTemplate(existingCalculation.getMember().getId(), existingCalculation.getRole().getId());
+        // Todo: replace the get Role call from existing Calculation with the id which
+        // gets transmitted from Frontend
 
-        Member member = calculation.getMember();
-        Role role = calculation.getRole();
+        Member member = existingCalculation.getMember();
 
-        calculation
-                .setDegreeCalculations(calculationTemplate.getDegreeCalculations().stream().map((degreeCalculation -> {
-                    Long degreeId = degreeCalculation.getDegree().getId();
-                    Optional<DegreeCalculation> first = calculation
-                            .getDegreeCalculations()
-                            .stream()
-                            .filter((degreeCalculation1 -> Objects
-                                    .equals(degreeCalculation1.getDegree().getId(), degreeId)))
-                            .findFirst();
-                    if (first.isEmpty()) {
-                        return degreeCalculation;
-                    }
-                    degreeCalculation.setComment(first.get().getComment());
-                    degreeCalculation.setRelevancies(first.get().getRelevancies());
-                    return degreeCalculation;
-                })).toList());
+        Role role = existingCalculation.getRole();
 
-        calculation
-                .setExperienceCalculations(calculationTemplate
-                        .getExperienceCalculations()
-                        .stream()
-                        .map((experienceCalculation -> {
-                            Long degreeId = experienceCalculation.getExperience().getId();
-                            Optional<ExperienceCalculation> first = calculation
-                                    .getExperienceCalculations()
-                                    .stream()
-                                    .filter((experienceCalculation1 -> Objects
-                                            .equals(experienceCalculation1.getExperience().getId(), degreeId)))
-                                    .findFirst();
-                            if (first.isEmpty()) {
-                                return experienceCalculation;
-                            }
-                            experienceCalculation.setComment(first.get().getComment());
-                            experienceCalculation.setRelevancy(first.get().getRelevancy());
-                            return experienceCalculation;
-                        }))
-                        .toList());
+        List<LeadershipExperienceCalculation> leadershipCalculations = this
+                .fetchLeadershipexperienceCalculations(role, member);
 
+        List<CertificateCalculation> certificateCalculations = this.fetchCertificateCalculations(member);
+
+        List<ExperienceCalculation> experienceCalculations = this
+                .transferExperienceRatings(unratedCalculation.getExperienceCalculations(),
+                                           existingCalculation.getExperienceCalculations());
+
+        List<DegreeCalculation> degreeCalculations = this
+                .transferDegreeRatings(unratedCalculation.getDegreeCalculations(),
+                                       existingCalculation.getDegreeCalculations());
+
+        existingCalculation.setLeadershipExperienceCalculations(leadershipCalculations);
+        existingCalculation.setCertificateCalculations(certificateCalculations);
+        existingCalculation.setExperienceCalculations(experienceCalculations);
+        existingCalculation.setDegreeCalculations(degreeCalculations);
+        existingCalculation.setPoints(BigDecimal.ZERO);
+        return existingCalculation;
+    }
+
+    private List<LeadershipExperienceCalculation> fetchLeadershipexperienceCalculations(Role role, Member member) {
         List<LeadershipExperienceCalculation> leadershipCalculations = new ArrayList<>();
-
         if (role.getIsManagement()) {
             leadershipCalculations = leadershipExperienceBusinessService
                     .findAllByMember(member)
@@ -93,16 +79,52 @@ public class CalculationCopyBusinessService {
                             .build())
                     .toList();
         }
+        return leadershipCalculations;
+    }
 
-        List<CertificateCalculation> certificateCalculations = certificateBusinessService
+    private List<CertificateCalculation> fetchCertificateCalculations(Member member) {
+        return certificateBusinessService
                 .findAllByMember(member)
                 .stream()
                 .map(certificate -> CertificateCalculation.Builder.builder().withCertificate(certificate).build())
                 .toList();
+    }
 
-        calculation.setLeadershipExperienceCalculations(leadershipCalculations);
-        calculation.setCertificateCalculations(certificateCalculations);
-        calculation.setPoints(BigDecimal.ZERO);
-        return calculation;
+    private List<ExperienceCalculation> transferExperienceRatings(List<ExperienceCalculation> unratedExperienceCalculations,
+                                                                  List<ExperienceCalculation> existingExperienceCalculations) {
+        return unratedExperienceCalculations.stream().map((ratedExperienceCalculation -> {
+            Long experienceId = ratedExperienceCalculation.getExperience().getId();
+            Optional<ExperienceCalculation> foundMatch = existingExperienceCalculations
+                    .stream()
+                    .filter((unratedExperienceCalculation -> Objects
+                            .equals(unratedExperienceCalculation.getExperience().getId(), experienceId)))
+                    .findFirst();
+            if (foundMatch.isEmpty()) {
+                return ratedExperienceCalculation;
+            }
+            ratedExperienceCalculation.setComment(foundMatch.get().getComment());
+            ratedExperienceCalculation.setRelevancy(foundMatch.get().getRelevancy());
+            return ratedExperienceCalculation;
+        })).toList();
+    }
+
+    private List<DegreeCalculation> transferDegreeRatings(List<DegreeCalculation> unratedDegreeCalculations,
+                                                          List<DegreeCalculation> existingDegreeCalculations) {
+        return unratedDegreeCalculations.stream().map((ratedDegreeCalculation -> {
+            Long degreeId = ratedDegreeCalculation.getDegree().getId();
+            Optional<DegreeCalculation> foundMatch = existingDegreeCalculations
+                    .stream()
+                    .filter((unratedDegreeCalculation -> Objects
+                            .equals(unratedDegreeCalculation.getDegree().getId(), degreeId)))
+                    .findFirst();
+
+            if (foundMatch.isEmpty()) {
+                return ratedDegreeCalculation;
+            }
+
+            ratedDegreeCalculation.setComment(foundMatch.get().getComment());
+            ratedDegreeCalculation.setRelevancies(foundMatch.get().getRelevancies());
+            return ratedDegreeCalculation;
+        })).toList();
     }
 }
