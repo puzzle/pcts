@@ -93,7 +93,7 @@ class LeadershipExperienceCalculationMapperTest {
     void shouldMapFromDto() {
         LeadershipExperience experience = createLeadershipExperience();
 
-        when(leadershipExperienceBusinessService.getById(EXPERIENCE_ID)).thenReturn(experience);
+        when(leadershipExperienceBusinessService.getByIdIncludingDeleted(EXPERIENCE_ID)).thenReturn(experience);
         when(dto.id()).thenReturn(null);
         when(dto.leadershipExperienceId()).thenReturn(EXPERIENCE_ID);
 
@@ -103,7 +103,7 @@ class LeadershipExperienceCalculationMapperTest {
         assertNull(result.getId());
         assertEquals(experience, result.getLeadershipExperience());
 
-        verify(leadershipExperienceBusinessService).getById(EXPERIENCE_ID);
+        verify(leadershipExperienceBusinessService).getByIdIncludingDeleted(EXPERIENCE_ID);
     }
 
     @DisplayName("Should map List<LeadershipExperienceCalculationInputDto> to List<LeadershipExperienceCalculation>")
@@ -111,12 +111,12 @@ class LeadershipExperienceCalculationMapperTest {
     void shouldMapListFromDto() {
         when(dto.id()).thenReturn(null);
         when(dto.leadershipExperienceId()).thenReturn(EXPERIENCE_ID);
-        when(leadershipExperienceBusinessService.getById(EXPERIENCE_ID))
+        when(leadershipExperienceBusinessService.getByIdIncludingDeleted(EXPERIENCE_ID))
                 .thenReturn(createLeadershipExperience());
 
         List<LeadershipExperienceCalculation> result = mapper.fromDto(List.of(dto));
 
         assertEquals(1, result.size());
-        verify(leadershipExperienceBusinessService).getById(EXPERIENCE_ID);
+        verify(leadershipExperienceBusinessService).getByIdIncludingDeleted(EXPERIENCE_ID);
     }
 }

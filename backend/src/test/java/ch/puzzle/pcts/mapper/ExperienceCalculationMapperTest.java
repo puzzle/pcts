@@ -93,7 +93,7 @@ class ExperienceCalculationMapperTest {
         Experience experience = createExperience();
         ExperienceCalculationInputDto input = createExperienceCalculationInputDto();
 
-        when(experienceBusinessService.getById(EXPERIENCE_ID)).thenReturn(experience);
+        when(experienceBusinessService.getByIdIncludingDeleted(EXPERIENCE_ID)).thenReturn(experience);
 
         ExperienceCalculation result = mapper.fromDto(input);
 
@@ -103,7 +103,7 @@ class ExperienceCalculationMapperTest {
         assertEquals(RELEVANCY, result.getRelevancy());
         assertEquals(COMMENT, result.getComment());
 
-        verify(experienceBusinessService).getById(EXPERIENCE_ID);
+        verify(experienceBusinessService).getByIdIncludingDeleted(EXPERIENCE_ID);
     }
 
     @DisplayName("Should map List<ExperienceCalculationInputDto> to List<ExperienceCalculation>")
@@ -112,11 +112,11 @@ class ExperienceCalculationMapperTest {
         Experience experience = createExperience();
         ExperienceCalculationInputDto input = createExperienceCalculationInputDto();
 
-        when(experienceBusinessService.getById(EXPERIENCE_ID)).thenReturn(experience);
+        when(experienceBusinessService.getByIdIncludingDeleted(EXPERIENCE_ID)).thenReturn(experience);
 
         List<ExperienceCalculation> result = mapper.fromDto(List.of(input));
 
         assertEquals(1, result.size());
-        verify(experienceBusinessService).getById(EXPERIENCE_ID);
+        verify(experienceBusinessService).getByIdIncludingDeleted(EXPERIENCE_ID);
     }
 }
