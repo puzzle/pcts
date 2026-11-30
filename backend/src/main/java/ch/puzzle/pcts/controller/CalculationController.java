@@ -6,6 +6,7 @@ import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.security.annotation.IsAdmin;
 import ch.puzzle.pcts.service.business.CalculationBusinessService;
+import ch.puzzle.pcts.service.business.CalculationCopyBusinessService;
 import ch.puzzle.pcts.service.business.CalculationTemplateBusinessService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,12 +26,15 @@ public class CalculationController {
     private final CalculationBusinessService businessService;
     private final CalculationTemplateBusinessService templateBusinessService;
     private final CalculationMapper mapper;
+    private final CalculationCopyBusinessService calculationCopyBusinessService;
 
     public CalculationController(CalculationBusinessService businessService,
-                                 CalculationTemplateBusinessService templateBusinessService, CalculationMapper mapper) {
+                                 CalculationTemplateBusinessService templateBusinessService, CalculationMapper mapper,
+                                 CalculationCopyBusinessService calculationCopyBusinessService) {
         this.businessService = businessService;
         this.templateBusinessService = templateBusinessService;
         this.mapper = mapper;
+        this.calculationCopyBusinessService = calculationCopyBusinessService;
     }
 
     @Operation(summary = "Get a calculation by ID")
@@ -76,8 +80,8 @@ public class CalculationController {
     @Operation(summary = "Get a copy of a calculation")
     @ApiResponse(responseCode = "200", description = "A single calculation copy.", content = {
             @Content(mediaType = "application/json", schema = @Schema(implementation = CalculationInputDto.class)) })
-    @GetMapping("{memberId}/{roleId}/copy")
-    public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long memberId, @PathVariable Long roleId) {
-        return ResponseEntity.ok(mapper.toDto(templateBusinessService.getCalculationTemplate(memberId, roleId)));
+    @GetMapping("{id}/copy")
+    public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long id) {
+        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(id)));
     }
 }
