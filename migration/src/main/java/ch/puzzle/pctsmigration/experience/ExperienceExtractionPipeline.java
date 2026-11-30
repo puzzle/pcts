@@ -3,6 +3,7 @@ package ch.puzzle.pctsmigration.experience;
 import ch.puzzle.pctsmigration.api.ExperienceService;
 import ch.puzzle.pctsmigration.api.ExperienceTypeService;
 import ch.puzzle.pctsmigration.api.MemberService;
+import ch.puzzle.pctsmigration.exception.MigrationException;
 import ch.puzzle.pctsmigration.extractor.ExtractionPipeline;
 import ch.puzzle.pctsmigration.ods.OdsParseConfig;
 import ch.puzzle.pctsmigration.service.MatchingService;
@@ -14,7 +15,13 @@ import java.util.function.Predicate;
 
 import org.openapitools.client.model.ExperienceInputDto;
 import org.openapitools.client.model.ExperienceTypeDto;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
+import ch.puzzle.pctsmigration.exception.Error;
+import ch.puzzle.pctsmigration.exception.MigrationException;
+import org.springframework.http.HttpStatusCode;
+
+import static org.apache.jena.vocabulary.DC_11.date;
 
 @Component
 public class ExperienceExtractionPipeline
@@ -54,7 +61,8 @@ public class ExperienceExtractionPipeline
                    - If the section or row title is "Internship", classify the entry exclusively as an internship (`INTERNSHIP`).
                    - If the section or row title is "Work Experience", classify the entry as either professional experience (`WORK_EXPERIENCE`) or a side/part-time job (`SIDE_JOB`).
                    - Always refer to the schema description of the `type` field to determine the exact classification criteria.
-
+                3. If the column "Tätigkeit/Job" is blank don't extract the experience.
+                4. A month is from the first day to the last day of the month. Consider the leap-year.
                 === Context ===
                 - Current date: %s
                 """
@@ -104,5 +112,19 @@ public class ExperienceExtractionPipeline
     @Override
     public void create(List<ExperienceInputDto> dtos) {
         this.experienceService.create(dtos);
+    }
+
+    @Override
+    public void additionalValidations(ExperienceWrapper result) {
+        result.items().forEach(aiResult -> {
+            if (aiResult.startDate().getDayOfMonth() != 1) {
+                throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
+                        "Start date must be the first day of the month: " + aiResult.startDate()));
+            }
+            if (aiResult.endDate() != null && aiResult.endDate().getDayOfMonth() != aiResult.endDate().lengthOfMonth()) {
+                throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
+                        "End date must be the last day of the month: " + aiResult.endDate()));
+            }
+        });
     }
 }

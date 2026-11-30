@@ -2,9 +2,9 @@ package ch.puzzle.pctsmigration.ods.model;
 
 import java.util.regex.Pattern;
 
-public record Cell(String text) {
+public record Cell(String text, String formula) {
 
-    public static final Cell EMPTY = new Cell("");
+    public static final Cell EMPTY = new Cell("", "");
 
     private static final Pattern PHANTOM_AND_NEWLINE_PATTERN = Pattern
             .compile("[\\u00A0\\u200B\\u200C\\u200D\\uFEFF\\r\\n]+");
@@ -13,7 +13,7 @@ public record Cell(String text) {
         text = text == null ? "" : text;
     }
 
-    public static Cell of(String rawText) {
+    public static Cell of(String rawText, String formula) {
         if (rawText == null) {
             return EMPTY;
         }
@@ -23,7 +23,7 @@ public record Cell(String text) {
             return EMPTY;
         }
 
-        return new Cell(cleaned);
+        return new Cell(cleaned, formula);
     }
 
     public boolean isEmpty() {

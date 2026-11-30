@@ -40,8 +40,7 @@ public class MarkdownSheetFormatter {
         String formattedCells = row
                 .cells()
                 .stream()
-                .map(Cell::text)
-                .map(text -> text.replace("|", "\\|"))
+                .map(this::formatCell)
                 .collect(Collectors.joining(" | ", "| ", " |\n"));
         sb.append(formattedCells);
     }
@@ -50,5 +49,16 @@ public class MarkdownSheetFormatter {
         sb.append("|");
         sb.repeat(" --- |", Math.max(0, colCount));
         sb.append("\n");
+    }
+
+    private String formatCell(Cell cell) {
+        String text = cell.text().replace("|", "\\|");
+        String formula = cell.formula();
+
+        if (formula == null || formula.isBlank()) {
+            return text;
+        }
+
+        return text + " (" + formula.replace("|", "\\|") + ")";
     }
 }

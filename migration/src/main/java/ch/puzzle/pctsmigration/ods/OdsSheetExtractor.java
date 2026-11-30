@@ -66,6 +66,6 @@ public class OdsSheetExtractor {
             return Cell.EMPTY;
         }
         OdfTableCell odfCell = odfRow.getCellByIndex(colIndex);
-        return odfCell == null ? Cell.EMPTY : Cell.of(odfCell.getDisplayText());
+        return odfCell == null ? Cell.EMPTY : Cell.of(odfCell.getDisplayText(), odfCell.getFormula());
     }
 }
