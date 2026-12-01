@@ -272,7 +272,7 @@ importers:
         version: 22.3.0(@angular/compiler@22.3.0)(typescript@6.0.3)
       '@cspell/dict-de-ch':
         specifier: ^1.3.2
-        version: 1.3.3
+        version: 1.3.4
       '@cspell/eslint-plugin':
         specifier: ^10.0.0
         version: 10.5.2(eslint@10.15.0(supports-color@8.1.1))
@@ -280,8 +280,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.1(eslint@10.15.0(supports-color@8.1.1))
       '@html-eslint/eslint-plugin':
-        specifier: ^0.68.0
-        version: 0.68.0(eslint@10.15.0(supports-color@8.1.1))
+        specifier: ^0.69.0
+        version: 0.69.0(eslint@10.15.0(supports-color@8.1.1))
       '@stylistic/eslint-plugin':
         specifier: ^5.2.3
         version: 5.10.0(eslint@10.15.0(supports-color@8.1.1))
@@ -299,13 +299,13 @@ importers:
         version: 22.8.0(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)
       cypress:
         specifier: ^16.0.0
-        version: 16.3.0
+        version: 16.4.0
       eslint:
         specifier: ^10.0.0
         version: 10.15.0(supports-color@8.1.1)
       eslint-config-prettier:
         specifier: ^10.1.8
-        version: 10.1.8(eslint@10.15.0(supports-color@8.1.1))
+        version: 10.1.9(eslint@10.15.0(supports-color@8.1.1))
       eslint-plugin-check-file:
         specifier: ^3.0.0
         version: 3.3.2(eslint@10.15.0(supports-color@8.1.1))
@@ -314,7 +314,7 @@ importers:
         version: 3.4.2(eslint@10.15.0(supports-color@8.1.1))
       eslint-plugin-prettier:
         specifier: ^5.5.4
-        version: 5.5.7(eslint-config-prettier@10.1.8(eslint@10.15.0(supports-color@8.1.1)))(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)
+        version: 5.5.7(eslint-config-prettier@10.1.9(eslint@10.15.0(supports-color@8.1.1)))(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1)
       jasmine-core:
         specifier: ~7.0.0
         version: 7.0.2
@@ -894,8 +894,8 @@ packages:
   '@cspell/dict-data-science@2.0.17':
     resolution: {integrity: sha512-6KuM1tXc1PROGu2VJjRMIkFI3lf/1c3ReFqbjV148m5w8SwNVej4Jp6nJa2f64xyaR5Z+LSRTr5RvDDJVovP8A==}
 
-  '@cspell/dict-de-ch@1.3.3':
-    resolution: {integrity: sha512-51vayuM5noCwFkkizoph/hesjL1zXqX3zcHsYwTSNUM4NwbLm6KMx2XnNskJvEEEj0kM6tz4Gv+YfvGlWwQGpQ==}
+  '@cspell/dict-de-ch@1.3.4':
+    resolution: {integrity: sha512-qGXhBOaQXDYrjKVNzCdOappRP5pZqMLkwj1Sf7mKa6WImuK81rxNoa2kTvdWCmyMUeVWBceHvFcYQccviB5Nqg==}
 
   '@cspell/dict-django@4.1.7':
     resolution: {integrity: sha512-94LIxiF/StBTxDkmBhi1eoOX9D/B7gk6pabBvIZFh0gmREAU6ESqU2Wv/RfGARdueMQMPfOJka+vbtL4yKv0oA==}
@@ -1350,27 +1350,27 @@ packages:
   '@harperfast/extended-iterable@1.0.3':
     resolution: {integrity: sha512-sSAYhQca3rDWtQUHSAPeO7axFIUJOI6hn1gjRC5APVE1a90tuyT8f5WIgRsFhhWA7htNkju2veB9eWL6YHi/Lw==}
 
-  '@html-eslint/core@0.68.0':
-    resolution: {integrity: sha512-u3HioqcKIH6dVQp2uulmpcuUqgKLqiuOWyHAl7hV4hIUkuJ3ge7vEUwPoWvNRbfy3aWOMygttokdGxL5q9YFIg==}
+  '@html-eslint/core@0.69.0':
+    resolution: {integrity: sha512-iRKWw9NADbJ4nyZSPKQOlLrWail1cPHFRzTTfYKID9YCkIEwfSFdWOAS+dxL2pG7XcU+XBufvouYZQaJ+L5K8Q==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@html-eslint/eslint-plugin@0.68.0':
-    resolution: {integrity: sha512-fiR8UTYBr4+fGftEG1u+tT3AiuOSowvSZbsY4tLcMl9hOuFzquHw4BIaFFlV3xTeqF5Y0M69aPJoEhFJUkQyog==}
+  '@html-eslint/eslint-plugin@0.69.0':
+    resolution: {integrity: sha512-YJo4rF+lwzXXgPyf7Pq/H0qsW0VkOq52dUqhXyP3K+OHc/h84MzR2kZBF2SqbEXNLjGJGd0kv1upLHGA4OQiXQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: '>=8.0.0 || ^10.0.0-0'
 
-  '@html-eslint/parser@0.68.0':
-    resolution: {integrity: sha512-X22bU2qzEpzPI0bHtnfXzoUS8q/It/DNycJnIdsPzBDXcly+PItV5AJU4nm/+9FZCXSE3IZJvORRCTuvvpV8Bg==}
+  '@html-eslint/parser@0.69.0':
+    resolution: {integrity: sha512-ueODnrY9N0I5pglHOXY+X3nvwh9FAbkXS7XTrGNUpk+TQW5AIbcpj8DR8KnzM/0Of0/lBdYtxXB6lgyIsKqy1A==}
 
-  '@html-eslint/template-parser@0.68.0':
-    resolution: {integrity: sha512-zLgikGAF7izvrvUefy5EBEl6WpM0sTN9xzldwp7UgkkjR+zaFvqi9YsOWj+Y7Tu3XMXI0d7Gxv7PPPumVmJTuw==}
+  '@html-eslint/template-parser@0.69.0':
+    resolution: {integrity: sha512-vNxrx7B9lLom4K7vrCQzzbIaspdOa+M30NW8yRVnowKRvHMsLR9Qw3OZ6LhUynNQ8QdrhXT9e8AoXZstSHZv7A==}
 
-  '@html-eslint/template-syntax-parser@0.68.0':
-    resolution: {integrity: sha512-qbIF3MqmRckg6pXhwY/Ytxnb0eOoq5LPVt9wq8N4UBQHxL2z4cF407FHAiLNhpy8DO4AJUQbI6IZzhN8fHkvPA==}
+  '@html-eslint/template-syntax-parser@0.69.0':
+    resolution: {integrity: sha512-ZinGi4xjgM1evokVb7qVvaJGbpgspw7qSajSyFopl5CN61awDSYD2V0mlhJcqy4DTO+SZDdm47f9y1D5ru5EKg==}
 
-  '@html-eslint/types@0.68.0':
-    resolution: {integrity: sha512-FW+FjFHp/w1V4uZ0us7keR6mAA+WGh6OsHvJ+Kzy8aBeogyOapDPEMT+zkXSsiJ+V9maJ6umqG20BXcs2y6lsw==}
+  '@html-eslint/types@0.69.0':
+    resolution: {integrity: sha512-7UWvjxcvXLwFWNm/QL2ZgeQbDsAQmX7DHmfQ4sAf/rlKyRtEzdEhVYVmIPU94VInMmLUXiT60ewy0RY8R3bPxg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3246,8 +3246,8 @@ packages:
   custom-event@1.0.1:
     resolution: {integrity: sha512-GAj5FOq0Hd+RsCGVJxZuKaIDXDf3h6GQoNEjFgbLLI/trgtavwUbSnZ5pVfg27DVCaWjIohryS0JFwIJyT2cMg==}
 
-  cypress@16.3.0:
-    resolution: {integrity: sha512-h5qq6G9wgNEMWEUFejeBwj7fzwJljrO54n3wAa7yW2Q/8ORnkq4tQBqUhY4g9UM5uOazKmr4ay8YcKi+SJJ1ng==}
+  cypress@16.4.0:
+    resolution: {integrity: sha512-Y1ZmU9RSUEjCiLFQFH7G3NZdD+EpJ3mD0R/oxzF6YO++38U4YeOXx2hHBRsRub7VvPCETkRP8FuZw2ncJt2t7Q==}
     engines: {node: ^22.0.0 || ^24.0.0 || >=26.0.0}
     hasBin: true
 
@@ -3493,8 +3493,8 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  eslint-config-prettier@10.1.8:
-    resolution: {integrity: sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==}
+  eslint-config-prettier@10.1.9:
+    resolution: {integrity: sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -3867,8 +3867,8 @@ packages:
   html-escaper@2.0.2:
     resolution: {integrity: sha512-H2iMtd0I4Mt5eYiapRdIDjp+XzelXQ0tFE4JS7YFwFevXXMmOp9myNrUvCg0D6ws8iqkRPBfKHgbwig1SmlLfg==}
 
-  html-standard@0.0.13:
-    resolution: {integrity: sha512-6oNfW3c1t44O7jVXu0tp4E5MbHifWlXrHlZBPt6y7vFdgLOUUh8hyzoRhfUgozlBUK6oLLYhqP1uIqbZ8ggcBA==}
+  html-standard@0.0.14:
+    resolution: {integrity: sha512-n13hx2WxkTyMJMX63ZRgx8bNuPeplezhXo6vWITmgt1PguHbenOH7bj7T546nAh10gYvkyquCzXgQ7mxxoRIWQ==}
 
   htmlparser2@12.0.0:
     resolution: {integrity: sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==}
@@ -5630,9 +5630,6 @@ packages:
   vscode-css-languageservice@6.3.10:
     resolution: {integrity: sha512-eq5N9Er3fC4vA9zd9EFhyBG90wtCCuXgRSpAndaOgXMh1Wgep5lBgRIeDgjZBW9pa+332yC9+49cZMW8jcL3MA==}
 
-  vscode-languageserver-textdocument@1.0.15:
-    resolution: {integrity: sha512-Gsfr9S8LU3S6885cS+NaleasJ0n3V5y/SOTqHCifQiXWFw3G9w9/YItDfwHrlCz+dSZWWZ8ilYVMcJe7Sz7Sxw==}
-
   vscode-languageserver-textdocument@1.0.16:
     resolution: {integrity: sha512-qeNEuOi9a3qkqRf7Gfez2WL2VwlBTLCNekHBGO9kxPVUp9XuY15yfTJ9jwvOwKI0I2MhUUfZq95NSp+LK1CLQg==}
 
@@ -6555,7 +6552,7 @@ snapshots:
 
   '@cspell/dict-data-science@2.0.17': {}
 
-  '@cspell/dict-de-ch@1.3.3': {}
+  '@cspell/dict-de-ch@1.3.4': {}
 
   '@cspell/dict-django@4.1.7': {}
 
@@ -6906,40 +6903,40 @@ snapshots:
   '@harperfast/extended-iterable@1.0.3':
     optional: true
 
-  '@html-eslint/core@0.68.0':
+  '@html-eslint/core@0.69.0':
     dependencies:
-      '@html-eslint/types': 0.68.0
-      html-standard: 0.0.13
+      '@html-eslint/types': 0.69.0
+      html-standard: 0.0.14
 
-  '@html-eslint/eslint-plugin@0.68.0(eslint@10.15.0(supports-color@8.1.1))':
+  '@html-eslint/eslint-plugin@0.69.0(eslint@10.15.0(supports-color@8.1.1))':
     dependencies:
       '@eslint/plugin-kit': 0.4.1
-      '@html-eslint/core': 0.68.0
-      '@html-eslint/parser': 0.68.0
-      '@html-eslint/template-parser': 0.68.0
-      '@html-eslint/template-syntax-parser': 0.68.0
-      '@html-eslint/types': 0.68.0
+      '@html-eslint/core': 0.69.0
+      '@html-eslint/parser': 0.69.0
+      '@html-eslint/template-parser': 0.69.0
+      '@html-eslint/template-syntax-parser': 0.69.0
+      '@html-eslint/types': 0.69.0
       '@rviscomi/capo.js': 2.2.0
       eslint: 10.15.0(supports-color@8.1.1)
-      html-standard: 0.0.13
+      html-standard: 0.0.14
 
-  '@html-eslint/parser@0.68.0':
+  '@html-eslint/parser@0.69.0':
     dependencies:
-      '@html-eslint/template-syntax-parser': 0.68.0
-      '@html-eslint/types': 0.68.0
+      '@html-eslint/template-syntax-parser': 0.69.0
+      '@html-eslint/types': 0.69.0
       css-tree: 3.2.1
       es-html-parser: 0.3.2
 
-  '@html-eslint/template-parser@0.68.0':
+  '@html-eslint/template-parser@0.69.0':
     dependencies:
-      '@html-eslint/types': 0.68.0
+      '@html-eslint/types': 0.69.0
       es-html-parser: 0.3.2
 
-  '@html-eslint/template-syntax-parser@0.68.0':
+  '@html-eslint/template-syntax-parser@0.69.0':
     dependencies:
-      '@html-eslint/types': 0.68.0
+      '@html-eslint/types': 0.69.0
 
-  '@html-eslint/types@0.68.0':
+  '@html-eslint/types@0.69.0':
     dependencies:
       '@types/css-tree': 2.3.11
       '@types/estree': 1.0.9
@@ -8526,7 +8523,7 @@ snapshots:
   cli-truncate@5.2.0:
     dependencies:
       slice-ansi: 8.0.0
-      string-width: 8.2.2
+      string-width: 8.3.0
 
   cli-truncate@6.2.0:
     dependencies:
@@ -8699,7 +8696,7 @@ snapshots:
 
   custom-event@1.0.1: {}
 
-  cypress@16.3.0:
+  cypress@16.4.0:
     dependencies:
       '@cypress/request': 4.0.1
       '@cypress/xvfb': 1.2.4(supports-color@8.1.1)
@@ -8961,7 +8958,7 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-config-prettier@10.1.8(eslint@10.15.0(supports-color@8.1.1)):
+  eslint-config-prettier@10.1.9(eslint@10.15.0(supports-color@8.1.1)):
     dependencies:
       eslint: 10.15.0(supports-color@8.1.1)
 
@@ -8992,14 +8989,14 @@ snapshots:
     transitivePeerDependencies:
       - '@eslint/json'
 
-  eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.1.8(eslint@10.15.0(supports-color@8.1.1)))(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1):
+  eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.1.9(eslint@10.15.0(supports-color@8.1.1)))(eslint@10.15.0(supports-color@8.1.1))(prettier@3.10.1):
     dependencies:
       eslint: 10.15.0(supports-color@8.1.1)
       prettier: 3.10.1
       prettier-linter-helpers: 1.0.1
       synckit: 0.12.3
     optionalDependencies:
-      eslint-config-prettier: 10.1.8(eslint@10.15.0(supports-color@8.1.1))
+      eslint-config-prettier: 10.1.9(eslint@10.15.0(supports-color@8.1.1))
 
   eslint-scope@9.1.2:
     dependencies:
@@ -9376,10 +9373,10 @@ snapshots:
 
   html-escaper@2.0.2: {}
 
-  html-standard@0.0.13:
+  html-standard@0.0.14:
     dependencies:
       vscode-css-languageservice: 6.3.10
-      vscode-languageserver-textdocument: 1.0.15
+      vscode-languageserver-textdocument: 1.0.16
 
   htmlparser2@12.0.0:
     dependencies:
@@ -11357,11 +11354,9 @@ snapshots:
   vscode-css-languageservice@6.3.10:
     dependencies:
       '@vscode/l10n': 0.0.18
-      vscode-languageserver-textdocument: 1.0.15
+      vscode-languageserver-textdocument: 1.0.16
       vscode-languageserver-types: 3.17.5
       vscode-uri: 3.2.0
-
-  vscode-languageserver-textdocument@1.0.15: {}
 
   vscode-languageserver-textdocument@1.0.16: {}
 
