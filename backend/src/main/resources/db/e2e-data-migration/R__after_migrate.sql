@@ -235,3 +235,13 @@ VALUES
     (4, 3),
     (17, 4),
     (18, 4);
+
+INSERT INTO member_role
+(member_id, role_id)
+VALUES
+    (1, 1),
+    (2, 2),
+    (3, 3),
+    (4, 4),
+    (1, 5),
+    (8, 1);
