@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  *            extraction
  */
 public record OdsParseConfig(Predicate<String> tableNameConvention, String startMarker,
-        Map<String, List<String>> splitMarkersBySheet, boolean shouldCutOffCalcColumn) {
+        Map<String, List<String>> splitMarkersBySheet, boolean shouldCutOffCalcColumn, boolean withFormula) {
     public OdsParseConfig {
         Objects.requireNonNull(tableNameConvention, "tableNameConvention must not be null");
         splitMarkersBySheet = sanitizeSplitMarkers(splitMarkersBySheet);
@@ -45,7 +45,7 @@ public record OdsParseConfig(Predicate<String> tableNameConvention, String start
      *            extraction
      */
     public OdsParseConfig(Predicate<String> tableNameConvention, String startMarker, boolean shouldCutOffCalcColumn) {
-        this(tableNameConvention, startMarker, Map.of(), shouldCutOffCalcColumn);
+        this(tableNameConvention, startMarker, Map.of(), shouldCutOffCalcColumn, false);
     }
 
     /**

@@ -18,10 +18,6 @@ import org.openapitools.client.model.ExperienceTypeDto;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import ch.puzzle.pctsmigration.exception.Error;
-import ch.puzzle.pctsmigration.exception.MigrationException;
-import org.springframework.http.HttpStatusCode;
-
-import static org.apache.jena.vocabulary.DC_11.date;
 
 @Component
 public class ExperienceExtractionPipeline
@@ -97,7 +93,7 @@ public class ExperienceExtractionPipeline
     public OdsParseConfig odsSheetParseConfig() {
         Predicate<String> isMatchingConvention = tableName -> tableName.equals("Berufserfahrung");
 
-        return new OdsParseConfig(isMatchingConvention, null, Map.of("Berufserfahrung", List.of("Praktika")), false);
+        return new OdsParseConfig(isMatchingConvention, null, Map.of("Berufserfahrung", List.of("Praktika")), false, true);
     }
 
     @Override
@@ -141,14 +137,22 @@ public class ExperienceExtractionPipeline
     @Override
     public void additionalValidations(ExperienceWrapper result) {
         result.items().forEach(aiResult -> {
-            if (aiResult.startDate().getDayOfMonth() != 1) {
-                throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
-                        "Start date must be the first day of the month: " + aiResult.startDate()));
-            }
-            if (aiResult.endDate() != null && aiResult.endDate().getDayOfMonth() != aiResult.endDate().lengthOfMonth()) {
-                throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
-                        "End date must be the last day of the month: " + aiResult.endDate()));
-            }
+            validateStartDate(aiResult.startDate());
+            validateEndDate(aiResult.endDate());
         });
+    }
+
+    private void validateStartDate(LocalDate startDate) {
+        if (startDate.getDayOfMonth() != 1) {
+            throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
+                    "Start date must be the first day of the month: " + startDate));
+        }
+    }
+
+    private void validateEndDate(LocalDate endDate) {
+        if (endDate != null && endDate.getDayOfMonth() != endDate.lengthOfMonth()) {
+            throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
+                    "End date must be the last day of the month: " + endDate));
+        }
     }
 }

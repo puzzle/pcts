@@ -46,26 +46,30 @@ public class OdsSheetExtractor {
         for (int r = 0; r < rowCount && !collector.isDone(); r++) {
             OdfTableRow odfRow = table.getRowByIndex(r);
             if (odfRow != null) {
-                collector.accept(extractRow(odfRow, colCount, config.shouldCutOffCalcColumn()));
+                collector.accept(extractRow(odfRow, colCount, config));
             }
         }
 
         return new Sheet(table.getTableName(), collector.collectedRows());
     }
 
-    private Row extractRow(OdfTableRow odfRow, int colCount, boolean shouldCutOffCalcColumn) {
+    private Row extractRow(OdfTableRow odfRow, int colCount, OdsParseConfig config) {
         List<Cell> cells = IntStream
                 .range(0, colCount)
-                .mapToObj(colIndex -> extractCell(odfRow, colIndex, shouldCutOffCalcColumn))
+                .mapToObj(colIndex -> extractCell(odfRow, colIndex, config))
                 .toList();
         return new Row(cells);
     }
 
-    private Cell extractCell(OdfTableRow odfRow, int colIndex, boolean shouldCutOffCalcColumn) {
-        if (shouldCutOffCalcColumn && colIndex == CALCULATION_COLUMN_INDEX) {
+    private Cell extractCell(OdfTableRow odfRow, int colIndex, OdsParseConfig config) {
+        if (config.shouldCutOffCalcColumn() && colIndex == CALCULATION_COLUMN_INDEX) {
             return Cell.EMPTY;
         }
         OdfTableCell odfCell = odfRow.getCellByIndex(colIndex);
-        return odfCell == null ? Cell.EMPTY : Cell.of(odfCell.getDisplayText(), odfCell.getFormula());
+        String formula = "";
+        if (config.withFormula()) {
+            formula = odfCell.getFormula();
+        }
+        return odfCell == null ? Cell.EMPTY : Cell.of(odfCell.getDisplayText(), formula);
     }
 }
