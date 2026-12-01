@@ -64,4 +64,35 @@ describe('MemberOverviewComponent', () => {
     memberDetailPage.assertRoleWithPoints('Administrator', '7.50');
     memberDetailPage.assertRoleWithPoints('Intern', '4.55');
   });
+
+  it('should display 3 points button in role tab', () => {
+    memberDetailPage.switchTab('Administrator');
+    cy.getByTestId('generic-table')
+      .should('include.text', 'more_vert');
+  });
+
+  it('should navigate on copy to another role click', () => {
+    cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/copy/**')
+      .as('copyRequest');
+
+    memberDetailPage.switchTab('Administrator');
+    cy.getByTestId('copy-button')
+      .first()
+      .click();
+    cy.getByTestId('role-menu-trigger')
+      .click();
+    cy.getByTestId('role-button')
+      .contains('Administrator')
+      .click();
+
+    cy.wait('@copyRequest')
+      .then((interception) => {
+        expect(interception.response?.statusCode).to.eq(200);
+      });
+
+    cy.url()
+      .should('include', '/calculation/new/');
+    cy.url()
+      .should('include', '?copyFrom=');
+  });
 });
