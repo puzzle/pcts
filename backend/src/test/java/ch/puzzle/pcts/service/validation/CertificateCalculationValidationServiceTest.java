@@ -14,6 +14,7 @@ import ch.puzzle.pcts.model.certificatetype.CertificateType;
 import ch.puzzle.pcts.model.member.EmploymentState;
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.organisationunit.OrganisationUnit;
+import ch.puzzle.pcts.service.persistence.CertificatePersistenceService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +42,11 @@ class CertificateCalculationValidationServiceTest
     private static final String CERTIFICATE_NAME = "Certificate A";
     private static final String ORGANISATION_UNIT_NAME = "Organisation Unit";
 
+    private final CertificatePersistenceService certificatePersistenceService = mock(CertificatePersistenceService.class);
+
     @Override
     CertificateCalculationValidationService getService() {
-        return new CertificateCalculationValidationService();
+        return new CertificateCalculationValidationService(certificatePersistenceService);
     }
 
     @Override

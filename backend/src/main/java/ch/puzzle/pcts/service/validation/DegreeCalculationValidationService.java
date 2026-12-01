@@ -7,6 +7,7 @@ import ch.puzzle.pcts.dto.error.FieldKey;
 import ch.puzzle.pcts.dto.error.GenericErrorDto;
 import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
+import ch.puzzle.pcts.service.persistence.DegreePersistenceService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +16,18 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DegreeCalculationValidationService extends CalculationChildValidationBase<DegreeCalculation> {
+    private final DegreePersistenceService degreePersistenceService;
+
+    public DegreeCalculationValidationService(DegreePersistenceService degreePersistenceService) {
+        this.degreePersistenceService = degreePersistenceService;
+    }
+
     @Override
     public void validateOnCreate(DegreeCalculation model) {
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
         validateWeightsForCalculation(model);
+        validateDegreeDeleted(model);
     }
 
     @Override
@@ -39,6 +47,21 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
 
     public void validateMemberForCalculation(DegreeCalculation model) {
         validateMemberMatchesCalculation(model, DEGREE, calculationChild -> calculationChild.getDegree().getMember());
+    }
+
+    public void validateDegreeDeleted(DegreeCalculation model) {
+        if (degreePersistenceService.isDeleted(model.getDegree().getId())) {
+            GenericErrorDto error = new GenericErrorDto(ErrorKey.NOT_FOUND,
+                                                        Map
+                                                                .of(FieldKey.ENTITY,
+                                                                    EXPERIENCE,
+                                                                    FieldKey.FIELD,
+                                                                    "deletedAt",
+                                                                    FieldKey.IS,
+                                                                    "NOT_NULL"));
+
+            throw new PCTSException(HttpStatus.BAD_REQUEST, List.of(error));
+        }
     }
 
     public void validateWeightsForCalculation(DegreeCalculation model) {
