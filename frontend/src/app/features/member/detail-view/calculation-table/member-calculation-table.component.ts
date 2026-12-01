@@ -6,11 +6,16 @@ import { ScopedTranslationPipe } from '../../../../shared/pipes/scoped-translati
 import { rxResource } from '@angular/core/rxjs-interop';
 import { getCalculationTable } from '../cv/member-detail-cv-table-definition';
 import { Router } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
 import { CalculationModel } from '../../../calculations/calculationDto';
 import { CalculationFormComponent } from '../../../calculations/calculation-form/calculation-form.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { HintBoxComponent } from '../../../../shared/hint-box/hint-box.component';
 import { DatePipe } from '@angular/common';
+import { ColumnTemplateDirective } from '../../../../shared/generic-table/column-template/column-template.directive';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatIcon } from '@angular/material/icon';
+import { RoleModel } from '../../../roles/RoleModel';
 
 @Component({
   selector: 'app-member-calculation-table',
@@ -18,6 +23,12 @@ import { DatePipe } from '@angular/common';
     GenericTableComponent,
     CrudButtonComponent,
     ScopedTranslationPipe,
+    ColumnTemplateDirective,
+    MatIconButton,
+    MatMenuTrigger,
+    MatIcon,
+    MatMenu,
+    MatMenuItem
     CalculationFormComponent,
     HintBoxComponent,
     DatePipe
@@ -34,6 +45,8 @@ export class MemberCalculationTableComponent {
   memberId = input.required<number>();
 
   roleId = input<number>();
+
+  roles = input<RoleModel[]>([]);
 
   calculationsResource = rxResource({
     params: () => ({ memberId: this.memberId(),

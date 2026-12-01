@@ -30,7 +30,8 @@ export class CalculationService {
     return this.httpClient.post<CalculationModel>(`${this.API_URL}`, toCalculationInputDto(calculation));
   }
 
-  copyCalculation(calculationId: number): Observable<CalculationDto> {
-    return this.httpClient.get<CalculationDto>(`${this.API_URL}/${calculationId}/copy`);
+  copyCalculation(calculationId: number, roleId: number): Observable<CalculationModel> {
+    return this.httpClient.get<CalculationDto>(`${this.API_URL}/copy/${calculationId}/${roleId}`)
+      .pipe(map((calculationDto) => toCalculationModel(calculationDto)));
   }
 }
