@@ -70,4 +70,21 @@ describe('CalculationService', () => {
       req.flush(mockCalculation);
     });
   });
+
+  describe('Copy Calculation endpoint', () => {
+    it('should call httpClient.get with the correct URL and return the copied Calculation', () => {
+      const mockCalculation: CalculationModel = calculationModel1;
+
+      service.copyCalculation(1, 1)
+        .subscribe((calc) => {
+          expect(calc)
+            .toEqual(mockCalculation);
+        });
+
+      const req = httpMock.expectOne(`${API_URL}/copy/${calculationModel1.id}/${1}`);
+      expect(req.request.method)
+        .toBe('GET');
+      req.flush(mockCalculation);
+    });
+  });
 });
