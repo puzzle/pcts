@@ -137,6 +137,7 @@ describe('MemberDetailViewComponent (Jest)', () => {
   });
 
   it('loads the member overview and role points', () => {
+    const roles = rolePointsList1.map((rolepoint) => rolepoint.role);
     expect(memberServiceMock.getMemberOverviewByMemberId)
       .toHaveBeenCalledWith(1);
     expect(memberServiceMock.getPointsForActiveCalculationsForRoleByMemberId)
@@ -155,6 +156,8 @@ describe('MemberDetailViewComponent (Jest)', () => {
 
     expect(component.rolePointsResource.value())
       .toEqual(rolePointsList1);
+    expect(component.roles())
+      .toEqual(roles);
   });
 
   it('updates tab index via router navigation', () => {
