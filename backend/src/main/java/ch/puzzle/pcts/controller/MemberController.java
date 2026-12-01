@@ -4,7 +4,6 @@ import ch.puzzle.pcts.dto.calculation.CalculationDto;
 import ch.puzzle.pcts.dto.calculation.RolePointDto;
 import ch.puzzle.pcts.dto.member.MemberDto;
 import ch.puzzle.pcts.dto.member.MemberInputDto;
-import ch.puzzle.pcts.dto.role.RoleDto;
 import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.mapper.MemberMapper;
 import ch.puzzle.pcts.mapper.RoleMapper;
@@ -25,7 +24,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.parameters.P;
@@ -41,7 +39,8 @@ public class MemberController {
     private final MemberBusinessService service;
     private final RoleMapper roleMapper;
 
-    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service, RoleMapper roleMapper) {
+    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service,
+                            RoleMapper roleMapper) {
         this.mapper = mapper;
         this.calculationMapper = calculationMapper;
         this.service = service;
@@ -124,15 +123,5 @@ public class MemberController {
     public ResponseEntity<MemberDto> getMyself() {
         Member member = service.getLoggedInMember();
         return ResponseEntity.ok(mapper.toDto(member));
-    }
-
-    @Operation(summary = "Get all roles fulfilled by member")
-    @ApiResponse(responseCode = "200", description = "All roles a member fulfilles", content = {
-            @Content(mediaType = "application/json", schema = @Schema(implementation = RoleDto.class)) })
-    @GetMapping("roles/{memberId}")
-    @IsAdminOrOwner
-    public ResponseEntity<Set<RoleDto>> getAllRolesByMemberId(@PathVariable Long memberId) {
-        Set<Role> roles = service.getAllRolesByMemberId(memberId);
-        return ResponseEntity.ok(roleMapper.toDto(roles));
     }
 }

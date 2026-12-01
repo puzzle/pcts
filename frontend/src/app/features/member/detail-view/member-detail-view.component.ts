@@ -35,6 +35,8 @@ import {
 import { MemberService } from '../member.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ExperienceOverviewModel } from './cv/experience-overview.model';
+import { MatButton } from '@angular/material/button';
+import { RolePointsModel } from './RolePointsModel';
 
 @Component({
   selector: 'app-member-detail-view',
@@ -48,7 +50,8 @@ import { ExperienceOverviewModel } from './cv/experience-overview.model';
     MatTab,
     TranslationScopeDirective,
     MemberCalculationTableComponent,
-    ShowIfAdminDirective
+    ShowIfAdminDirective,
+    MatButton
   ],
   templateUrl: './member-detail-view.component.html',
   styleUrls: ['./member-detail-view.component.scss']
@@ -91,6 +94,11 @@ export class MemberDetailViewComponent {
     stream: ({ params: id }) => this.memberService.getPointsForActiveCalculationsForRoleByMemberId(id),
     defaultValue: []
   });
+
+  roles = computed(() => this.rolePointsResource.value()
+    .map((rolePoint: RolePointsModel) => {
+      return rolePoint.role;
+    }));
 
   degreeData = computed(() => this.memberOverviewResource.value()?.cv.degrees ?? []);
 

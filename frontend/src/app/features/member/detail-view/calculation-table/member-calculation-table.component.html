@@ -4,6 +4,20 @@
     <app-crud-button mode="add" data-testid="add-calculation-button" [customOnClick]="createCalculation"/>
   </div>
   @if (calculationTable(); as c){
-    <app-generic-table crudBasePath="calculation" idAttr="id" [dataSource]="c" (entrySelected)="openCalculation($event)"/>
+    <app-generic-table crudBasePath="calculation" idAttr="id" [dataSource]="c" (entrySelected)="openCalculation($event)" >
+      <ng-template appColumnTemplate="copy">
+        <button matIconButton aria-label="Example icon-button with a menu" (click)="$event.stopPropagation()" [matMenuTriggerFor]="calculationMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #calculationMenu="matMenu">
+          <button mat-menu-item [matMenuTriggerFor]="roleMenu">Copy</button>
+        </mat-menu>
+        <mat-menu #roleMenu>
+          @for (role of this.roles(); track role) {
+          <button mat-menu-item>{{role.name}}</button>
+          }
+            </mat-menu>
+      </ng-template>
+    </app-generic-table>
   }
 </div>

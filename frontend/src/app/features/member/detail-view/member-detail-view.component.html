@@ -131,7 +131,7 @@
       </mat-tab>
       @for (rolePoints of rolePointsResource.value(); track rolePoints.role) {
         <mat-tab *appTranslationScope="'CALCULATION'" [label]='rolePoints.role.name'>
-          <app-member-calculation-table data-testid="member-calculation-table" [roleId]="rolePoints.role.id" [memberId]="m.id"/>
+          <app-member-calculation-table data-testid="member-calculation-table" [roleId]="rolePoints.role.id" [memberId]="m.id" [roles]="roles()"/>
         </mat-tab>
       }
     </mat-tab-group>
