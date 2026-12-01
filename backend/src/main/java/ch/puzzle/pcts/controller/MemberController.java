@@ -6,7 +6,6 @@ import ch.puzzle.pcts.dto.member.MemberDto;
 import ch.puzzle.pcts.dto.member.MemberInputDto;
 import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.mapper.MemberMapper;
-import ch.puzzle.pcts.mapper.RoleMapper;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
@@ -37,14 +36,11 @@ public class MemberController {
     private final MemberMapper mapper;
     private final CalculationMapper calculationMapper;
     private final MemberBusinessService service;
-    private final RoleMapper roleMapper;
 
-    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service,
-                            RoleMapper roleMapper) {
+    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service) {
         this.mapper = mapper;
         this.calculationMapper = calculationMapper;
         this.service = service;
-        this.roleMapper = roleMapper;
     }
 
     @Operation(summary = "List all members")
