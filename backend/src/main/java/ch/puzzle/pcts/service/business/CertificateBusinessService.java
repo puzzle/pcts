@@ -29,5 +29,4 @@ public class CertificateBusinessService extends BusinessBase<Certificate> {
     public Certificate getByIdIncludingDeleted(Long id) {
         return certificatePersistenceService.getByIdIncludingDeleted(id);
     }
-
 }
