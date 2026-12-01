@@ -15,6 +15,7 @@ import ch.puzzle.pcts.dto.calculation.CalculationInputDto;
 import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.service.business.CalculationBusinessService;
+import ch.puzzle.pcts.service.business.CalculationCopyBusinessService;
 import ch.puzzle.pcts.service.business.CalculationTemplateBusinessService;
 import ch.puzzle.pcts.util.JsonDtoMatcher;
 import org.junit.jupiter.api.DisplayName;
@@ -36,6 +37,8 @@ class CalculationControllerIT extends ControllerITBase {
     private CalculationTemplateBusinessService templateBusinessService;
     @MockitoBean
     private CalculationMapper mapper;
+    @MockitoBean
+    private CalculationCopyBusinessService calculationCopyBusinessService;
     @Autowired
     private MockMvc mvc;
     @Autowired
@@ -111,5 +114,20 @@ class CalculationControllerIT extends ControllerITBase {
 
         verify(mapper, times(1)).toDto(any(Calculation.class));
         verify(templateBusinessService, times(1)).getCalculationTemplate(MEMBER_1_ID, ROLE_1_ID);
+    }
+
+    @DisplayName("Should successfully return a copied Calculation")
+    @Test
+    void shouldGetCalculationCopy() throws Exception {
+        when(mapper.toDto(any(Calculation.class))).thenReturn(CALCULATION_DTO_1);
+        when(calculationCopyBusinessService.getCopyById(MEMBER_1_ID, ROLE_1_ID)).thenReturn(CALCULATION_1);
+
+        mvc
+                .perform(get(BASEURL + "/copy/{memberId}/{roleId}", MEMBER_1_ID, ROLE_1_ID).with(csrf()).with(adminJwt()))
+                .andExpect(status().isOk())
+                .andExpect(JsonDtoMatcher.matchesDto(CALCULATION_DTO_1, "$"));
+
+        verify(mapper, times(1)).toDto(any(Calculation.class));
+        verify(calculationCopyBusinessService, times(1)).getCopyById(MEMBER_1_ID, ROLE_1_ID);
     }
 }
