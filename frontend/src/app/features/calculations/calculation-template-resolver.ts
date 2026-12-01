@@ -6,7 +6,7 @@ import { CalculationModel } from './calculationDto';
 export const calculationTemplateResolver: ResolveFn<CalculationModel> = (route, state) => {
   const calculationService = inject(CalculationService);
 
-  const copyFrom: string | null = route.paramMap.get('copyFrom');
+  const copyFrom: string | null = route.queryParamMap.get('copyFrom');
   const memberId: string | null = route.paramMap.get('id');
   const roleId: string | null = route.paramMap.get('roleId');
   if (copyFrom !== null) {
