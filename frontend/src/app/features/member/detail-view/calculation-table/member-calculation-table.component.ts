@@ -73,4 +73,14 @@ export class MemberCalculationTableComponent {
       this.roleId()
     ]);
   };
+
+  copyCalculation(calculationId: number, roleId: number) {
+    this.router.navigate([
+      '/member',
+      this.memberId(),
+      'calculation',
+      'new',
+      roleId
+    ], { queryParams: { copyFrom: calculationId } });
+  }
 }
