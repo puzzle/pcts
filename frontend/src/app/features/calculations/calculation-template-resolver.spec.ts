@@ -14,7 +14,8 @@ describe('calculationTemplateResolver', () => {
 
   beforeEach(() => {
     mockCalculationService = {
-      getTemplate: jest.fn()
+      getTemplate: jest.fn(),
+      copyCalculation: jest.fn()
     } as unknown as jest.Mocked<CalculationService>;
 
     TestBed.configureTestingModule({
@@ -24,6 +25,9 @@ describe('calculationTemplateResolver', () => {
 
     mockRoute = {
       paramMap: {
+        get: jest.fn()
+      },
+      queryParamMap: {
         get: jest.fn()
       }
     } as unknown as ActivatedRouteSnapshot;
@@ -50,6 +54,10 @@ describe('calculationTemplateResolver', () => {
       return null;
     });
 
+    (mockRoute.queryParamMap.get as jest.Mock).mockImplementation(() => {
+      return null;
+    });
+
     mockCalculationService.getTemplate.mockReturnValue(calculation1 as any);
 
     const result = executeResolver(mockRoute, mockState);
@@ -67,7 +75,44 @@ describe('calculationTemplateResolver', () => {
   it('should throw an error if member id is missing', () => {
     (mockRoute.paramMap.get as jest.Mock).mockReturnValue(null);
 
+    (mockRoute.queryParamMap.get as jest.Mock).mockImplementation((key: string) => {
+      return null;
+    });
+
     expect(() => executeResolver(mockRoute, mockState))
       .toThrow('member id is missing in the route');
+  });
+
+  it('should return the calculation copy', () => {
+    const memberId = 1;
+    const roleId = 2;
+    const calculationId = 3;
+
+    (mockRoute.paramMap.get as jest.Mock).mockImplementation((key: string) => {
+      if (key === 'id') {
+        return memberId.toString();
+      }
+      if (key === 'roleId') {
+        return roleId.toString();
+      }
+      return null;
+    });
+
+    (mockRoute.queryParamMap.get as jest.Mock).mockImplementation(() => {
+      return calculationId.toString();
+    });
+
+    mockCalculationService.copyCalculation.mockReturnValue(calculation1 as any);
+
+    const result = executeResolver(mockRoute, mockState);
+
+    expect(mockRoute.paramMap.get)
+      .toHaveBeenCalledWith('id');
+    expect(mockRoute.paramMap.get)
+      .toHaveBeenCalledWith('roleId');
+    expect(mockCalculationService.copyCalculation)
+      .toHaveBeenCalledWith(calculationId, roleId);
+    expect(result)
+      .toEqual(calculation1);
   });
 });
