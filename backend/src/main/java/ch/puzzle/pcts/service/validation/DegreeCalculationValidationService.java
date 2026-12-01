@@ -50,18 +50,7 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
     }
 
     public void validateDegreeDeleted(DegreeCalculation model) {
-        if (degreePersistenceService.isDeleted(model.getDegree().getId())) {
-            GenericErrorDto error = new GenericErrorDto(ErrorKey.NOT_FOUND,
-                                                        Map
-                                                                .of(FieldKey.ENTITY,
-                                                                    EXPERIENCE,
-                                                                    FieldKey.FIELD,
-                                                                    "deletedAt",
-                                                                    FieldKey.IS,
-                                                                    "NOT_NULL"));
-
-            throw new PCTSException(HttpStatus.BAD_REQUEST, List.of(error));
-        }
+        validateChildNotDeleted(model, DEGREE, child -> degreePersistenceService.isDeleted(child.getDegree().getId()));
     }
 
     public void validateWeightsForCalculation(DegreeCalculation model) {
