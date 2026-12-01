@@ -13,6 +13,7 @@ import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
+import ch.puzzle.pcts.service.persistence.ExperiencePersistenceService;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -24,9 +25,11 @@ class ExperienceCalculationValidationServiceTest
         extends
             ValidationBaseServiceTest<ExperienceCalculation, ExperienceCalculationValidationService> {
 
+    private final ExperiencePersistenceService experiencePersistenceService = mock(ExperiencePersistenceService.class);
+
     @Override
     ExperienceCalculationValidationService getService() {
-        return new ExperienceCalculationValidationService();
+        return new ExperienceCalculationValidationService(experiencePersistenceService);
     }
 
     @Override
