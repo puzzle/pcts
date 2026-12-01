@@ -2,6 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { MemberCalculationTableComponent } from './member-calculation-table.component';
 import { MemberService } from '../../member.service';
+import { CalculationDto } from '../../../calculations/calculationDto';
+import { ActivatedRoute, Router } from '@angular/router';
+import Mocked = jest.Mocked;
+import { calculation1, roleList1 } from '../../../../shared/test/test-data';
 import { CalculationModel } from '../../../calculations/calculationDto';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -145,6 +149,23 @@ describe('MemberCalculationTableComponent', () => {
       tableDebugElement.triggerEventHandler('entrySelected', calculation1);
       expect(openCalcSpy)
         .toHaveBeenCalledWith(calculation1);
+    });
+
+    it('should be empty if roles has not been defined by input', () => {
+      fixture.componentRef.setInput('memberId', 5);
+      fixture.detectChanges();
+
+      expect(component.roles())
+        .toEqual([]);
+    });
+
+    it('should be filled with defined per input roles', () => {
+      fixture.componentRef.setInput('memberId', 5);
+      fixture.componentRef.setInput('roles', roleList1);
+      fixture.detectChanges();
+
+      expect(component.roles())
+        .toEqual(roleList1);
     });
   });
 
