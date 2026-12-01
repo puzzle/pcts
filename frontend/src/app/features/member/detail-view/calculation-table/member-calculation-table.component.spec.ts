@@ -167,6 +167,23 @@ describe('MemberCalculationTableComponent', () => {
       expect(component.roles())
         .toEqual(roleList1);
     });
+
+    it('navigates with copyFrom query param when copyCalculation is called', () => {
+      fixture.componentRef.setInput('memberId', 5);
+      const navSpy = jest.spyOn(routerMock, 'navigate')
+        .mockResolvedValue(true);
+
+      component.copyCalculation(1, 2);
+
+      expect(navSpy)
+        .toHaveBeenCalledWith([
+          '/member',
+          5,
+          'calculation',
+          'new',
+          2
+        ], { queryParams: { copyFrom: 1 } });
+    });
   });
 
   describe('Template Rendering - Non-Admin View', () => {
