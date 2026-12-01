@@ -48,26 +48,22 @@ public class CalculationCopyBusinessService {
 
         Calculation existingCalculation = calculationBusinessService.getById(id);
         Calculation unratedCalculation = calculationTemplateBusinessService
-                .getCalculationTemplate(existingCalculation.getMember().getId(), existingCalculation.getRole().getId());
-        // Todo: replace the get Role call from existing Calculation with the id which
-        // gets transmitted from Frontend
+                .getCalculationTemplate(existingCalculation.getMember().getId(), roleId);
 
         Member member = existingCalculation.getMember();
 
         Role role = roleBusinessService.getById(roleId);
 
-        List<LeadershipExperienceCalculation> leadershipCalculations = this
-                .fetchLeadershipexperienceCalculations(role, member);
+        List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipexperienceCalculations(role,
+                                                                                                             member);
 
-        List<CertificateCalculation> certificateCalculations = this.fetchCertificateCalculations(member);
+        List<CertificateCalculation> certificateCalculations = fetchCertificateCalculations(member);
 
-        List<ExperienceCalculation> experienceCalculations = this
-                .transferExperienceRatings(unratedCalculation.getExperienceCalculations(),
-                                           existingCalculation.getExperienceCalculations());
+        List<ExperienceCalculation> experienceCalculations = transferExperienceRatings(unratedCalculation
+                .getExperienceCalculations(), existingCalculation.getExperienceCalculations());
 
-        List<DegreeCalculation> degreeCalculations = this
-                .transferDegreeRatings(unratedCalculation.getDegreeCalculations(),
-                                       existingCalculation.getDegreeCalculations());
+        List<DegreeCalculation> degreeCalculations = transferDegreeRatings(unratedCalculation.getDegreeCalculations(),
+                                                                           existingCalculation.getDegreeCalculations());
 
         existingCalculation.setLeadershipExperienceCalculations(leadershipCalculations);
         existingCalculation.setCertificateCalculations(certificateCalculations);
