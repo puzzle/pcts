@@ -190,7 +190,9 @@
         "MODEL_NAME_PLURAL": "Ausbildungen"
       },
       "ALL_CALCULATIONS": "Alle Berechnungen",
-      "FROM": "vom"
+      "FROM": "vom",
+      "COPY": "Kopieren",
+      "COPY_COLUMN": ""
     },
     "FORM": {
       "SAVE_FORM": "Speichern",

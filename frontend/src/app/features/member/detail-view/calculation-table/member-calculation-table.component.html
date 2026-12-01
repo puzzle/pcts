@@ -5,16 +5,16 @@
   </div>
   @if (calculationTable(); as c){
     <app-generic-table crudBasePath="calculation" idAttr="id" [dataSource]="c" (entrySelected)="openCalculation($event)" >
-      <ng-template appColumnTemplate="copy">
+      <ng-template appColumnTemplate="copy_column" let-row>
         <button matIconButton aria-label="Example icon-button with a menu" (click)="$event.stopPropagation()" [matMenuTriggerFor]="calculationMenu">
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #calculationMenu="matMenu">
-          <button mat-menu-item [matMenuTriggerFor]="roleMenu">Copy</button>
+          <button mat-menu-item [matMenuTriggerFor]="roleMenu">{{ "COPY" | scopedTranslation }}</button>
         </mat-menu>
         <mat-menu #roleMenu>
           @for (role of this.roles(); track role) {
-          <button mat-menu-item>{{role.name}}</button>
+            <button mat-menu-item (click)="copyCalculation(row.id, role.id)">{{role.name}}</button>
           }
             </mat-menu>
       </ng-template>
