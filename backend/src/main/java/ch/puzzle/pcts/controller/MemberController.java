@@ -6,7 +6,6 @@ import ch.puzzle.pcts.dto.member.MemberDto;
 import ch.puzzle.pcts.dto.member.MemberInputDto;
 import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.mapper.MemberMapper;
-import ch.puzzle.pcts.mapper.RoleMapper;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.member.Member;
@@ -42,8 +41,7 @@ public class MemberController {
     private final SecurityService securityService;
     private final RoleMapper roleMapper;
 
-    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service,
-                            RoleMapper roleMapper) {
+    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service) {
         this.mapper = mapper;
         this.calculationMapper = calculationMapper;
         this.service = service;
