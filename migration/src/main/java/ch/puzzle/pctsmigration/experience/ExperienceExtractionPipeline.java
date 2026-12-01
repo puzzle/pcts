@@ -56,13 +56,37 @@ public class ExperienceExtractionPipeline
     public String systemPrompt(ExperienceContextModel context) {
         return """
                 IMPORTANT EXTRACTION RULES:
-                1. Map each qualifying row to exactly ONE experience object in the output array. Do not merge or split rows.
-                2. Experience Type Classification:
-                   - If the section or row title is "Internship", classify the entry exclusively as an internship (`INTERNSHIP`).
-                   - If the section or row title is "Work Experience", classify the entry as either professional experience (`WORK_EXPERIENCE`) or a side/part-time job (`SIDE_JOB`).
-                   - Always refer to the schema description of the `type` field to determine the exact classification criteria.
-                3. If the column "Tätigkeit/Job" is blank don't extract the experience.
-                4. A month is from the first day to the last day of the month. Consider the leap-year.
+                
+                1. Row Filtering:
+                  - Skip any row where the "Tätigkeit/Job" column is blank.
+                  - Map each qualifying row to ONE experience object, except when merging (Rule 2) or splitting (Rule 3) applies.
+                
+                2. Merging Military & Leave Entries (Never Drop or Discard):
+                  - NEVER output "Militärdienst", "Zivildienst", "Mutter-/Vaterschaftsurlaub", "Urlaub", or similar military/leave rows as separate experience objects, and NEVER simply delete or ignore them.
+                  - Every removed military/leave row MUST be merged into an adjacent regular experience so its time span and comments are preserved:
+                    - Merge it into the immediately preceding regular experience.
+                    - If there is no preceding regular experience (e.g., it is the first row), merge it into the immediately following regular experience.
+                  - Keep `name`, `type`, `employer`, and `percent` exclusively from the regular (non-military/non-leave) experience.
+                  - Expand `startDate` to the earliest `von` date and `endDate` to the latest `bis` date across the merged rows—the military/leave period must remain included in the resulting experience's date range.
+                  - Combine the "Bemerkung" values from all merged rows separated by ", " (omit blank values).
+                  - Final check: No output object may have a military/leave term as its `name` or `employer`, and no military/leave date range may be lost.
+                
+                3. Splitting Multi-Segment Workload Formulas:
+                  - If a row's workload formula adds multiple segments with different percentages (e.g., `(1/12*6)*0.5 + (1/12*6)*1.0`), split the row into separate experience objects in the exact order the segments appear.
+                  - Keep `name`, `type`, `employer`, and `comment` identical across the split entries.
+                  - Calculate dates sequentially per segment:
+                    * First segment `startDate` = original `von` date; each subsequent segment `startDate` = day after the previous segment's `endDate` (first day of the next month).
+                    * Earlier segments `endDate` = add the segment's month count (e.g., 6 months from `*6`) to its `startDate`, ending on the last day of that month.
+                    * Final segment `endDate` = original `bis` date.
+                
+                4. Experience Type Classification:
+                  - If the section or row title is "Internship", classify as `INTERNSHIP`.
+                  - If the section or row title is "Work Experience", classify as `WORK_EXPERIENCE` if the "Tätigkeit/Job" ("Activity/Job") column has content, or `SIDE_JOB` if it does not.
+                
+                5. Date & Formula Alignment:
+                  - A month runs from its 1st day to its last day (account for leap years).
+                  - If a formula calculates a time span that differs from the `von` and `bis` columns, adjust the dates to match the formula's time span.
+                
                 === Context ===
                 - Current date: %s
                 """

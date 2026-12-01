@@ -12,41 +12,41 @@ public record ExperienceAiResultDto(
         @NotNull
         @NotEmpty
         @JsonPropertyDescription("""
-                This is the name for an experience. it always appear in the 'Tätigkeit/Job' column. If nothing is specified, just set an empty string.
+                The title or role of the experience from the 'Tätigkeit/Job' column.
                 """) String name,
 
         @NotNull
         @JsonPropertyDescription("""
-                That's the kind of experience. There are 3 types: INTERNSHIP, WORK_EXPERIENCE, and SIDE_JOB.
-                Select INTERNSHIP if you’re told in a different context that it’s an internship;
-                        in that case, choose this type.
-                Select 'WORK_EXPERIENCE' or 'SIDE_JOB' if you’re told this discreetly. In that case, make your decision accordingly:
-                        select 'WORK_EXPERIENCE' if there’s something listed in the 'Activity/Job' column; if nothing is listed, select 'SIDE_JOB.'
+                The category of the experience: INTERNSHIP, WORK_EXPERIENCE, or SIDE_JOB.
                 """) ExperienceType type,
+
         @NotNull
         @JsonPropertyDescription("""
-                That's the employer from the relevant experience. You can always find the employer in the 'Arbeitgeber' column
+                The employer name from the 'Arbeitgeber' column.
                 """) String employer,
-        @NotNull @JsonPropertyDescription("""
-                This is the workload percentage (Arbeitspensum) for the experience as a whole number from 0 to 100.
-                Check both the displayed value and any spreadsheet formula shown in parentheses:
-                - If a formula combines duration and workload (for example, multiplying a time period by a factor like "* 0.5", "* 80%", or "/ 2"), extract only the workload factor and convert it to a percentage (e.g., 0.5 becomes 50), ignoring the time/duration part of the calculation.
-                - If a formula only calculates a time period or duration without a workload factor, or if nothing is specified, set this to 100.
-                - If a formula adds together multiple segments with different workload percentages (for example, "(1/12*6)*0.5 + (1/12*6)*1.0"), split this row into separate Experience entries—one for each segment in the exact order they appear in the formula. Keep all other fields (such as name, type, employer, and comment) identical across the split entries, and adjust each entry's startDate and endDate sequentially based on the number of months specified in its formula segment.
+
+        @NotNull
+        @JsonPropertyDescription("""
+                The workload percentage (Arbeitspensum) as a whole number from 0 to 100.
+                Extract only the workload factor from displayed values or formulas (e.g., '* 0.5' or '/ 2' -> 50, '* 80%' -> 80), ignoring duration/time components. Default to 100 if unspecified or if the formula only calculates duration.
                 """) Integer percent,
+
         @Nullable
         @JsonPropertyDescription("""
-                This is a comment on an experience. The comment is always located in the field on the far right of the 'Bemerkung' column, if available.
+                Comment from the far-right 'Bemerkung' column.
+                When rows are merged, you MUST include the non-empty 'Bemerkung' text from ALL merged rows—both the regular experience and the merged military/leave row(s)—joined by ", " (e.g., "RS, Projekt A"). Do not drop or overwrite either comment.
+                Set to null ONLY if none of the merged rows have a comment.
                 """) String comment,
-        @NotNull @PastOrPresent @JsonPropertyDescription("""
-                This is the start date of an Experience. The start date is located in the column 'von'
-                If the row was split because a formula contains multiple workload segments, calculate this date sequentially:
-                - For the first segment, use the original 'von' date.
-                - For each subsequent segment, set startDate to the day immediately after the previous segment's endDate (or the first day of the next month).
-                """) LocalDate startDate, @NotNull @PastOrPresent @JsonPropertyDescription("""
-                This is the end date of the experience. The end date is always listed in the 'bis' column.
-                If the row was split because a formula contains multiple workload segments, DO NOT copy the 'bis' column for earlier segments—calculate endDate from the segment's month count:
-                - Add the segment's number of months (for example, 6 months from "*6") to this segment's startDate and set endDate to the last day of that resulting month.
-                - For the final segment, align endDate with the original 'bis' date.
+
+        @NotNull
+        @PastOrPresent
+        @JsonPropertyDescription("""
+                The start date of the experience, derived from the 'von' column (or adjusted per the merging/splitting rules).
+                """) LocalDate startDate,
+
+        @NotNull
+        @PastOrPresent
+        @JsonPropertyDescription("""
+                The end date of the experience, derived from the 'bis' column (or adjusted per the merging/splitting rules).
                 """) LocalDate endDate) {
 }
