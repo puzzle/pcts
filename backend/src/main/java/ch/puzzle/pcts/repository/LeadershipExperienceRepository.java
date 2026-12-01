@@ -15,4 +15,7 @@ public interface LeadershipExperienceRepository extends SoftDeleteRepository<Lea
 
     @Query("SELECT l FROM LeadershipExperience l WHERE l.id = :id")
     Optional<LeadershipExperience> findByIdIncludingDeleted(Long id);
+
+    @Query("SELECT COUNT(l) > 0 FROM LeadershipExperience l WHERE l.id = :id AND l.deletedAt IS NOT NULL")
+    boolean isDeleted(Long id);
 }

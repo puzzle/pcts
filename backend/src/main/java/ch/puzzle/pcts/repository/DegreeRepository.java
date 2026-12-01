@@ -15,4 +15,7 @@ public interface DegreeRepository extends SoftDeleteRepository<Degree, Long> {
 
     @Query("SELECT d FROM Degree d WHERE d.id = :id")
     Optional<Degree> findByIdIncludingDeleted(Long id);
+
+    @Query("SELECT COUNT(d) > 0 FROM Degree d WHERE d.id = :id AND d.deletedAt IS NOT NULL")
+    boolean isDeleted(Long id);
 }

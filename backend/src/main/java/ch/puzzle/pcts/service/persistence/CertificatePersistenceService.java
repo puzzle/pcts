@@ -24,6 +24,10 @@ public class CertificatePersistenceService extends PersistenceBase<Certificate, 
         return repository.findAllByMember(member);
     }
 
+    public boolean isDeleted(Certificate certificate) {
+        return repository.isDeleted(certificate.getId());
+    }
+
     public Certificate getByIdIncludingDeleted(Long id) {
         return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
     }

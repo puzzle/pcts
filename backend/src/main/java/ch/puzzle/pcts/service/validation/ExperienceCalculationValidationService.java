@@ -31,7 +31,7 @@ public class ExperienceCalculationValidationService extends CalculationChildVali
     public void validateExperienceNotDeleted(ExperienceCalculation model) {
         validateChildNotDeleted(model,
                                 EXPERIENCE,
-                                child -> experiencePersistenceService.isDeleted(child.getExperience().getId()));
+                                child -> experiencePersistenceService.isDeleted(child.getExperience()));
     }
 
     public void validateDuplicateExperienceId(ExperienceCalculation experienceCalculation,

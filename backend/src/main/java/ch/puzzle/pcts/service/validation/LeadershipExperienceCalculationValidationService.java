@@ -35,7 +35,7 @@ public class LeadershipExperienceCalculationValidationService
         validateChildNotDeleted(model,
                                 LEADERSHIP_EXPERIENCE,
                                 child -> leadershipExperiencePersistenceService
-                                        .isDeleted(child.getLeadershipExperience().getId()));
+                                        .isDeleted(child.getLeadershipExperience()));
     }
 
     public void validateDuplicateLeadershipExperienceId(LeadershipExperienceCalculation leadershipExperienceCalculation,

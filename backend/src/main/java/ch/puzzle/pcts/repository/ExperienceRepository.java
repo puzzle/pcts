@@ -15,4 +15,7 @@ public interface ExperienceRepository extends SoftDeleteRepository<Experience, L
 
     @Query("SELECT e FROM Experience e WHERE e.id = :id")
     Optional<Experience> findByIdIncludingDeleted(Long id);
+
+    @Query("SELECT COUNT(e) > 0 FROM Experience e WHERE e.id = :id AND e.deletedAt IS NOT NULL")
+    boolean isDeleted(Long id);
 }

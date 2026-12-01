@@ -50,7 +50,7 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
     }
 
     public void validateDegreeDeleted(DegreeCalculation model) {
-        validateChildNotDeleted(model, DEGREE, child -> degreePersistenceService.isDeleted(child.getDegree().getId()));
+        validateChildNotDeleted(model, DEGREE, child -> degreePersistenceService.isDeleted(child.getDegree()));
     }
 
     public void validateWeightsForCalculation(DegreeCalculation model) {

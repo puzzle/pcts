@@ -14,4 +14,7 @@ public interface CertificateRepository extends SoftDeleteRepository<Certificate,
 
     @Query("SELECT c FROM Certificate c WHERE c.id = :id")
     Optional<Certificate> findByIdIncludingDeleted(Long id);
+
+    @Query("SELECT COUNT(c) > 0 FROM Certificate c WHERE c.id = :id AND c.deletedAt IS NOT NULL")
+    boolean isDeleted(Long id);
 }

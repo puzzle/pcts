@@ -32,10 +32,6 @@ public abstract class PersistenceBase<T extends Model, R extends JpaRepository<T
         return repository.findById(id).orElseThrow(() -> throwNotFoundError(id.toString()));
     }
 
-    public boolean isDeleted(Long id) {
-        return repository.findById(id).isEmpty();
-    }
-
     public List<T> getAll() {
         return repository.findAll();
     }

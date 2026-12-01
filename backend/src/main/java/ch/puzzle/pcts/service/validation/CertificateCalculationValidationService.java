@@ -40,7 +40,7 @@ public class CertificateCalculationValidationService extends CalculationChildVal
     public void validateCertificateNotDeleted(CertificateCalculation model) {
         validateChildNotDeleted(model,
                                 CERTIFICATE,
-                                child -> certificatePersistenceService.isDeleted(child.getCertificate().getId()));
+                                child -> certificatePersistenceService.isDeleted(child.getCertificate()));
     }
 
     public void validateMemberForCalculation(CertificateCalculation model) {
