@@ -164,10 +164,10 @@ class DegreeCalculationValidationServiceTest
     @DisplayName("Should not throw exception when degree is not deleted")
     @Test
     void shouldNotThrowExceptionWhenDegreeIsNotDeleted() {
-        DegreeCalculationValidationService service = getService();
+        DegreeCalculationValidationService Spyservice = spy(getService());
         DegreeCalculation calculation = getValidModel();
 
-        assertDoesNotThrow(() -> service
+        assertDoesNotThrow(() -> Spyservice
                 .validateChildNotDeleted(calculation,
                                          "degree",
                                          degreeCalculation -> degreeCalculation.getDegree().getDeletedAt() != null));
@@ -176,11 +176,11 @@ class DegreeCalculationValidationServiceTest
     @DisplayName("Should throw exception when degree is deleted")
     @Test
     void shouldThrowExceptionWhenDegreeIsDeleted() {
-        DegreeCalculationValidationService service = getService();
+        DegreeCalculationValidationService Spyservice = spy(getService());
         DegreeCalculation calculation = getValidModel();
 
         PCTSException exception = assertThrows(PCTSException.class,
-                                               () -> service
+                                               () -> Spyservice
                                                        .validateChildNotDeleted(calculation,
                                                                                 "degree",
                                                                                 degreeCalculation -> true));

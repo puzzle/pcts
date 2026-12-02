@@ -115,12 +115,12 @@ class ExperienceCalculationValidationServiceTest
     @DisplayName("Should not throw exception when experience is not deleted")
     @Test
     void shouldNotThrowExceptionWhenExperienceIsNotDeleted() {
-        ExperienceCalculationValidationService service = getService();
+        ExperienceCalculationValidationService Spyservice = spy(getService());
         ExperienceCalculation calculation = getValidModel();
 
         calculation.getExperience().setDeletedAt(null);
 
-        assertDoesNotThrow(() -> service
+        assertDoesNotThrow(() -> Spyservice
                 .validateChildNotDeleted(calculation,
                                          "experience",
                                          experienceCalculation -> experienceCalculation.getExperience().getDeletedAt()
@@ -130,11 +130,11 @@ class ExperienceCalculationValidationServiceTest
     @DisplayName("Should throw exception when experience is deleted")
     @Test
     void shouldThrowExceptionWhenExperienceIsDeleted() {
-        ExperienceCalculationValidationService service = getService();
+        ExperienceCalculationValidationService Spyservice = spy(getService());
         ExperienceCalculation calculation = getValidModel();
 
         PCTSException exception = assertThrows(PCTSException.class,
-                                               () -> service
+                                               () -> Spyservice
                                                        .validateChildNotDeleted(calculation,
                                                                                 "experience",
                                                                                 experienceCalculation -> true));

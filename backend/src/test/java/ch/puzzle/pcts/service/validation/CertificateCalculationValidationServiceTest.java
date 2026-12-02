@@ -174,10 +174,10 @@ class CertificateCalculationValidationServiceTest
     @DisplayName("Should not throw exception when certificate is not deleted")
     @Test
     void shouldNotThrowExceptionWhenCertificateIsNotDeleted() {
-        CertificateCalculationValidationService service = getService();
+        CertificateCalculationValidationService Spyservice = spy(getService());
         CertificateCalculation calculation = getValidModel();
 
-        assertDoesNotThrow(() -> service
+        assertDoesNotThrow(() -> Spyservice
                 .validateChildNotDeleted(calculation,
                                          "certificate",
                                          certificateCalculation -> certificateCalculation
@@ -188,11 +188,11 @@ class CertificateCalculationValidationServiceTest
     @DisplayName("Should throw exception when certificate is deleted")
     @Test
     void shouldThrowExceptionWhenCertificateIsDeleted() {
-        CertificateCalculationValidationService service = getService();
+        CertificateCalculationValidationService Spyservice = spy(getService());
         CertificateCalculation calculation = getValidModel();
 
         PCTSException exception = assertThrows(PCTSException.class,
-                                               () -> service
+                                               () -> Spyservice
                                                        .validateChildNotDeleted(calculation,
                                                                                 "certificate",
                                                                                 certificateCalculation -> true));
