@@ -63,7 +63,7 @@ public abstract class CalculationChildValidationBase<T extends CalculationChildI
 
     protected void validateChildNotDeleted(T calculationChild, String childField, Predicate<T> isDeletedCheck) {
         if (isDeletedCheck.test(calculationChild)) {
-            GenericErrorDto error = new GenericErrorDto(ErrorKey.NOT_FOUND,
+            GenericErrorDto error = new GenericErrorDto(ErrorKey.ENTITY_ALREADY_DELETED,
                                                         Map
                                                                 .of(FieldKey.ENTITY,
                                                                     childField,
