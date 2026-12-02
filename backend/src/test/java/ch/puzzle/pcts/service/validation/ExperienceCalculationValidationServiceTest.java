@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
+import org.springframework.http.HttpStatus;
 
 class ExperienceCalculationValidationServiceTest
         extends
@@ -109,5 +110,38 @@ class ExperienceCalculationValidationServiceTest
         spyService.validateOnCreate(ec);
 
         verify(spyService).validateMemberForCalculation(ec);
+    }
+
+    @DisplayName("Should not throw exception when experience is not deleted")
+    @Test
+    void shouldNotThrowExceptionWhenExperienceIsNotDeleted() {
+        ExperienceCalculationValidationService service = getService();
+        ExperienceCalculation calculation = getValidModel();
+
+        calculation.getExperience().setDeletedAt(null);
+
+        assertDoesNotThrow(() -> service
+                .validateChildNotDeleted(calculation,
+                                         "experience",
+                                         experienceCalculation -> experienceCalculation.getExperience().getDeletedAt()
+                                                                  != null));
+    }
+
+    @DisplayName("Should throw exception when experience is deleted")
+    @Test
+    void shouldThrowExceptionWhenExperienceIsDeleted() {
+        ExperienceCalculationValidationService service = getService();
+        ExperienceCalculation calculation = getValidModel();
+
+        PCTSException exception = assertThrows(PCTSException.class,
+                                               () -> service
+                                                       .validateChildNotDeleted(calculation,
+                                                                                "experience",
+                                                                                experienceCalculation -> true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(ErrorKey.ENTITY_ALREADY_DELETED, exception.getErrorKeys().getFirst());
+        assertEquals(Map.of(FieldKey.ENTITY, "experience", FieldKey.FIELD, "deletedAt", FieldKey.IS, "NOT_NULL"),
+                     exception.getErrorAttributes().getFirst());
     }
 }

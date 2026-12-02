@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
 
 class DegreeCalculationValidationServiceTest
         extends
@@ -158,5 +159,35 @@ class DegreeCalculationValidationServiceTest
         DegreeCalculationValidationService spyService = spy(getService());
         DegreeCalculation degreeCalculation = getValidModel();
         assertDoesNotThrow(() -> spyService.validateWeightsForCalculation(degreeCalculation));
+    }
+
+    @DisplayName("Should not throw exception when degree is not deleted")
+    @Test
+    void shouldNotThrowExceptionWhenDegreeIsNotDeleted() {
+        DegreeCalculationValidationService service = getService();
+        DegreeCalculation calculation = getValidModel();
+
+        assertDoesNotThrow(() -> service
+                .validateChildNotDeleted(calculation,
+                                         "degree",
+                                         degreeCalculation -> degreeCalculation.getDegree().getDeletedAt() != null));
+    }
+
+    @DisplayName("Should throw exception when degree is deleted")
+    @Test
+    void shouldThrowExceptionWhenDegreeIsDeleted() {
+        DegreeCalculationValidationService service = getService();
+        DegreeCalculation calculation = getValidModel();
+
+        PCTSException exception = assertThrows(PCTSException.class,
+                                               () -> service
+                                                       .validateChildNotDeleted(calculation,
+                                                                                "degree",
+                                                                                degreeCalculation -> true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(ErrorKey.ENTITY_ALREADY_DELETED, exception.getErrorKeys().getFirst());
+        assertEquals(Map.of(FieldKey.ENTITY, "degree", FieldKey.FIELD, "deletedAt", FieldKey.IS, "NOT_NULL"),
+                     exception.getErrorAttributes().getFirst());
     }
 }

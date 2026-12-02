@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
+import org.springframework.http.HttpStatus;
 
 class LeadershipExperienceCalculationValidationServiceTest
         extends
@@ -164,5 +165,38 @@ class LeadershipExperienceCalculationValidationServiceTest
         leadershipExperience.setMember(member);
         leadershipExperience.setLeadershipExperienceType(leadershipExperienceType);
         return leadershipExperience;
+    }
+
+    @DisplayName("Should not throw exception when leadershipExperience is not deleted")
+    @Test
+    void shouldNotThrowExceptionWhenLeadershipExperienceIsNotDeleted() {
+        LeadershipExperienceCalculationValidationService service = getService();
+        LeadershipExperienceCalculation calculation = getValidModel();
+
+        assertDoesNotThrow(() -> service
+                .validateChildNotDeleted(calculation,
+                                         "leadershipExperience",
+                                         leadershipExperienceCalculation -> leadershipExperienceCalculation
+                                                 .getLeadershipExperience()
+                                                 .getDeletedAt() != null));
+    }
+
+    @DisplayName("Should throw exception when leadershipExperience is deleted")
+    @Test
+    void shouldThrowExceptionWhenLeadershipExperienceIsDeleted() {
+        LeadershipExperienceCalculationValidationService service = getService();
+        LeadershipExperienceCalculation calculation = getValidModel();
+
+        PCTSException exception = assertThrows(PCTSException.class,
+                                               () -> service
+                                                       .validateChildNotDeleted(calculation,
+                                                                                "leadershipExperience",
+                                                                                leadershipExperienceCalculation -> true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(ErrorKey.ENTITY_ALREADY_DELETED, exception.getErrorKeys().getFirst());
+        assertEquals(Map
+                .of(FieldKey.ENTITY, "leadershipExperience", FieldKey.FIELD, "deletedAt", FieldKey.IS, "NOT_NULL"),
+                     exception.getErrorAttributes().getFirst());
     }
 }
