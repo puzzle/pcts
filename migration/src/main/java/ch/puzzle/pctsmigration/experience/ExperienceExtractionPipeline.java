@@ -61,7 +61,7 @@ public class ExperienceExtractionPipeline
                    - If military/leave is AFTER the regular experience: take startDate from the regular experience and endDate from the military/leave row.
                    No output object may have a military/leave term as its name or employer.
                 3. If a workload formula adds multiple percentage segments (e.g., (1/12*6)*0.5 + (1/12*6)*1.0), split the row into ordered entries keeping name, type, employer, and comment identical, and calculate each segment's dates per the startDate and endDate rules.
-                4. In formulas, a value of 1 equals 1 year at 100% workload (e.g., 1/12 = 1 month at 100%). If a formula's time span differs from the 'von' and 'bis' columns, adjust startDate and endDate to match the formula.
+                4. In formulas, a value of 1 equals 1 year at 100 percent workload (e.g., 1/12 = 1 month at 100 percent). If a formula's time span differs from the 'von' and 'bis' columns, adjust startDate and endDate to match the formula.
                 === CONTEXT ===
                 Current date: %s
                 """

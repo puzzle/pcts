@@ -35,11 +35,11 @@ public record ExperienceAiResultDto(
                 If nothing is specified or the formula only calculates duration, set this to 100.
                 """) Integer percent,
 
-        @Nullable
+        @NotNull
         @JsonPropertyDescription("""
                 This is a comment on the experience. It is always located in the far-right 'Bemerkung' column.
                 When rows are merged, combine all non-empty 'Bemerkung' values from both the regular experience and the merged military/leave row(s), joined by ', ' (e.g., 'RS, Projekt A').
-                If none of the merged rows have a comment, set the comment to 'null'.
+                If none of the merged rows have a comment, set the comment to an empty string.
                 """) String comment,
 
         @NotNull
