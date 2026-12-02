@@ -27,7 +27,7 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
         validateWeightsForCalculation(model);
-        validateDegreeDeleted(model);
+        validateDegreeNotDeleted(model);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
         validateMemberMatchesCalculation(model, DEGREE, calculationChild -> calculationChild.getDegree().getMember());
     }
 
-    public void validateDegreeDeleted(DegreeCalculation model) {
+    public void validateDegreeNotDeleted(DegreeCalculation model) {
         validateChildNotDeleted(model, DEGREE, child -> degreePersistenceService.isDeleted(child.getDegree()));
     }
 
