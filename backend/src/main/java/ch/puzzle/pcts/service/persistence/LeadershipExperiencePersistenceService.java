@@ -26,10 +26,6 @@ public class LeadershipExperiencePersistenceService
         return repository.findAllByMember(member);
     }
 
-    public boolean isDeleted(LeadershipExperience leadershipExperience) {
-        return repository.isDeleted(leadershipExperience.getId());
-    }
-
     public LeadershipExperience getByIdIncludingDeleted(Long id) {
         return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
     }

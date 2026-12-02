@@ -7,7 +7,6 @@ import ch.puzzle.pcts.dto.error.FieldKey;
 import ch.puzzle.pcts.dto.error.GenericErrorDto;
 import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
-import ch.puzzle.pcts.service.persistence.DegreePersistenceService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -16,11 +15,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DegreeCalculationValidationService extends CalculationChildValidationBase<DegreeCalculation> {
-    private final DegreePersistenceService degreePersistenceService;
-
-    public DegreeCalculationValidationService(DegreePersistenceService degreePersistenceService) {
-        this.degreePersistenceService = degreePersistenceService;
-    }
 
     @Override
     public void validateOnCreate(DegreeCalculation model) {
@@ -50,7 +44,7 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
     }
 
     public void validateDegreeNotDeleted(DegreeCalculation model) {
-        validateChildNotDeleted(model, DEGREE, child -> degreePersistenceService.isDeleted(child.getDegree()));
+        validateChildNotDeleted(model, DEGREE, child -> child.getDegree().getDeletedAt() != null);
     }
 
     public void validateWeightsForCalculation(DegreeCalculation model) {

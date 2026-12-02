@@ -3,17 +3,11 @@ package ch.puzzle.pcts.service.validation;
 import static ch.puzzle.pcts.Constants.*;
 
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
-import ch.puzzle.pcts.service.persistence.ExperiencePersistenceService;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ExperienceCalculationValidationService extends CalculationChildValidationBase<ExperienceCalculation> {
-    private final ExperiencePersistenceService experiencePersistenceService;
-
-    public ExperienceCalculationValidationService(ExperiencePersistenceService experiencePersistenceService) {
-        this.experiencePersistenceService = experiencePersistenceService;
-    }
 
     @Override
     public void validateOnCreate(ExperienceCalculation model) {
@@ -29,9 +23,7 @@ public class ExperienceCalculationValidationService extends CalculationChildVali
     }
 
     public void validateExperienceNotDeleted(ExperienceCalculation model) {
-        validateChildNotDeleted(model,
-                                EXPERIENCE,
-                                child -> experiencePersistenceService.isDeleted(child.getExperience()));
+        validateChildNotDeleted(model, EXPERIENCE, child -> child.getExperience().getDeletedAt() != null);
     }
 
     public void validateDuplicateExperienceId(ExperienceCalculation experienceCalculation,

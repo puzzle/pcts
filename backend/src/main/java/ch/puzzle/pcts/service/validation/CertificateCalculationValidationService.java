@@ -3,18 +3,11 @@ package ch.puzzle.pcts.service.validation;
 import static ch.puzzle.pcts.Constants.CERTIFICATE;
 
 import ch.puzzle.pcts.model.calculation.certificatecalculation.CertificateCalculation;
-import ch.puzzle.pcts.service.persistence.CertificatePersistenceService;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CertificateCalculationValidationService extends CalculationChildValidationBase<CertificateCalculation> {
-
-    private final CertificatePersistenceService certificatePersistenceService;
-
-    public CertificateCalculationValidationService(CertificatePersistenceService certificatePersistenceService) {
-        this.certificatePersistenceService = certificatePersistenceService;
-    }
 
     @Override
     public void validateOnCreate(CertificateCalculation model) {
@@ -38,9 +31,7 @@ public class CertificateCalculationValidationService extends CalculationChildVal
     }
 
     public void validateCertificateNotDeleted(CertificateCalculation model) {
-        validateChildNotDeleted(model,
-                                CERTIFICATE,
-                                child -> certificatePersistenceService.isDeleted(child.getCertificate()));
+        validateChildNotDeleted(model, CERTIFICATE, child -> child.getCertificate().getDeletedAt() != null);
     }
 
     public void validateMemberForCalculation(CertificateCalculation model) {

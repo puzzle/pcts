@@ -23,10 +23,6 @@ public class ExperiencePersistenceService extends PersistenceBase<Experience, Ex
         return repository.findAllByMember(member);
     }
 
-    public boolean isDeleted(Experience experience) {
-        return repository.isDeleted(experience.getId());
-    }
-
     public Experience getByIdIncludingDeleted(Long id) {
         return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
     }
