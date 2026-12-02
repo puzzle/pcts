@@ -27,8 +27,11 @@ public class ExperienceCalculationMapper {
     }
 
     public ExperienceCalculation fromDto(ExperienceCalculationInputDto dto) {
-        return new ExperienceCalculation(dto
-                .id(), null, experienceBusinessService.getById(dto.experienceId()), dto.relevancy(), dto.comment());
+        return new ExperienceCalculation(dto.id(),
+                                         null,
+                                         experienceBusinessService.getByIdIncludingDeleted(dto.experienceId()),
+                                         dto.relevancy(),
+                                         dto.comment());
     }
 
     public ExperienceCalculationDto toDto(ExperienceCalculation model) {

@@ -25,4 +25,8 @@ public class LeadershipExperienceBusinessService extends BusinessBase<Leadership
     public List<LeadershipExperience> findAllByMember(Member member) {
         return leadershipExperiencePersistenceService.findAllByMember(member);
     }
+
+    public LeadershipExperience getByIdIncludingDeleted(Long id) {
+        return leadershipExperiencePersistenceService.getByIdIncludingDeleted(id);
+    }
 }

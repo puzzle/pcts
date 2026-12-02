@@ -15,12 +15,19 @@ public class LeadershipExperienceCalculationValidationService
     public void validateOnCreate(LeadershipExperienceCalculation model) {
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
+        validateLeadershipExperienceNotDeleted(model);
     }
 
     @Override
     public void validateOnUpdate(Long id, LeadershipExperienceCalculation model) {
         super.validateOnUpdate(id, model);
         validateMemberForCalculation(model);
+    }
+
+    public void validateLeadershipExperienceNotDeleted(LeadershipExperienceCalculation model) {
+        validateChildNotDeleted(model,
+                                LEADERSHIP_EXPERIENCE,
+                                child -> child.getLeadershipExperience().getDeletedAt() != null);
     }
 
     public void validateDuplicateLeadershipExperienceId(LeadershipExperienceCalculation leadershipExperienceCalculation,

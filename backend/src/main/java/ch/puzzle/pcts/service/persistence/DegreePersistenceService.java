@@ -23,4 +23,7 @@ public class DegreePersistenceService extends PersistenceBase<Degree, DegreeRepo
         return repository.findAllByMember(member);
     }
 
+    public Degree getByIdIncludingDeleted(Long id) {
+        return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
+    }
 }

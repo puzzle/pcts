@@ -14,6 +14,7 @@ import ch.puzzle.pcts.service.validation.util.CalculationChildValidationUtil;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -56,6 +57,21 @@ public abstract class CalculationChildValidationBase<T extends CalculationChildI
                         nameGetter.apply(calculationChild));
 
             GenericErrorDto error = new GenericErrorDto(ErrorKey.DUPLICATE_CALCULATION, attributes);
+            throw new PCTSException(HttpStatus.BAD_REQUEST, List.of(error));
+        }
+    }
+
+    protected void validateChildNotDeleted(T calculationChild, String childField, Predicate<T> isDeletedCheck) {
+        if (isDeletedCheck.test(calculationChild)) {
+            GenericErrorDto error = new GenericErrorDto(ErrorKey.ENTITY_ALREADY_DELETED,
+                                                        Map
+                                                                .of(FieldKey.ENTITY,
+                                                                    childField,
+                                                                    FieldKey.FIELD,
+                                                                    "deletedAt",
+                                                                    FieldKey.IS,
+                                                                    "NOT_NULL"));
+
             throw new PCTSException(HttpStatus.BAD_REQUEST, List.of(error));
         }
     }

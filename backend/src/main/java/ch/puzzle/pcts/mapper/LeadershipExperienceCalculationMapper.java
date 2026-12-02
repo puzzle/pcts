@@ -30,7 +30,7 @@ public class LeadershipExperienceCalculationMapper {
 
     public LeadershipExperienceCalculation fromDto(LeadershipExperienceCalculationInputDto dto) {
         return new LeadershipExperienceCalculation(dto
-                .id(), null, leadershipExperienceBusinessService.getById(dto.leadershipExperienceId()));
+                .id(), null, leadershipExperienceBusinessService.getByIdIncludingDeleted(dto.leadershipExperienceId()));
     }
 
     public LeadershipExperienceCalculationDto toDto(LeadershipExperienceCalculation model) {

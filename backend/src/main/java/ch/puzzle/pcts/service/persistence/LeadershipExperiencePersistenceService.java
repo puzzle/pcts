@@ -25,4 +25,8 @@ public class LeadershipExperiencePersistenceService
     public List<LeadershipExperience> findAllByMember(Member member) {
         return repository.findAllByMember(member);
     }
+
+    public LeadershipExperience getByIdIncludingDeleted(Long id) {
+        return repository.findByIdIncludingDeleted(id).orElseThrow(() -> throwNotFoundError(id.toString()));
+    }
 }

@@ -13,6 +13,7 @@ public class CertificateCalculationValidationService extends CalculationChildVal
     public void validateOnCreate(CertificateCalculation model) {
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
+        validateCertificateNotDeleted(model);
     }
 
     @Override
@@ -27,6 +28,10 @@ public class CertificateCalculationValidationService extends CalculationChildVal
                             certificateCalculationList,
                             CERTIFICATE,
                             calculationChild -> calculationChild.getCertificate().getCertificateType().getName());
+    }
+
+    public void validateCertificateNotDeleted(CertificateCalculation model) {
+        validateChildNotDeleted(model, CERTIFICATE, child -> child.getCertificate().getDeletedAt() != null);
     }
 
     public void validateMemberForCalculation(CertificateCalculation model) {

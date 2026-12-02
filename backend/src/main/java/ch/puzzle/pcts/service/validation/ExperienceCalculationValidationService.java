@@ -13,12 +13,17 @@ public class ExperienceCalculationValidationService extends CalculationChildVali
     public void validateOnCreate(ExperienceCalculation model) {
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
+        validateExperienceNotDeleted(model);
     }
 
     @Override
     public void validateOnUpdate(Long id, ExperienceCalculation model) {
         super.validateOnUpdate(id, model);
         validateMemberForCalculation(model);
+    }
+
+    public void validateExperienceNotDeleted(ExperienceCalculation model) {
+        validateChildNotDeleted(model, EXPERIENCE, child -> child.getExperience().getDeletedAt() != null);
     }
 
     public void validateDuplicateExperienceId(ExperienceCalculation experienceCalculation,

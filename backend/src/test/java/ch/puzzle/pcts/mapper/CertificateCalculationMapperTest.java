@@ -92,7 +92,7 @@ class CertificateCalculationMapperTest {
     void shouldMapFromDto() {
         Certificate certificate = createCertificate();
 
-        when(certificateBusinessService.getById(CERT_ID)).thenReturn(certificate);
+        when(certificateBusinessService.getByIdIncludingDeleted(CERT_ID)).thenReturn(certificate);
         when(dto.id()).thenReturn(null);
         when(dto.certificateId()).thenReturn(CERT_ID);
 
@@ -102,19 +102,19 @@ class CertificateCalculationMapperTest {
         assertEquals(certificate, result.getCertificate());
         assertNull(result.getId());
 
-        verify(certificateBusinessService).getById(CERT_ID);
+        verify(certificateBusinessService).getByIdIncludingDeleted(CERT_ID);
     }
 
     @DisplayName("Should map List<CertificateCalculationInputDto> to List<CertificateCalculation>")
     @Test
     void shouldMapListFromDto() {
-        when(certificateBusinessService.getById(CERT_ID)).thenReturn(createCertificate());
+        when(certificateBusinessService.getByIdIncludingDeleted(CERT_ID)).thenReturn(createCertificate());
         when(dto.id()).thenReturn(null);
         when(dto.certificateId()).thenReturn(CERT_ID);
 
         List<CertificateCalculation> result = mapper.fromDto(List.of(dto));
 
         assertEquals(1, result.size());
-        verify(certificateBusinessService).getById(CERT_ID);
+        verify(certificateBusinessService).getByIdIncludingDeleted(CERT_ID);
     }
 }

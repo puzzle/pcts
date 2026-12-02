@@ -20,4 +20,8 @@ public class DegreeBusinessService extends BusinessBase<Degree> {
     public List<Degree> findAllByMember(Member member) {
         return degreePersistenceService.findAllByMember(member);
     }
+
+    public Degree getByIdIncludingDeleted(Long id) {
+        return degreePersistenceService.getByIdIncludingDeleted(id);
+    }
 }

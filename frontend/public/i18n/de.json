@@ -215,6 +215,7 @@
     "ATTRIBUTE_UNIQUE": "Es existiert bereits ein Eintrag bei dem das Feld {{FIELD}} den Wert \"{{IS}}\" hat.",
     "ATTRIBUTES_NOT_ADDING_UP_TO_100": "Die verschiedenen {{FIELD}} ergeben zusammen {{IS}}, müssen aber 100 ergeben",
     "NOT_FOUND": "{{ENTITY}} mit {{FIELD}} {{IS}} konnte nicht gefunden werden.",
+    "ENTITY_ALREADY_DELETED": "{{ENTITY}} mit {{FIELD}} {{IS}} wurde schon gelöscht.",
     "DEFAULT": "Ein unerwarteter Fehler ist aufgetreten.",
     "CLOSE": "Schliessen"
   },

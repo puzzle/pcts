@@ -97,7 +97,7 @@ class DegreeCalculationMapperTest {
         Degree degree = createDegree();
         DegreeCalculationInputDto input = createDegreeCalculationInputDto();
 
-        when(degreeBusinessService.getById(DEGREE_ID)).thenReturn(degree);
+        when(degreeBusinessService.getByIdIncludingDeleted(DEGREE_ID)).thenReturn(degree);
 
         DegreeCalculation result = mapper.fromDto(input);
 
@@ -108,7 +108,7 @@ class DegreeCalculationMapperTest {
         assertEquals(WEIGHT, result.getRelevancies().get(RELEVANCY));
         assertEquals(COMMENT, result.getComment());
 
-        verify(degreeBusinessService).getById(DEGREE_ID);
+        verify(degreeBusinessService).getByIdIncludingDeleted(DEGREE_ID);
     }
 
     @DisplayName("Should map List<DegreeCalculationInputDto> to List<DegreeCalculation>")
@@ -117,11 +117,11 @@ class DegreeCalculationMapperTest {
         Degree degree = createDegree();
         DegreeCalculationInputDto input = createDegreeCalculationInputDto();
 
-        when(degreeBusinessService.getById(DEGREE_ID)).thenReturn(degree);
+        when(degreeBusinessService.getByIdIncludingDeleted(DEGREE_ID)).thenReturn(degree);
 
         List<DegreeCalculation> result = mapper.fromDto(List.of(input));
 
         assertEquals(1, result.size());
-        verify(degreeBusinessService).getById(DEGREE_ID);
+        verify(degreeBusinessService).getByIdIncludingDeleted(DEGREE_ID);
     }
 }

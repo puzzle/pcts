@@ -15,11 +15,13 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DegreeCalculationValidationService extends CalculationChildValidationBase<DegreeCalculation> {
+
     @Override
     public void validateOnCreate(DegreeCalculation model) {
         super.validateOnCreate(model);
         validateMemberForCalculation(model);
         validateWeightsForCalculation(model);
+        validateDegreeNotDeleted(model);
     }
 
     @Override
@@ -39,6 +41,10 @@ public class DegreeCalculationValidationService extends CalculationChildValidati
 
     public void validateMemberForCalculation(DegreeCalculation model) {
         validateMemberMatchesCalculation(model, DEGREE, calculationChild -> calculationChild.getDegree().getMember());
+    }
+
+    public void validateDegreeNotDeleted(DegreeCalculation model) {
+        validateChildNotDeleted(model, DEGREE, child -> child.getDegree().getDeletedAt() != null);
     }
 
     public void validateWeightsForCalculation(DegreeCalculation model) {

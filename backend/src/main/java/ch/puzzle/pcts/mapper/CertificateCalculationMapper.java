@@ -29,7 +29,9 @@ public class CertificateCalculationMapper {
     }
 
     public CertificateCalculation fromDto(CertificateCalculationInputDto dto) {
-        return new CertificateCalculation(dto.id(), null, certificateBusinessService.getById(dto.certificateId()));
+        return new CertificateCalculation(dto.id(),
+                                          null,
+                                          certificateBusinessService.getByIdIncludingDeleted(dto.certificateId()));
     }
 
     public CertificateCalculationDto toDto(CertificateCalculation model) {

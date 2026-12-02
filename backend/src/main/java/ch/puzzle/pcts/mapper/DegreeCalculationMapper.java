@@ -39,7 +39,7 @@ public class DegreeCalculationMapper {
                 .builder()
                 .withId(dto.id())
                 .withCalculation(null)
-                .withDegree(degreeBusinessService.getById(dto.degreeId()))
+                .withDegree(degreeBusinessService.getByIdIncludingDeleted(dto.degreeId()))
                 .withComment(dto.comment())
                 .withRelevancy(dto.relevancies())
                 .build();

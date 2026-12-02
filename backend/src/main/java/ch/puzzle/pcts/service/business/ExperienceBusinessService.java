@@ -24,4 +24,8 @@ public class ExperienceBusinessService extends BusinessBase<Experience> {
     public List<Experience> findAllByMember(Member member) {
         return experiencePersistenceService.findAllByMember(member);
     }
+
+    public Experience getByIdIncludingDeleted(Long id) {
+        return experiencePersistenceService.getByIdIncludingDeleted(id);
+    }
 }

@@ -13,12 +13,14 @@ import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
+import ch.puzzle.pcts.model.experience.Experience;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
+import org.springframework.http.HttpStatus;
 
 class ExperienceCalculationValidationServiceTest
         extends
@@ -31,7 +33,25 @@ class ExperienceCalculationValidationServiceTest
 
     @Override
     ExperienceCalculation getValidModel() {
-        return new ExperienceCalculation(null, CALCULATION_1, EXPERIENCE_1, Relevancy.STRONGLY, VALID_STRING);
+        return new ExperienceCalculation(null,
+                                         CALCULATION_1,
+                                         createNotDeletedExperience(),
+                                         Relevancy.STRONGLY,
+                                         VALID_STRING);
+    }
+
+    private Experience createNotDeletedExperience() {
+        return new Experience.Builder()
+                .withId(EXPERIENCE_1.getId())
+                .withMember(EXPERIENCE_1.getMember())
+                .withName(EXPERIENCE_1.getName())
+                .withEmployer(EXPERIENCE_1.getEmployer())
+                .withPercent(EXPERIENCE_1.getPercent())
+                .withType(EXPERIENCE_1.getType())
+                .withComment(EXPERIENCE_1.getComment())
+                .withStartDate(EXPERIENCE_1.getStartDate())
+                .withEndDate(EXPERIENCE_1.getEndDate())
+                .build();
     }
 
     static Stream<Arguments> invalidModelProvider() {
@@ -106,5 +126,38 @@ class ExperienceCalculationValidationServiceTest
         spyService.validateOnCreate(ec);
 
         verify(spyService).validateMemberForCalculation(ec);
+    }
+
+    @DisplayName("Should not throw exception when experience is not deleted")
+    @Test
+    void shouldNotThrowExceptionWhenExperienceIsNotDeleted() {
+        ExperienceCalculationValidationService spyService = spy(getService());
+        ExperienceCalculation calculation = getValidModel();
+
+        calculation.getExperience().setDeletedAt(null);
+
+        assertDoesNotThrow(() -> spyService
+                .validateChildNotDeleted(calculation,
+                                         "experience",
+                                         experienceCalculation -> experienceCalculation.getExperience().getDeletedAt()
+                                                                  != null));
+    }
+
+    @DisplayName("Should throw exception when experience is deleted")
+    @Test
+    void shouldThrowExceptionWhenExperienceIsDeleted() {
+        ExperienceCalculationValidationService spyService = spy(getService());
+        ExperienceCalculation calculation = getValidModel();
+
+        PCTSException exception = assertThrows(PCTSException.class,
+                                               () -> spyService
+                                                       .validateChildNotDeleted(calculation,
+                                                                                "experience",
+                                                                                experienceCalculation -> true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(ErrorKey.ENTITY_ALREADY_DELETED, exception.getErrorKeys().getFirst());
+        assertEquals(Map.of(FieldKey.ENTITY, "experience", FieldKey.FIELD, "deletedAt", FieldKey.IS, "NOT_NULL"),
+                     exception.getErrorAttributes().getFirst());
     }
 }

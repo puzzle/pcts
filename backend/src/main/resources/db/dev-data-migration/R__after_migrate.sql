@@ -27,14 +27,12 @@ VALUES
     ('Extern', FALSE),
     ('Consultant', FALSE);
 
-
 INSERT INTO organisation_unit (name)
 VALUES
     ('/zh'),
     ('/mobility'),
     ('/bbt'),
     ('/mid');
-
 
 INSERT INTO certificate_type (name, points, deleted_at, comment, effort, exam_duration, link, exam_type, publisher, link_error_count, link_last_checked_at)
 VALUES
@@ -48,7 +46,6 @@ VALUES
     ('Certified Information Systems Security Professional (CISSP)', 9.0, NULL, 'Advanced cybersecurity certification for security leadership roles', 5, 120, 'https://example.com/', 'MULTIPLE_CHOICE', 'Puzzle ITC', 0, null),
     ('Project Management Professional (PMP)', 8.5, NULL, 'Globally recognized project management certification', 5, 120, 'https://example.com/', 'MULTIPLE_CHOICE', 'Puzzle ITC', 0, null),
     ('Microsoft Certified: Azure Administrator Associate', 7.5, NULL, 'Managing Azure cloud services and resources', 5, 120, 'https://example.com/', 'MULTIPLE_CHOICE', 'Puzzle ITC', 0, null);
-
 INSERT INTO leadership_experience_type (name, points, comment, experience_kind, deleted_at)
 VALUES
     ('Führungskurs', 5, 'Leadership training', 'LEADERSHIP_TRAINING', NULL),
@@ -59,8 +56,7 @@ INSERT INTO experience_type (name, highly_relevant_points, limited_relevant_poin
 VALUES
     ('Praktikum', 2, 1.33, 0.67),
     ('Berufserfahrung', 3, 2, 1),
-    ('Nebenerwerb', 3, 2,1);
-
+    ('Nebenerwerb', 3, 2, 1);
 
 INSERT INTO degree_type (name, highly_relevant_points, limited_relevant_points, little_relevant_points)
 VALUES
@@ -68,7 +64,6 @@ VALUES
     ('Master''s Degree', 25, 17.99, 15.325),
     ('PhD', 16, 13.555, 10.25),
     ('Associate Degree', 11, 9.5, 5.75);
-
 
 INSERT INTO tag (name)
 VALUES
@@ -87,7 +82,7 @@ VALUES
     (10, 4),
     (10, 5);
 
-INSERT INTO member (first_name, last_name, ldap_name, abbreviation, employment_state, date_of_hire, birth_date, organisation_unit,  ptime_id, last_successful_sync, sync_error_count)
+INSERT INTO member (first_name, last_name, ldap_name, abbreviation, employment_state, date_of_hire, birth_date, organisation_unit, ptime_id, last_successful_sync, sync_error_count)
 VALUES
     ('Lena', 'Müller',   'lmueller', 'LM', 'MEMBER', '2021-07-15', '1999-08-10', 1, null, null, null),
     ('Jonas', 'Schmidt',    'jschmidt', 'JS', 'MEMBER', '2020-06-01', '1998-03-03', 2, 2, '2025-01-28', 0),
@@ -151,7 +146,6 @@ VALUES (1,
         '2018-09-01',
         '2020-06-30',
         'Specialized in distributed systems.');
-
 INSERT INTO certificate
 (member_id, certificate_type_id, completed_at, valid_until, comment, deleted_at)
 VALUES
@@ -181,7 +175,6 @@ VALUES
     (8, 1, 'ARCHIVED', '2025-03-01', 'admin_user'),
     (8, 1, 'ACTIVE', '2025-03-10', 'admin_user');
 
-
 INSERT INTO experience_calculation
 (calculation_id, experience_id, relevancy, comment)
 VALUES
@@ -209,7 +202,6 @@ VALUES
 (100, 'POORLY', 3),
 (100,  'STRONGLY', 4),
 (100,  'STRONGLY', 5);
-
 INSERT INTO certificate_calculation
 (calculation_id, certificate_id)
 VALUES

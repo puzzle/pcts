@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
+import org.springframework.http.HttpStatus;
 
 class CertificateCalculationValidationServiceTest
         extends
@@ -165,5 +166,37 @@ class CertificateCalculationValidationServiceTest
         certificate.setMember(member);
         certificate.setCertificateType(type);
         return certificate;
+    }
+
+    @DisplayName("Should not throw exception when certificate is not deleted")
+    @Test
+    void shouldNotThrowExceptionWhenCertificateIsNotDeleted() {
+        CertificateCalculationValidationService spyService = spy(getService());
+        CertificateCalculation calculation = getValidModel();
+
+        assertDoesNotThrow(() -> spyService
+                .validateChildNotDeleted(calculation,
+                                         "certificate",
+                                         certificateCalculation -> certificateCalculation
+                                                 .getCertificate()
+                                                 .getDeletedAt() != null));
+    }
+
+    @DisplayName("Should throw exception when certificate is deleted")
+    @Test
+    void shouldThrowExceptionWhenCertificateIsDeleted() {
+        CertificateCalculationValidationService spyService = spy(getService());
+        CertificateCalculation calculation = getValidModel();
+
+        PCTSException exception = assertThrows(PCTSException.class,
+                                               () -> spyService
+                                                       .validateChildNotDeleted(calculation,
+                                                                                "certificate",
+                                                                                certificateCalculation -> true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(ErrorKey.ENTITY_ALREADY_DELETED, exception.getErrorKeys().getFirst());
+        assertEquals(Map.of(FieldKey.ENTITY, "certificate", FieldKey.FIELD, "deletedAt", FieldKey.IS, "NOT_NULL"),
+                     exception.getErrorAttributes().getFirst());
     }
 }
