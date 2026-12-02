@@ -38,24 +38,6 @@ public class ExperiencePersistenceServiceIT
         return EXPERIENCES;
     }
 
-    @DisplayName("Should return false when experience is not deleted")
-    @Test
-    void shouldReturnFalseWhenNotDeleted() {
-        Experience experience = persistenceService.getById(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(experience)).isFalse();
-    }
-
-    @DisplayName("Should return true when experience is deleted")
-    @DirtiesContext
-    @Test
-    void shouldReturnTrueWhenDeleted() {
-        Experience experience = persistenceService.getById(GENERIC_2_ID);
-        persistenceService.delete(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(experience)).isTrue();
-    }
-
     @DisplayName("Should get active experience by id including deleted")
     @Test
     void shouldGetActiveByIdIncludingDeleted() {

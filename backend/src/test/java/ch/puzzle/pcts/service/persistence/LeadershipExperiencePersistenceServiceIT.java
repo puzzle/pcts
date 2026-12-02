@@ -39,24 +39,6 @@ public class LeadershipExperiencePersistenceServiceIT
         return LEADERSHIP_EXPERIENCES;
     }
 
-    @DisplayName("Should return false when leadership experience is not deleted")
-    @Test
-    void shouldReturnFalseWhenNotDeleted() {
-        LeadershipExperience leadershipExperience = persistenceService.getById(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(leadershipExperience)).isFalse();
-    }
-
-    @DisplayName("Should return true when leadership experience is deleted")
-    @DirtiesContext
-    @Test
-    void shouldReturnTrueWhenDeleted() {
-        LeadershipExperience leadershipExperience = persistenceService.getById(GENERIC_2_ID);
-        persistenceService.delete(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(leadershipExperience)).isTrue();
-    }
-
     @DisplayName("Should get active leadership experience by id including deleted")
     @Test
     void shouldGetActiveByIdIncludingDeleted() {

@@ -15,7 +15,6 @@ import ch.puzzle.pcts.model.leadershipexperiencetype.LeadershipExperienceType;
 import ch.puzzle.pcts.model.member.EmploymentState;
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.organisationunit.OrganisationUnit;
-import ch.puzzle.pcts.service.persistence.LeadershipExperiencePersistenceService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +29,6 @@ class LeadershipExperienceCalculationValidationServiceTest
         extends
             ValidationBaseServiceTest<LeadershipExperienceCalculation, LeadershipExperienceCalculationValidationService> {
 
-    private final LeadershipExperiencePersistenceService leadershipExperiencePersistenceService = mock(LeadershipExperiencePersistenceService.class);
-
     @Override
     LeadershipExperienceCalculation getValidModel() {
         Member member = createMember(MEMBER_1_ID, "Alice", "Smith");
@@ -43,7 +40,7 @@ class LeadershipExperienceCalculationValidationServiceTest
 
     @Override
     LeadershipExperienceCalculationValidationService getService() {
-        return new LeadershipExperienceCalculationValidationService(leadershipExperiencePersistenceService);
+        return new LeadershipExperienceCalculationValidationService();
     }
 
     static Stream<Arguments> invalidModelProvider() {

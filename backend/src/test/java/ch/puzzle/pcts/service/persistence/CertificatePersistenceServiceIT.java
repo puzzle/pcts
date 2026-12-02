@@ -38,24 +38,6 @@ class CertificatePersistenceServiceIT
         return CERTIFICATES;
     }
 
-    @DisplayName("Should return false when certificate is not deleted")
-    @Test
-    void shouldReturnFalseWhenNotDeleted() {
-        Certificate certificate = persistenceService.getById(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(certificate)).isFalse();
-    }
-
-    @DisplayName("Should return true when certificate is deleted")
-    @DirtiesContext
-    @Test
-    void shouldReturnTrueWhenDeleted() {
-        Certificate certificate = persistenceService.getById(GENERIC_2_ID);
-        persistenceService.delete(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(certificate)).isTrue();
-    }
-
     @DisplayName("Should get active certificate by id including deleted")
     @Test
     void shouldGetActiveByIdIncludingDeleted() {

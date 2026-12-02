@@ -13,7 +13,7 @@ import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
-import ch.puzzle.pcts.service.persistence.ExperiencePersistenceService;
+import ch.puzzle.pcts.model.experience.Experience;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -26,16 +26,32 @@ class ExperienceCalculationValidationServiceTest
         extends
             ValidationBaseServiceTest<ExperienceCalculation, ExperienceCalculationValidationService> {
 
-    private final ExperiencePersistenceService experiencePersistenceService = mock(ExperiencePersistenceService.class);
-
     @Override
     ExperienceCalculationValidationService getService() {
-        return new ExperienceCalculationValidationService(experiencePersistenceService);
+        return new ExperienceCalculationValidationService();
     }
 
     @Override
     ExperienceCalculation getValidModel() {
-        return new ExperienceCalculation(null, CALCULATION_1, EXPERIENCE_1, Relevancy.STRONGLY, VALID_STRING);
+        return new ExperienceCalculation(null,
+                                         CALCULATION_1,
+                                         createNotDeletedExperience(),
+                                         Relevancy.STRONGLY,
+                                         VALID_STRING);
+    }
+
+    private Experience createNotDeletedExperience() {
+        return new Experience.Builder()
+                .withId(EXPERIENCE_1.getId())
+                .withMember(EXPERIENCE_1.getMember())
+                .withName(EXPERIENCE_1.getName())
+                .withEmployer(EXPERIENCE_1.getEmployer())
+                .withPercent(EXPERIENCE_1.getPercent())
+                .withType(EXPERIENCE_1.getType())
+                .withComment(EXPERIENCE_1.getComment())
+                .withStartDate(EXPERIENCE_1.getStartDate())
+                .withEndDate(EXPERIENCE_1.getEndDate())
+                .build();
     }
 
     static Stream<Arguments> invalidModelProvider() {

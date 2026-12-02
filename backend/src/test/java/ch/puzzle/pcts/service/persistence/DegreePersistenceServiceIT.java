@@ -36,24 +36,6 @@ public class DegreePersistenceServiceIT extends PersistenceBaseIT<Degree, Degree
         return DEGREES;
     }
 
-    @DisplayName("Should return false when degree is not deleted")
-    @Test
-    void shouldReturnFalseWhenNotDeleted() {
-        Degree degree = persistenceService.getById(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(degree)).isFalse();
-    }
-
-    @DisplayName("Should return true when degree is deleted")
-    @DirtiesContext
-    @Test
-    void shouldReturnTrueWhenDeleted() {
-        Degree degree = persistenceService.getById(GENERIC_2_ID);
-        persistenceService.delete(GENERIC_2_ID);
-
-        assertThat(persistenceService.isDeleted(degree)).isTrue();
-    }
-
     @DisplayName("Should get active degree by id including deleted")
     @Test
     void shouldGetActiveByIdIncludingDeleted() {

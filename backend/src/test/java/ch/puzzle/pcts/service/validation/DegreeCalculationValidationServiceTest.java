@@ -12,7 +12,6 @@ import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
-import ch.puzzle.pcts.service.persistence.DegreePersistenceService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -28,11 +27,9 @@ class DegreeCalculationValidationServiceTest
         extends
             ValidationBaseServiceTest<DegreeCalculation, DegreeCalculationValidationService> {
 
-    private final DegreePersistenceService degreePersistenceService = mock(DegreePersistenceService.class);
-
     @Override
     DegreeCalculationValidationService getService() {
-        return new DegreeCalculationValidationService(degreePersistenceService);
+        return new DegreeCalculationValidationService();
     }
 
     @Override
