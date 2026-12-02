@@ -170,10 +170,10 @@ class LeadershipExperienceCalculationValidationServiceTest
     @DisplayName("Should not throw exception when leadershipExperience is not deleted")
     @Test
     void shouldNotThrowExceptionWhenLeadershipExperienceIsNotDeleted() {
-        LeadershipExperienceCalculationValidationService Spyservice = spy(getService());
+        LeadershipExperienceCalculationValidationService spyService = spy(getService());
         LeadershipExperienceCalculation calculation = getValidModel();
 
-        assertDoesNotThrow(() -> Spyservice
+        assertDoesNotThrow(() -> spyService
                 .validateChildNotDeleted(calculation,
                                          "leadershipExperience",
                                          leadershipExperienceCalculation -> leadershipExperienceCalculation
@@ -184,11 +184,11 @@ class LeadershipExperienceCalculationValidationServiceTest
     @DisplayName("Should throw exception when leadershipExperience is deleted")
     @Test
     void shouldThrowExceptionWhenLeadershipExperienceIsDeleted() {
-        LeadershipExperienceCalculationValidationService Spyservice = spy(getService());
+        LeadershipExperienceCalculationValidationService spyService = spy(getService());
         LeadershipExperienceCalculation calculation = getValidModel();
 
         PCTSException exception = assertThrows(PCTSException.class,
-                                               () -> Spyservice
+                                               () -> spyService
                                                        .validateChildNotDeleted(calculation,
                                                                                 "leadershipExperience",
                                                                                 leadershipExperienceCalculation -> true));
