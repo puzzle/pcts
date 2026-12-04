@@ -76,7 +76,7 @@ describe('MemberOverviewComponent', () => {
     cy.getByTestId('role-menu-trigger')
       .click();
     cy.getByTestId('role-button')
-      .contains('Administrator')
+      .contains('Intern')
       .click();
 
     cy.wait('@copyRequest')
