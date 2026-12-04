@@ -43,10 +43,11 @@ public class CalculationCopyBusinessService {
 
     public Calculation getCopyById(Long id, Long roleId) {
         Calculation existingCalculation = calculationBusinessService.getById(id);
-        Calculation unratedCalculation = calculationTemplateBusinessService
-                .getCalculationTemplate(existingCalculation.getMember().getId(), roleId);
 
         Member member = existingCalculation.getMember();
+
+        Calculation unratedCalculation = calculationTemplateBusinessService
+                .getCalculationTemplate(member.getId(), roleId);
 
         Role role = roleBusinessService.getById(roleId);
 
