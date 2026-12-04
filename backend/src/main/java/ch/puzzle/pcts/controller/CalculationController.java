@@ -77,8 +77,8 @@ public class CalculationController {
         return ResponseEntity.ok(mapper.toDto(updatedCalculation));
     }
 
-    @Operation(summary = "Get a copy of a calculation")
-    @ApiResponse(responseCode = "200", description = "A single calculation copy.", content = {
+    @Operation(summary = "Get a copy of a calculation insertable into a specific role")
+    @ApiResponse(responseCode = "200", description = "A single calculation copy insertable into a specific role.", content = {
             @Content(mediaType = "application/json", schema = @Schema(implementation = CalculationInputDto.class)) })
     @GetMapping("copy/{id}/{roleId}")
     public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long id, @PathVariable Long roleId) {
