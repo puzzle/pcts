@@ -20,16 +20,13 @@ public class CalculationCopyBusinessService {
     private final CalculationBusinessService calculationBusinessService;
     private final CalculationTemplateBusinessService calculationTemplateBusinessService;
     private final MemberBusinessService memberBusinessService;
-    private final RoleBusinessService roleBusinessService;
 
     public CalculationCopyBusinessService(CalculationBusinessService calculationBusinessService,
                                           CalculationTemplateBusinessService calculationTemplateBusinessService,
-                                          MemberBusinessService memberBusinessService,
-                                          RoleBusinessService roleBusinessService) {
+                                          MemberBusinessService memberBusinessService) {
         this.calculationBusinessService = calculationBusinessService;
         this.calculationTemplateBusinessService = calculationTemplateBusinessService;
         this.memberBusinessService = memberBusinessService;
-        this.roleBusinessService = roleBusinessService;
     }
 
     public Calculation getCopyById(Long id, Long roleId) {
@@ -37,7 +34,7 @@ public class CalculationCopyBusinessService {
         Member member = ratedCalculation.getMember();
         Calculation unratedCalculation = calculationTemplateBusinessService
                 .getCalculationTemplate(member.getId(), roleId);
-        Role role = roleBusinessService.getById(roleId);
+        Role role = memberBusinessService.getRoleIfMemberHasIt(member.getId(), roleId);
 
         List<LeadershipExperienceCalculation> leadershipCalculations = calculationTemplateBusinessService
                 .fetchLeadershipExperienceCalculations(role, member);
@@ -56,7 +53,7 @@ public class CalculationCopyBusinessService {
         ratedCalculation.setPoints(BigDecimal.ZERO);
         ratedCalculation.setState(CalculationState.DRAFT); // We define the state as 'draft' since new calculations are
                                                            // always a draft
-        ratedCalculation.setRole(memberBusinessService.getRoleIfMemberHasIt(member.getId(), roleId));
+        ratedCalculation.setRole(role);
 
         return ratedCalculation;
     }

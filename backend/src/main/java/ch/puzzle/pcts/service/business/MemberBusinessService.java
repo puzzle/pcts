@@ -1,11 +1,5 @@
 package ch.puzzle.pcts.service.business;
 
-import static ch.puzzle.pcts.Constants.MEMBER;
-
-import ch.puzzle.pcts.dto.error.ErrorKey;
-import ch.puzzle.pcts.dto.error.FieldKey;
-import ch.puzzle.pcts.dto.error.GenericErrorDto;
-import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.member.Member;
@@ -18,7 +12,6 @@ import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -27,6 +20,7 @@ public class MemberBusinessService extends BusinessBase<Member> {
     private final MemberPersistenceService memberPersistenceService;
     private final RoleBusinessService roleBusinessService;
     private final CalculationBusinessService calculationBusinessService;
+    private final MemberValidationService memberValidationService;
 
     public MemberBusinessService(MemberValidationService validationService,
                                  MemberPersistenceService memberPersistenceService,
@@ -37,6 +31,7 @@ public class MemberBusinessService extends BusinessBase<Member> {
         this.roleBusinessService = roleBusinessService;
         this.calculationBusinessService = calculationBusinessService;
         this.memberPersistenceService = memberPersistenceService;
+        this.memberValidationService = validationService;
     }
 
     public Optional<Member> findIfExists(Long id) {
@@ -134,13 +129,7 @@ public class MemberBusinessService extends BusinessBase<Member> {
     public Role getRoleIfMemberHasIt(Long memberId, Long roleId) {
         Role role = roleBusinessService.getById(roleId);
 
-        if (!getAllRolesByMemberId(memberId).contains(role)) {
-            Map<FieldKey, String> attributes = Map
-                    .of(FieldKey.ENTITY, MEMBER, FieldKey.FIELD, "role", FieldKey.IS, role.getId().toString());
-
-            throw new PCTSException(HttpStatus.BAD_REQUEST,
-                                    List.of(new GenericErrorDto(ErrorKey.NOT_FOUND, attributes)));
-        }
+        memberValidationService.validateMemberHasRole(memberId, role);
 
         return role;
     }
