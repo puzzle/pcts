@@ -9,7 +9,7 @@ export const calculationTemplateResolver: ResolveFn<CalculationModel> = (route, 
   const copyFrom: string | null = route.queryParamMap.get('copyFrom');
   const memberId: string | null = route.paramMap.get('id');
   const roleId: string | null = route.paramMap.get('roleId');
-  if (copyFrom !== null) {
+  if (copyFrom) {
     return calculationService.copyCalculation(Number(copyFrom), Number(roleId));
   }
 
