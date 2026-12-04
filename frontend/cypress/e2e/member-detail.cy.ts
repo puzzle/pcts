@@ -70,7 +70,7 @@ describe('MemberOverviewComponent', () => {
       .as('copyRequest');
 
     memberDetailPage.switchTab('Administrator');
-    cy.getByTestId('copy-button')
+    cy.getByTestId('three-dot-menu')
       .first()
       .click();
     cy.getByTestId('role-menu-trigger')
