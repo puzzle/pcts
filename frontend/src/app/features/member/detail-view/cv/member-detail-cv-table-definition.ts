@@ -77,5 +77,5 @@ const getCalculationColumns = (): GenCol<CalculationModel>[] => [
   GenCol.fromAttr('publicationDate', [(d: Date) => {
     return d ? formatDateLocale(d) : '';
   }]),
-  GenCol.fromCalculated('copy_column', () => {})
+  GenCol.fromCalculated('three_dot_menu_column', () => {})
 ];
