@@ -106,9 +106,7 @@ public class ExperienceExtractionPipeline
         List<ExperienceAiResultDto> merged = new ArrayList<>();
 
         for (ExperienceAiResultDto current : items) {
-            boolean canMerge = canMerge(merged.getLast(), current);
-
-            if (!merged.isEmpty() && canMerge) {
+            if (!merged.isEmpty() && canMerge(merged.getLast(), current)) {
                 ExperienceAiResultDto previous = merged.removeLast();
                 merged.add(merge(previous, current));
             } else {
