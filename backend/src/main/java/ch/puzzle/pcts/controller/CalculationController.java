@@ -77,11 +77,12 @@ public class CalculationController {
         return ResponseEntity.ok(mapper.toDto(updatedCalculation));
     }
 
-    @Operation(summary = "Get a copy of a calculation insertable into a specific role")
-    @ApiResponse(responseCode = "200", description = "A single calculation copy insertable into a specific role.", content = {
+    @Operation(summary = "Get an unsaved copy of a calculation with a prefilled role")
+    @ApiResponse(responseCode = "200", description = "An unsaved calculation copy with the specified roleId prefilled.", content = {
             @Content(mediaType = "application/json", schema = @Schema(implementation = CalculationInputDto.class)) })
-    @GetMapping("copy/{id}/{roleId}")
-    public ResponseEntity<CalculationDto> getCalculationCopy(@PathVariable Long id, @PathVariable Long roleId) {
-        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(id, roleId)));
+    @GetMapping("/{calculationId}/copy")
+    public ResponseEntity<CalculationDto> getCalculationCopy(@Parameter(description = "ID of the calculation to copy")
+    @PathVariable Long calculationId, @Parameter(description = "ID of the role to prefill") @RequestParam Long roleId) {
+        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(calculationId, roleId)));
     }
 }

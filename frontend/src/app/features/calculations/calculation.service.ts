@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { CalculationDto, CalculationModel } from './calculationDto';
 import { toCalculationInputDto, toCalculationModel } from './calculation-mapper';
@@ -31,7 +31,10 @@ export class CalculationService {
   }
 
   copyCalculation(calculationId: number, roleId: number): Observable<CalculationModel> {
-    return this.httpClient.get<CalculationDto>(`${this.API_URL}/copy/${calculationId}/${roleId}`)
+    const params = new HttpParams()
+      .set('roleId', roleId);
+
+    return this.httpClient.get<CalculationDto>(`${this.API_URL}/${calculationId}/copy`, { params })
       .pipe(map((calculationDto) => toCalculationModel(calculationDto)));
   }
 }
