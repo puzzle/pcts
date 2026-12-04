@@ -9,7 +9,6 @@ import ch.puzzle.pcts.model.calculation.leadershipexperiencecalculation.Leadersh
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -46,9 +45,10 @@ public class CalculationCopyBusinessService {
                 .getCalculationTemplate(member.getId(), roleId);
         Role role = roleBusinessService.getById(roleId);
 
-        List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipExperienceCalculations(role,
-                                                                                                             member);
-        List<CertificateCalculation> certificateCalculations = fetchCertificateCalculations(member);
+        List<LeadershipExperienceCalculation> leadershipCalculations = calculationTemplateBusinessService
+                .fetchLeadershipExperienceCalculations(role, member);
+        List<CertificateCalculation> certificateCalculations = calculationTemplateBusinessService
+                .fetchCertificateCalculations(member);
 
         List<ExperienceCalculation> experienceCalculations = copyExperienceRatings(unratedCalculation,
                                                                                    ratedCalculation);
@@ -85,29 +85,6 @@ public class CalculationCopyBusinessService {
                 .stream()
                 .map(unratedDegreeCalculation -> copyCommentAndRelevancies(ratedDegreeCalculations,
                                                                            unratedDegreeCalculation))
-                .toList();
-    }
-
-    private List<LeadershipExperienceCalculation> fetchLeadershipExperienceCalculations(Role role, Member member) {
-        List<LeadershipExperienceCalculation> leadershipCalculations = new ArrayList<>();
-        if (role.getIsManagement()) {
-            leadershipCalculations = leadershipExperienceBusinessService
-                    .findAllByMember(member)
-                    .stream()
-                    .map(leadershipExperience -> LeadershipExperienceCalculation.Builder
-                            .builder()
-                            .withLeadershipExperience(leadershipExperience)
-                            .build())
-                    .toList();
-        }
-        return leadershipCalculations;
-    }
-
-    private List<CertificateCalculation> fetchCertificateCalculations(Member member) {
-        return certificateBusinessService
-                .findAllByMember(member)
-                .stream()
-                .map(certificate -> CertificateCalculation.Builder.builder().withCertificate(certificate).build())
                 .toList();
     }
 
