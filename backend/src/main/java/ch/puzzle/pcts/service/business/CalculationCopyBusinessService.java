@@ -1,7 +1,5 @@
 package ch.puzzle.pcts.service.business;
 
-import static ch.puzzle.pcts.Constants.*;
-
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.certificatecalculation.CertificateCalculation;
@@ -11,7 +9,11 @@ import ch.puzzle.pcts.model.calculation.leadershipexperiencecalculation.Leadersh
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.ToLongFunction;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -38,36 +40,52 @@ public class CalculationCopyBusinessService {
     }
 
     public Calculation getCopyById(Long id, Long roleId) {
-        Calculation existingCalculation = calculationBusinessService.getById(id);
-
-        Member member = existingCalculation.getMember();
-
+        Calculation ratedCalculation = calculationBusinessService.getById(id);
+        Member member = ratedCalculation.getMember();
         Calculation unratedCalculation = calculationTemplateBusinessService
                 .getCalculationTemplate(member.getId(), roleId);
-
         Role role = roleBusinessService.getById(roleId);
 
         List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipExperienceCalculations(role,
                                                                                                              member);
-
         List<CertificateCalculation> certificateCalculations = fetchCertificateCalculations(member);
 
-        List<ExperienceCalculation> experienceCalculations = transferExperienceRatings(unratedCalculation
-                .getExperienceCalculations(), existingCalculation.getExperienceCalculations());
+        List<ExperienceCalculation> experienceCalculations = copyExperienceRatings(unratedCalculation,
+                                                                                   ratedCalculation);
 
-        List<DegreeCalculation> degreeCalculations = transferDegreeRatings(unratedCalculation.getDegreeCalculations(),
-                                                                           existingCalculation.getDegreeCalculations());
+        List<DegreeCalculation> degreeCalculations = copyDegreeRatings(unratedCalculation, ratedCalculation);
 
-        existingCalculation.setLeadershipExperienceCalculations(leadershipCalculations);
-        existingCalculation.setCertificateCalculations(certificateCalculations);
-        existingCalculation.setExperienceCalculations(experienceCalculations);
-        existingCalculation.setDegreeCalculations(degreeCalculations);
-        existingCalculation.setPoints(BigDecimal.ZERO);
-        // We define the state as 'draft' since new calculations are always a draft
-        existingCalculation.setState(CalculationState.DRAFT);
-        existingCalculation.setRole(memberBusinessService.getRoleIfMemberHasIt(member.getId(), roleId));
+        ratedCalculation.setLeadershipExperienceCalculations(leadershipCalculations);
+        ratedCalculation.setCertificateCalculations(certificateCalculations);
+        ratedCalculation.setExperienceCalculations(experienceCalculations);
+        ratedCalculation.setDegreeCalculations(degreeCalculations);
+        ratedCalculation.setPoints(BigDecimal.ZERO);
+        ratedCalculation.setState(CalculationState.DRAFT); // We define the state as 'draft' since new calculations are
+                                                           // always a draft
+        ratedCalculation.setRole(memberBusinessService.getRoleIfMemberHasIt(member.getId(), roleId));
 
-        return existingCalculation;
+        return ratedCalculation;
+    }
+
+    private List<ExperienceCalculation> copyExperienceRatings(Calculation unratedCalculation,
+                                                              Calculation ratedCalculation) {
+        List<ExperienceCalculation> unratedExperienceCalculations = unratedCalculation.getExperienceCalculations();
+        List<ExperienceCalculation> ratedExperienceCalculations = ratedCalculation.getExperienceCalculations();
+        return unratedExperienceCalculations
+                .stream()
+                .map(unratedExperienceCalculation -> copyCommentAndRelevancy(ratedExperienceCalculations,
+                                                                             unratedExperienceCalculation))
+                .toList();
+    }
+
+    private List<DegreeCalculation> copyDegreeRatings(Calculation unratedCalculation, Calculation ratedCalculation) {
+        List<DegreeCalculation> unratedDegreeCalculations = unratedCalculation.getDegreeCalculations();
+        List<DegreeCalculation> ratedDegreeCalculations = ratedCalculation.getDegreeCalculations();
+        return unratedDegreeCalculations
+                .stream()
+                .map(unratedDegreeCalculation -> copyCommentAndRelevancies(ratedDegreeCalculations,
+                                                                           unratedDegreeCalculation))
+                .toList();
     }
 
     private List<LeadershipExperienceCalculation> fetchLeadershipExperienceCalculations(Role role, Member member) {
@@ -93,41 +111,43 @@ public class CalculationCopyBusinessService {
                 .toList();
     }
 
-    private List<ExperienceCalculation> transferExperienceRatings(List<ExperienceCalculation> unratedExperienceCalculations,
-                                                                  List<ExperienceCalculation> existingExperienceCalculations) {
-        return unratedExperienceCalculations.stream().map((ratedExperienceCalculation -> {
-            Long experienceId = ratedExperienceCalculation.getExperience().getId();
-            Optional<ExperienceCalculation> foundMatch = existingExperienceCalculations
-                    .stream()
-                    .filter((unratedExperienceCalculation -> Objects
-                            .equals(unratedExperienceCalculation.getExperience().getId(), experienceId)))
-                    .findFirst();
-            if (foundMatch.isEmpty()) {
-                return ratedExperienceCalculation;
-            }
-            ratedExperienceCalculation.setComment(foundMatch.get().getComment());
-            ratedExperienceCalculation.setRelevancy(foundMatch.get().getRelevancy());
-            return ratedExperienceCalculation;
-        })).toList();
+    private ExperienceCalculation copyCommentAndRelevancy(List<ExperienceCalculation> existingExperienceCalculations,
+                                                          ExperienceCalculation unratedExperienceCalculation) {
+        Long experienceId = unratedExperienceCalculation.getExperience().getId();
+
+        ToLongFunction<ExperienceCalculation> getExperienceId = a -> a.getExperience().getId();
+        Optional<ExperienceCalculation> match = findRatedCalculation(existingExperienceCalculations,
+                                                                     experienceId,
+                                                                     getExperienceId);
+        if (match.isEmpty()) {
+            return unratedExperienceCalculation;
+        }
+
+        unratedExperienceCalculation.setComment(match.get().getComment());
+        unratedExperienceCalculation.setRelevancy(match.get().getRelevancy());
+        return unratedExperienceCalculation;
     }
 
-    private List<DegreeCalculation> transferDegreeRatings(List<DegreeCalculation> unratedDegreeCalculations,
-                                                          List<DegreeCalculation> existingDegreeCalculations) {
-        return unratedDegreeCalculations.stream().map((ratedDegreeCalculation -> {
-            Long degreeId = ratedDegreeCalculation.getDegree().getId();
-            Optional<DegreeCalculation> foundMatch = existingDegreeCalculations
-                    .stream()
-                    .filter((unratedDegreeCalculation -> Objects
-                            .equals(unratedDegreeCalculation.getDegree().getId(), degreeId)))
-                    .findFirst();
+    private DegreeCalculation copyCommentAndRelevancies(List<DegreeCalculation> existingDegreeCalculations,
+                                                        DegreeCalculation unratedDegreeCalculation) {
+        Long degreeId = unratedDegreeCalculation.getDegree().getId();
 
-            if (foundMatch.isEmpty()) {
-                return ratedDegreeCalculation;
-            }
+        ToLongFunction<DegreeCalculation> getDegreeId = a -> a.getDegree().getId();
+        Optional<DegreeCalculation> match = findRatedCalculation(existingDegreeCalculations, degreeId, getDegreeId);
+        if (match.isEmpty()) {
+            return unratedDegreeCalculation;
+        }
 
-            ratedDegreeCalculation.setComment(foundMatch.get().getComment());
-            ratedDegreeCalculation.setRelevancies(foundMatch.get().getRelevancies());
-            return ratedDegreeCalculation;
-        })).toList();
+        unratedDegreeCalculation.setComment(match.get().getComment());
+        unratedDegreeCalculation.setRelevancies(match.get().getRelevancies());
+        return unratedDegreeCalculation;
+    }
+
+    private <T> Optional<T> findRatedCalculation(List<T> existingCalculations, Long targetId,
+                                                 ToLongFunction<T> function) {
+        return existingCalculations
+                .stream()
+                .filter((ratedCalculation -> Objects.equals(function.applyAsLong(ratedCalculation), targetId)))
+                .findFirst();
     }
 }
