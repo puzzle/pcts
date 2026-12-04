@@ -83,10 +83,16 @@ class OdsSheetExtractorTest {
 
         List<Sheet> sheets = extractor.extractSheets(doc, config);
 
-        List<String> rowTexts = sheets.getFirst()
-                .partitions().getFirst()
-                .rows().getFirst()
-                .cells().stream().map(Cell::text).toList();
+        List<String> rowTexts = sheets
+                .getFirst()
+                .partitions()
+                .getFirst()
+                .rows()
+                .getFirst()
+                .cells()
+                .stream()
+                .map(Cell::text)
+                .toList();
         assertThat(rowTexts).containsExactly("C0", "C1", "C2", "C3", "C4", "", "C6");
     }
 
@@ -148,10 +154,10 @@ class OdsSheetExtractorTest {
         when(doc.getSpreadsheetTables()).thenReturn(List.of(table));
 
         OdsParseConfig config = new OdsParseConfig(name -> true,
-                null,
-                Map.of("Berufserfahrung", List.of("Praktika")),
-                false,
-                false);
+                                                   null,
+                                                   Map.of("Berufserfahrung", List.of("Praktika")),
+                                                   false,
+                                                   false);
 
         List<Sheet> sheets = extractor.extractSheets(doc, config);
 

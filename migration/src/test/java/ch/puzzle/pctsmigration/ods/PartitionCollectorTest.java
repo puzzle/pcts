@@ -50,10 +50,10 @@ class PartitionCollectorTest {
         collector.add(r3);
         collector.add(r4);
 
-        assertThat(collector.build()).containsExactly(
-                new Partition(List.of(r1)),
-                new Partition(List.of(r2, r3)),
-                new Partition(List.of(r4)));
+        assertThat(collector.build())
+                .containsExactly(new Partition(List.of(r1)),
+                                 new Partition(List.of(r2, r3)),
+                                 new Partition(List.of(r4)));
     }
 
     @Test

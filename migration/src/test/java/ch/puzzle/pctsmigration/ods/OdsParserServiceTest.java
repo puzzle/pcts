@@ -45,7 +45,7 @@ class OdsParserServiceTest {
         OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
         MigrationException nullEx = assertThrows(MigrationException.class,
-                () -> odsParserService.parseToPromptText(null, config));
+                                                 () -> odsParserService.parseToPromptText(null, config));
         assertThat(nullEx.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(nullEx.getError().message()).isEqualTo("Uploaded file is empty");
 
@@ -53,7 +53,7 @@ class OdsParserServiceTest {
         when(emptyFile.isEmpty()).thenReturn(true);
 
         MigrationException emptyEx = assertThrows(MigrationException.class,
-                () -> odsParserService.parseToPromptText(emptyFile, config));
+                                                  () -> odsParserService.parseToPromptText(emptyFile, config));
         assertThat(emptyEx.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(emptyEx.getError().message()).isEqualTo("Uploaded file is empty");
     }
@@ -67,7 +67,7 @@ class OdsParserServiceTest {
         OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
         MigrationException ex = assertThrows(MigrationException.class,
-                () -> odsParserService.parseToPromptText(file, config));
+                                             () -> odsParserService.parseToPromptText(file, config));
 
         assertThat(ex.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(ex.getError().message()).contains("Failed to parse ODS file: Stream error");

@@ -25,10 +25,9 @@ class SheetTest {
 
     @Test
     void trimTrailingEmptyColumns_trimsEachPartitionIndependently() {
-        Partition p1 = new Partition(List.of(
-                new Row(List.of(Cell.of("A1", ""), Cell.of("B1", ""), Cell.EMPTY, Cell.EMPTY))));
-        Partition p2 = new Partition(List.of(
-                new Row(List.of(Cell.of("A2", ""), Cell.EMPTY, Cell.EMPTY, Cell.EMPTY))));
+        Partition p1 = new Partition(List
+                .of(new Row(List.of(Cell.of("A1", ""), Cell.of("B1", ""), Cell.EMPTY, Cell.EMPTY))));
+        Partition p2 = new Partition(List.of(new Row(List.of(Cell.of("A2", ""), Cell.EMPTY, Cell.EMPTY, Cell.EMPTY))));
         Sheet sheet = new Sheet("Data", List.of(p1, p2));
 
         Sheet trimmed = sheet.trimTrailingEmptyColumns();
