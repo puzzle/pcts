@@ -2,10 +2,6 @@ package ch.puzzle.pcts.service.business;
 
 import static ch.puzzle.pcts.Constants.*;
 
-import ch.puzzle.pcts.dto.error.ErrorKey;
-import ch.puzzle.pcts.dto.error.FieldKey;
-import ch.puzzle.pcts.dto.error.GenericErrorDto;
-import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.certificatecalculation.CertificateCalculation;
@@ -16,7 +12,6 @@ import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import java.math.BigDecimal;
 import java.util.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -70,16 +65,7 @@ public class CalculationCopyBusinessService {
         existingCalculation.setPoints(BigDecimal.ZERO);
         // We define the state as 'draft' since new calculations are always a draft
         existingCalculation.setState(CalculationState.DRAFT);
-        Set<Role> memberRoles = memberBusinessService.getAllRolesByMemberId(member.getId());
-        if (!memberRoles.contains(role)) {
-            Map<FieldKey, String> attributes = Map
-                    .of(FieldKey.ENTITY, MEMBER, FieldKey.FIELD, "role", FieldKey.IS, role.getId().toString());
-
-            throw new PCTSException(HttpStatus.BAD_REQUEST,
-                                    List.of(new GenericErrorDto(ErrorKey.NOT_FOUND, attributes)));
-        }
-
-        existingCalculation.setRole(role);
+        existingCalculation.setRole(memberBusinessService.getRoleIfMemberHasIt(member.getId(), roleId));
 
         return existingCalculation;
     }
