@@ -7,9 +7,11 @@ import org.junit.jupiter.api.Test;
 class CellTest {
 
     @Test
-    void constructor_withNullText_normalizesToEmptyString() {
-        Cell cell = new Cell(null, "=1+1");
+    void constructor_withNullTextAndFormula_normalizesToEmptyStrings() {
+        Cell cell = new Cell(null, null);
+
         assertThat(cell.text()).isEmpty();
+        assertThat(cell.formula()).isEmpty();
         assertThat(cell.isEmpty()).isTrue();
     }
 

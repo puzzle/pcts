@@ -11,6 +11,7 @@ import ch.puzzle.pctsmigration.exception.MigrationException;
 import ch.puzzle.pctsmigration.ods.model.Cell;
 import ch.puzzle.pctsmigration.ods.model.Sheet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,12 +32,14 @@ class OdsSheetExtractorTest {
     }
 
     @Test
-    @DisplayName("throws MigrationException when no sheet matches tableNameConvention")
+    @DisplayName("throws MigrationException when no sheet matches tableNameConvention or name is null")
     void extractSheets_noMatchingSheets_throwsMigrationException() {
         OdfSpreadsheetDocument doc = mock(OdfSpreadsheetDocument.class);
-        OdfTable table = mock(OdfTable.class);
-        when(table.getTableName()).thenReturn("Other");
-        when(doc.getSpreadsheetTables()).thenReturn(List.of(table));
+        OdfTable unnamedTable = mock(OdfTable.class);
+        OdfTable otherTable = mock(OdfTable.class);
+        when(unnamedTable.getTableName()).thenReturn(null);
+        when(otherTable.getTableName()).thenReturn("Other");
+        when(doc.getSpreadsheetTables()).thenReturn(List.of(unnamedTable, otherTable));
 
         OdsParseConfig config = new OdsParseConfig(name -> name.equals("Zertifikat"), null, false);
 
@@ -80,7 +83,10 @@ class OdsSheetExtractorTest {
 
         List<Sheet> sheets = extractor.extractSheets(doc, config);
 
-        List<String> rowTexts = sheets.getFirst().rows().getFirst().cells().stream().map(Cell::text).toList();
+        List<String> rowTexts = sheets.getFirst()
+                .partitions().getFirst()
+                .rows().getFirst()
+                .cells().stream().map(Cell::text).toList();
         assertThat(rowTexts).containsExactly("C0", "C1", "C2", "C3", "C4", "", "C6");
     }
 
@@ -102,34 +108,56 @@ class OdsSheetExtractorTest {
 
         List<Sheet> sheets = extractor.extractSheets(doc, config);
 
-        Cell extracted = sheets.getFirst().rows().getFirst().cells().getFirst();
+        Cell extracted = sheets.getFirst().partitions().getFirst().rows().getFirst().cells().getFirst();
         assertThat(extracted.text()).isEqualTo("1.0");
         assertThat(extracted.formula()).isEqualTo("=1/12*12");
     }
 
     @Test
-    @DisplayName("does not read formulas when withFormula is disabled and skips null rows/cells")
-    void extractSheets_withFormulaDisabled_handlesNullRowsAndCells() {
+    @DisplayName("does not read formulas when withFormula is disabled and handles null cells")
+    void extractSheets_withFormulaDisabled_handlesNullCells() {
         OdfSpreadsheetDocument doc = mock(OdfSpreadsheetDocument.class);
-        OdfTable table = mockTable("Zertifikat", 2, 2);
+        OdfTable table = mockTable("Zertifikat", 1, 2);
 
-        when(table.getRowByIndex(0)).thenReturn(null);
-
-        OdfTableRow row1 = mock(OdfTableRow.class);
+        OdfTableRow row0 = mock(OdfTableRow.class);
         OdfTableCell cell0 = mock(OdfTableCell.class);
-        when(table.getRowByIndex(1)).thenReturn(row1);
-        when(row1.getCellByIndex(0)).thenReturn(cell0);
+        when(table.getRowByIndex(0)).thenReturn(row0);
+        when(row0.getCellByIndex(0)).thenReturn(cell0);
         when(cell0.getDisplayText()).thenReturn("Value");
-        when(row1.getCellByIndex(1)).thenReturn(null);
+        when(row0.getCellByIndex(1)).thenReturn(null);
         when(doc.getSpreadsheetTables()).thenReturn(List.of(table));
 
         OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
         List<Sheet> sheets = extractor.extractSheets(doc, config);
 
-        assertThat(sheets.getFirst().rows()).hasSize(1);
-        assertThat(sheets.getFirst().rows().getFirst().cells()).containsExactly(Cell.of("Value", ""), Cell.EMPTY);
+        assertThat(sheets.getFirst().partitions()).hasSize(1);
+        assertThat(sheets.getFirst().partitions().getFirst().rows().getFirst().cells())
+                .containsExactly(Cell.of("Value", ""), Cell.EMPTY);
         verify(cell0, never()).getFormula();
+    }
+
+    @Test
+    @DisplayName("splits extracted sheet into multiple partitions when split markers match")
+    void extractSheets_withSplitMarkers_createsMultiplePartitions() {
+        OdfSpreadsheetDocument doc = mock(OdfSpreadsheetDocument.class);
+        OdfTable table = mockTable("Berufserfahrung", 3, 1);
+        mockRow(table, 0, true, "Job 1");
+        mockRow(table, 1, true, "Praktika");
+        mockRow(table, 2, true, "Intern 1");
+        when(doc.getSpreadsheetTables()).thenReturn(List.of(table));
+
+        OdsParseConfig config = new OdsParseConfig(name -> true,
+                null,
+                Map.of("Berufserfahrung", List.of("Praktika")),
+                false,
+                false);
+
+        List<Sheet> sheets = extractor.extractSheets(doc, config);
+
+        assertThat(sheets.getFirst().partitions()).hasSize(2);
+        assertThat(sheets.getFirst().partitions().get(0).rows()).hasSize(1);
+        assertThat(sheets.getFirst().partitions().get(1).rows()).hasSize(2);
     }
 
     private OdfTable mockTable(String name, int rows, int cols) {
