@@ -1,8 +1,13 @@
 package ch.puzzle.pctsmigration.pipeline;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import ch.puzzle.pctsmigration.api.LeadershipExperienceService;
 import ch.puzzle.pctsmigration.api.LeadershipExperienceTypeService;
@@ -81,7 +86,9 @@ class LeadershipExperienceExtractionPipelineTest {
         assertThat(config.tableNameConvention().test("Zertifikate")).isFalse();
 
         assertThat(config.startMarker()).isEqualTo("Führungserfahrung (nur bei M-Rollen)");
-        assertThat(config.shouldCutOfCalcRow()).isTrue();
+        assertThat(config.shouldCutOffCalcColumn()).isTrue();
+        assertThat(config.isSplittingEnabled()).isFalse();
+        assertThat(config.withFormula()).isFalse();
     }
 
     @Test
@@ -91,7 +98,21 @@ class LeadershipExperienceExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Extract the abbreviation and map to closest leadership experience type based on Levenshtein distance")
+    @DisplayName("merge should combine items from multiple LeadershipExperienceWrappers into one")
+    void merge_combinesItemsFromMultipleWrappers() {
+        LeadershipExperienceAiResultDto item1 = mock(LeadershipExperienceAiResultDto.class);
+        LeadershipExperienceAiResultDto item2 = mock(LeadershipExperienceAiResultDto.class);
+
+        LeadershipExperienceWrapper merged = pipeline
+                .merge(List
+                        .of(new LeadershipExperienceWrapper(List.of(item1)),
+                            new LeadershipExperienceWrapper(List.of(item2))));
+
+        assertThat(merged.items()).containsExactly(item1, item2);
+    }
+
+    @Test
+    @DisplayName("mapToDto should extract abbreviation and match closest leadership experience type")
     void mapToDto_withValidData_mapsToDtoAndFindsClosestType() {
         String filename = "aw_leadershipexperience.ods";
         Long expectedMemberId = 42L;
@@ -100,19 +121,16 @@ class LeadershipExperienceExtractionPipelineTest {
         when(aiResult.name()).thenReturn("Offizier Mil");
         when(aiResult.comment()).thenReturn("Gute Führung");
 
-        LeadershipExperienceWrapper wrapper = mock(LeadershipExperienceWrapper.class);
-        when(wrapper.items()).thenReturn(List.of(aiResult));
+        LeadershipExperienceWrapper wrapper = new LeadershipExperienceWrapper(List.of(aiResult));
 
         LeadershipExperienceTypeDto wrongType = mock(LeadershipExperienceTypeDto.class);
-
         LeadershipExperienceTypeDto correctClosestType = mock(LeadershipExperienceTypeDto.class);
         when(correctClosestType.getId()).thenReturn(15L);
 
         when(memberService.getMemberIdBy("AW")).thenReturn(expectedMemberId);
         when(leadershipExperienceTypeService.getLeadershipExperienceTypes())
                 .thenReturn(List.of(wrongType, correctClosestType));
-
-        when(matchingService.match(anyList(), anyString(), any())).thenReturn(correctClosestType);
+        when(matchingService.match(anyList(), eq("Offizier Mil"), any())).thenReturn(correctClosestType);
 
         List<LeadershipExperienceInputDto> result = pipeline.mapToDto(filename, wrapper);
 
@@ -128,7 +146,7 @@ class LeadershipExperienceExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Should delegate creation to the LeadershipExperienceService")
+    @DisplayName("create should delegate creation to the LeadershipExperienceService")
     void create_delegatesToLeadershipExperienceService() {
         List<LeadershipExperienceInputDto> dtos = List.of(new LeadershipExperienceInputDto());
 
@@ -138,18 +156,15 @@ class LeadershipExperienceExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Should filter out entries that are exactly the same")
+    @DisplayName("deduplicate should filter out entries that are exactly the same")
     void deduplicate_filterOutEntriesThatAreExactlyTheSame() {
         LeadershipExperienceInputDto dto1 = createDto(1L, 1L, "Comment 1");
         LeadershipExperienceInputDto dto2 = createDto(1L, 1L, "Comment 1");
         LeadershipExperienceInputDto dto3 = createDto(2L, 1L, "Comment 1");
 
-        List<LeadershipExperienceInputDto> dtos = List.of(dto1, dto2, dto3);
+        List<LeadershipExperienceInputDto> result = pipeline.deduplicate(List.of(dto1, dto2, dto3));
 
-        List<LeadershipExperienceInputDto> result = pipeline.deduplicate(dtos);
-
-        assertThat(result).hasSize(2);
-        assertThat(result).isEqualTo(List.of(dto1, dto3));
+        assertThat(result).containsExactly(dto1, dto3);
     }
 
     private LeadershipExperienceInputDto createDto(Long memberId, Long leadershipExperienceTypeId, String comment) {

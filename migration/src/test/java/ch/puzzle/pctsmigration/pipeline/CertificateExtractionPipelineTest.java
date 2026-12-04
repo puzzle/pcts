@@ -1,16 +1,21 @@
 package ch.puzzle.pctsmigration.pipeline;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import ch.puzzle.pctsmigration.api.CertificateService;
 import ch.puzzle.pctsmigration.api.CertificateTypeService;
 import ch.puzzle.pctsmigration.api.MemberService;
-import ch.puzzle.pctsmigration.certificates.CertificateAiResultDto;
-import ch.puzzle.pctsmigration.certificates.CertificateContextModel;
-import ch.puzzle.pctsmigration.certificates.CertificateExtractionPipeline;
-import ch.puzzle.pctsmigration.certificates.CertificateWrapper;
+import ch.puzzle.pctsmigration.certificate.CertificateAiResultDto;
+import ch.puzzle.pctsmigration.certificate.CertificateContextModel;
+import ch.puzzle.pctsmigration.certificate.CertificateExtractionPipeline;
+import ch.puzzle.pctsmigration.certificate.CertificateWrapper;
 import ch.puzzle.pctsmigration.ods.OdsParseConfig;
 import ch.puzzle.pctsmigration.service.MatchingService;
 import java.time.LocalDate;
@@ -71,7 +76,9 @@ class CertificateExtractionPipelineTest {
         assertThat(config.tableNameConvention().test("InvalidSheet")).isFalse();
 
         assertThat(config.startMarker()).isNull();
-        assertThat(config.shouldCutOfCalcRow()).isFalse();
+        assertThat(config.shouldCutOffCalcColumn()).isFalse();
+        assertThat(config.isSplittingEnabled()).isFalse();
+        assertThat(config.withFormula()).isFalse();
     }
 
     @Test
@@ -81,7 +88,19 @@ class CertificateExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Extract the abbreviation from the filename and match it to the most similar certificate based on Levenshtein distance")
+    @DisplayName("merge should combine items from multiple CertificateWrappers into one")
+    void merge_combinesItemsFromMultipleWrappers() {
+        CertificateAiResultDto item1 = mock(CertificateAiResultDto.class);
+        CertificateAiResultDto item2 = mock(CertificateAiResultDto.class);
+
+        CertificateWrapper merged = pipeline
+                .merge(List.of(new CertificateWrapper(List.of(item1)), new CertificateWrapper(List.of(item2))));
+
+        assertThat(merged.items()).containsExactly(item1, item2);
+    }
+
+    @Test
+    @DisplayName("mapToDto should extract abbreviation and match closest certificate type")
     void mapToDto_withValidData_mapsToDtoAndFindsClosestCertificateType() {
         String filename = "aw_zertifikate.ods";
         Long expectedMemberId = 42L;
@@ -91,18 +110,15 @@ class CertificateExtractionPipelineTest {
         when(aiResult.comment()).thenReturn("Sehr gut");
         when(aiResult.completedAt()).thenReturn(LocalDate.of(2025, 1, 15));
 
-        CertificateWrapper wrapper = mock(CertificateWrapper.class);
-        when(wrapper.items()).thenReturn(List.of(aiResult));
+        CertificateWrapper wrapper = new CertificateWrapper(List.of(aiResult));
 
         CertificateTypeDto wrongType = mock(CertificateTypeDto.class);
-
         CertificateTypeDto correctClosestType = mock(CertificateTypeDto.class);
         when(correctClosestType.getId()).thenReturn(12L);
 
         when(memberService.getMemberIdBy("AW")).thenReturn(expectedMemberId);
         when(certificateTypeService.getCertificateTypes()).thenReturn(List.of(wrongType, correctClosestType));
-
-        when(matchingService.match(anyList(), anyString(), any())).thenReturn(correctClosestType);
+        when(matchingService.match(anyList(), eq("Scrum Mstr"), any())).thenReturn(correctClosestType);
 
         List<CertificateInputDto> result = pipeline.mapToDto(filename, wrapper);
 
@@ -120,7 +136,7 @@ class CertificateExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Should delegate creation to the CertificateService")
+    @DisplayName("create should delegate creation to the CertificateService")
     void create_delegatesToCertificateService() {
         List<CertificateInputDto> dtos = List.of(new CertificateInputDto());
 
@@ -130,18 +146,15 @@ class CertificateExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Should filter out any entry that have the same type CertificateTypeId")
+    @DisplayName("deduplicate should filter out entries with the same certificateTypeId")
     void deduplicate_filterOutAnyEntryThatHaveTheSameTypeId() {
         CertificateInputDto dto1 = createDto(1L);
         CertificateInputDto dto2 = createDto(1L);
         CertificateInputDto dto3 = createDto(2L);
 
-        List<CertificateInputDto> dtos = List.of(dto1, dto2, dto3);
+        List<CertificateInputDto> result = pipeline.deduplicate(List.of(dto1, dto2, dto3));
 
-        List<CertificateInputDto> result = pipeline.deduplicate(dtos);
-
-        assertThat(result).hasSize(2);
-        assertThat(result).isEqualTo(List.of(dto1, dto3));
+        assertThat(result).containsExactly(dto1, dto3);
     }
 
     private CertificateInputDto createDto(Long certificateId) {

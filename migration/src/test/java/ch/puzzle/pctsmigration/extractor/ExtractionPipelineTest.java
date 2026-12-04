@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import ch.puzzle.pctsmigration.ai.AiResultWrapper;
 import ch.puzzle.pctsmigration.exception.MigrationException;
 import ch.puzzle.pctsmigration.ods.OdsParseConfig;
 import java.util.List;
@@ -54,10 +55,49 @@ class ExtractionPipelineTest {
     @Test
     @DisplayName("additionalValidations should not throw any exceptions by default")
     void additionalValidations_doesNotThrowException() {
-        assertThatCode(() -> pipeline.additionalValidations("dummy_object")).doesNotThrowAnyException();
+        DummyWrapper wrapper = new DummyWrapper(List.of("item1"));
+
+        assertThatCode(() -> pipeline.additionalValidations(wrapper)).doesNotThrowAnyException();
     }
 
-    private static class DummyPipeline extends ExtractionPipeline<Object, Object, Object> {
+    @Test
+    @DisplayName("merge should combine items from all wrappers in order")
+    void merge_withMultipleWrappers_combinesAllItemsInOrder() {
+        DummyWrapper first = new DummyWrapper(List.of("a", "b"));
+        DummyWrapper second = new DummyWrapper(List.of("c"));
+
+        DummyWrapper merged = pipeline.merge(List.of(first, second));
+
+        assertThat(merged.items()).containsExactly("a", "b", "c");
+    }
+
+    @Test
+    @DisplayName("merge should return an empty wrapper when given an empty list")
+    void merge_withEmptyList_returnsEmptyWrapper() {
+        DummyWrapper merged = pipeline.merge(List.of());
+
+        assertThat(merged.items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("deduplicate should remove duplicate items while preserving order")
+    void deduplicate_withDuplicates_removesDuplicatesPreservingOrder() {
+        List<Object> input = List.of("a", "b", "a", "c", "b");
+
+        List<Object> result = pipeline.deduplicate(input);
+
+        assertThat(result).containsExactly("a", "b", "c");
+    }
+
+    private record DummyWrapper(List<Object> items) implements AiResultWrapper<Object> {
+    }
+
+    private static class DummyPipeline extends ExtractionPipeline<Object, Object, DummyWrapper, Object> {
+
+        @Override
+        protected DummyWrapper createWrapper(List<Object> items) {
+            return new DummyWrapper(items);
+        }
 
         @Override
         public Object fetchContext() {
@@ -75,22 +115,17 @@ class ExtractionPipelineTest {
         }
 
         @Override
-        public Class<Object> entityClass() {
-            return Object.class;
+        public Class<DummyWrapper> entityClass() {
+            return DummyWrapper.class;
         }
 
         @Override
-        public List<Object> mapToDto(String filename, Object wrapper) {
+        public List<Object> mapToDto(String filename, DummyWrapper wrapper) {
             return List.of();
         }
 
         @Override
         public void create(List<Object> dtos) {
-        }
-
-        @Override
-        public List<Object> deduplicate(List<Object> dtos) {
-            return List.of();
         }
     }
 }

@@ -1,39 +1,20 @@
 package ch.puzzle.pctsmigration.ods.model;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class Sheet {
-    private String name;
-    private List<Row> rows;
+public record Sheet(String name, List<Partition> partitions) {
 
-    public Sheet(String name, List<Row> rows) {
-        this.name = name;
-        this.rows = rows;
+    public Sheet {
+        name = name == null ? "" : name;
+        partitions = partitions == null ? List.of() : List.copyOf(partitions);
     }
 
-    public Sheet() {
-        this.name = "";
-        this.rows = new ArrayList<>();
+    public boolean isEmpty() {
+        return partitions.isEmpty() || partitions.stream().allMatch(Partition::isEmpty);
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public List<Row> getRows() {
-        return rows;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setRows(List<Row> rows) {
-        this.rows = rows;
-    }
-
-    public void addRow(Row row) {
-        rows.add(row);
+    public Sheet trimTrailingEmptyColumns() {
+        List<Partition> trimmedPartitions = partitions.stream().map(Partition::trimTrailingEmptyColumns).toList();
+        return new Sheet(name, trimmedPartitions);
     }
 }

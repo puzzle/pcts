@@ -1,9 +1,13 @@
 package ch.puzzle.pctsmigration.pipeline;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import ch.puzzle.pctsmigration.api.DegreeService;
 import ch.puzzle.pctsmigration.api.DegreeTypeService;
@@ -59,7 +63,7 @@ class DegreeExtractionPipelineTest {
 
         String prompt = degreeExtractionPipeline.systemPrompt(context);
 
-        assertThat(prompt).contains("2026-08-15");
+        assertThat(prompt).contains("Current date: 2026-08-15");
     }
 
     @Test
@@ -76,7 +80,9 @@ class DegreeExtractionPipelineTest {
         assertThat(config.tableNameConvention().test("M2 alter Project Manager")).isTrue();
 
         assertThat(config.startMarker()).isEqualTo("Ausbildung");
-        assertThat(config.shouldCutOfCalcRow()).isTrue();
+        assertThat(config.shouldCutOffCalcColumn()).isTrue();
+        assertThat(config.isSplittingEnabled()).isFalse();
+        assertThat(config.withFormula()).isFalse();
     }
 
     @Test
@@ -86,27 +92,37 @@ class DegreeExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Extract the abbreviation and map to closest degree type based on Levenshtein distance")
+    @DisplayName("merge should combine items from multiple DegreeWrappers into one")
+    void merge_combinesItemsFromMultipleWrappers() {
+        DegreeAiResultDto item1 = mock(DegreeAiResultDto.class);
+        DegreeAiResultDto item2 = mock(DegreeAiResultDto.class);
+
+        DegreeWrapper merged = degreeExtractionPipeline
+                .merge(List.of(new DegreeWrapper(List.of(item1)), new DegreeWrapper(List.of(item2))));
+
+        assertThat(merged.items()).containsExactly(item1, item2);
+    }
+
+    @Test
+    @DisplayName("mapToDto should extract abbreviation and map all fields with matched degree type")
     void mapToDto_withValidData_mapsToDtoAndFindsClosestType() {
-        String filename = "aw_leadershipexperience.ods";
+        String filename = "aw_degree.ods";
         Long expectedMemberId = 42L;
 
         DegreeAiResultDto aiResult = mock(DegreeAiResultDto.class);
         when(aiResult.name()).thenReturn("Lehr");
         when(aiResult.comment()).thenReturn("Guter Schnitt");
 
-        DegreeWrapper wrapper = mock(DegreeWrapper.class);
-        when(wrapper.items()).thenReturn(List.of(aiResult));
+        DegreeWrapper wrapper = new DegreeWrapper(List.of(aiResult));
 
         DegreeTypeDto wrongType = mock(DegreeTypeDto.class);
-
         DegreeTypeDto correctClosestType = mock(DegreeTypeDto.class);
         when(correctClosestType.getId()).thenReturn(15L);
+        when(correctClosestType.getName()).thenReturn("Lehre");
 
         when(memberService.getMemberIdBy("AW")).thenReturn(expectedMemberId);
         when(degreeTypeService.getDegreeTypes()).thenReturn(List.of(wrongType, correctClosestType));
-
-        when(matchingService.match(anyList(), anyString(), any())).thenReturn(correctClosestType);
+        when(matchingService.match(anyList(), eq("Lehr"), any())).thenReturn(correctClosestType);
 
         List<DegreeInputDto> result = degreeExtractionPipeline.mapToDto(filename, wrapper);
 
@@ -115,15 +131,18 @@ class DegreeExtractionPipelineTest {
 
         assertThat(dto.getMemberId()).isEqualTo(expectedMemberId);
         assertThat(dto.getTypeId()).isEqualTo(15L);
+        assertThat(dto.getName()).isEqualTo("Lehre");
         assertThat(dto.getComment()).isEqualTo("Guter Schnitt");
+        assertThat(dto.getCompleted()).isTrue();
+        assertThat(dto.getStartDate()).isEqualTo(LocalDate.of(1970, 1, 1));
 
         verify(memberService).getMemberIdBy("AW");
         verify(degreeTypeService).getDegreeTypes();
     }
 
     @Test
-    @DisplayName("Should delegate creation to the degreeService")
-    void create_delegatesToLeadershipExperienceService() {
+    @DisplayName("create should delegate creation to the DegreeService")
+    void create_delegatesToDegreeService() {
         List<DegreeInputDto> dtos = List.of(new DegreeInputDto());
 
         degreeExtractionPipeline.create(dtos);
@@ -132,7 +151,7 @@ class DegreeExtractionPipelineTest {
     }
 
     @Test
-    @DisplayName("Should filter out entries that are exactly the same")
+    @DisplayName("deduplicate should filter out entries that are exactly the same")
     void deduplicate_filterOutEntriesThatAreExactlyTheSame() {
         DegreeInputDto dto1 = createDto(1L,
                                         "Duplicate",
@@ -159,12 +178,9 @@ class DegreeExtractionPipelineTest {
                                         LocalDate.of(2025, 1, 1),
                                         "Comment");
 
-        List<DegreeInputDto> dtos = List.of(dto1, dto2, dto3);
+        List<DegreeInputDto> result = degreeExtractionPipeline.deduplicate(List.of(dto1, dto2, dto3));
 
-        List<DegreeInputDto> result = degreeExtractionPipeline.deduplicate(dtos);
-
-        assertThat(result).hasSize(2);
-        assertThat(result).isEqualTo(List.of(dto1, dto3));
+        assertThat(result).containsExactly(dto1, dto3);
     }
 
     private DegreeInputDto createDto(Long memberId, String name, String institution, Boolean completed, Long typeId,

@@ -1,199 +1,105 @@
 package ch.puzzle.pctsmigration.ods;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 import ch.puzzle.pctsmigration.exception.MigrationException;
+import ch.puzzle.pctsmigration.ods.model.Cell;
+import ch.puzzle.pctsmigration.ods.model.Partition;
+import ch.puzzle.pctsmigration.ods.model.Row;
+import ch.puzzle.pctsmigration.ods.model.Sheet;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collections;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.odftoolkit.odfdom.doc.OdfSpreadsheetDocument;
-import org.odftoolkit.odfdom.doc.table.OdfTable;
-import org.odftoolkit.odfdom.doc.table.OdfTableCell;
-import org.odftoolkit.odfdom.doc.table.OdfTableRow;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 
 @ExtendWith(MockitoExtension.class)
 class OdsParserServiceTest {
 
+    @Mock
+    private OdsSheetExtractor sheetExtractor;
+
+    @Mock
+    private MarkdownSheetFormatter markdownFormatter;
+
+    @InjectMocks
     private OdsParserService odsParserService;
-    private static List<String> tableNames;
-    private OdsParseConfig config;
 
-    @BeforeEach
-    void setUp() {
-        odsParserService = new OdsParserService();
-        tableNames = List.of("Zertifikat", "Zertifikate");
+    @Test
+    @DisplayName("throws MigrationException when file is null or empty")
+    void parseToPromptText_nullOrEmptyFile_throwsMigrationException() {
+        OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
-        config = new OdsParseConfig(tableName -> tableNames.contains(tableName), null, false);
+        MigrationException nullEx = assertThrows(MigrationException.class,
+                                                 () -> odsParserService.parseToPromptText(null, config));
+        assertThat(nullEx.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(nullEx.getError().message()).isEqualTo("Uploaded file is empty");
+
+        MultipartFile emptyFile = mock(MultipartFile.class);
+        when(emptyFile.isEmpty()).thenReturn(true);
+
+        MigrationException emptyEx = assertThrows(MigrationException.class,
+                                                  () -> odsParserService.parseToPromptText(emptyFile, config));
+        assertThat(emptyEx.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(emptyEx.getError().message()).isEqualTo("Uploaded file is empty");
     }
 
     @Test
-    void testParseToPromptText_EmptyFileThrowsException() {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(true);
+    @DisplayName("wraps IOException into MigrationException")
+    void parseToPromptText_ioException_throwsMigrationException() throws IOException {
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.isEmpty()).thenReturn(false);
+        when(file.getInputStream()).thenThrow(new IOException("Stream error"));
+        OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
-        MigrationException exception = assertThrows(MigrationException.class,
-                                                    () -> odsParserService.parseToPromptText(mockFile, config));
+        MigrationException ex = assertThrows(MigrationException.class,
+                                             () -> odsParserService.parseToPromptText(file, config));
 
-        assertTrue(exception.getError().message().contains("Uploaded file is empty"));
+        assertThat(ex.getError().status()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(ex.getError().message()).contains("Failed to parse ODS file: Stream error");
     }
 
     @Test
-    void testParseToPromptText_IOExceptionThrowsMigrationException() throws IOException {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenThrow(new IOException("Stream error"));
+    @DisplayName("extracts sheets, trims trailing empty columns, and delegates formatting")
+    void parseToPromptText_validFile_extractsTrimsAndFormats() throws Exception {
+        MultipartFile file = mockValidFile();
+        OdfSpreadsheetDocument doc = mock(OdfSpreadsheetDocument.class);
+        OdsParseConfig config = new OdsParseConfig(name -> true, null, false);
 
-        MigrationException exception = assertThrows(MigrationException.class,
-                                                    () -> odsParserService.parseToPromptText(mockFile, config));
+        Partition rawPartition = new Partition(List.of(new Row(List.of(Cell.of("Data", ""), Cell.EMPTY))));
+        Sheet rawSheet = new Sheet("Zertifikat", List.of(rawPartition));
+        Sheet trimmedSheet = rawSheet.trimTrailingEmptyColumns();
 
-        assertTrue(exception.getError().message().contains("Failed to parse ODS file: Stream error"));
-    }
-
-    @Test
-    void testParseToPromptText_NoValidSheetsThrowsException() throws Exception {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-
-        OdfSpreadsheetDocument mockDoc = mock(OdfSpreadsheetDocument.class);
-        OdfTable uppercaseTable = mock(OdfTable.class);
-        when(uppercaseTable.getTableName()).thenReturn("NoValidSheets");
-        when(mockDoc.getSpreadsheetTables()).thenReturn(Collections.singletonList(uppercaseTable));
+        when(sheetExtractor.extractSheets(doc, config)).thenReturn(List.of(rawSheet));
+        when(markdownFormatter.format(List.of(trimmedSheet))).thenReturn(List.of("## Sheet: Zertifikat"));
 
         try (MockedStatic<OdfSpreadsheetDocument> mockedStatic = mockStatic(OdfSpreadsheetDocument.class)) {
-            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(mockDoc);
+            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(doc);
 
-            MigrationException exception = assertThrows(MigrationException.class,
-                                                        () -> odsParserService.parseToPromptText(mockFile, config));
+            List<String> result = odsParserService.parseToPromptText(file, config);
 
-            assertTrue(exception.getError().message().contains("No valid sheets found"));
+            assertThat(result).containsExactly("## Sheet: Zertifikat");
         }
     }
 
-    @Test
-    void testParseToPromptText_ValidDataParsesToMarkdown() throws Exception {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-
-        OdfSpreadsheetDocument mockDoc = mock(OdfSpreadsheetDocument.class);
-
-        OdfTable mockTable = mock(OdfTable.class);
-        when(mockTable.getTableName()).thenReturn("Zertifikat");
-        when(mockTable.getRowCount()).thenReturn(2);
-        when(mockTable.getColumnCount()).thenReturn(2);
-        when(mockDoc.getSpreadsheetTables()).thenReturn(List.of(mockTable));
-
-        mockRow(mockTable, 0, "Header1", "Header2|");
-        mockRow(mockTable, 1, "Value1", "Value2");
-
-        try (MockedStatic<OdfSpreadsheetDocument> mockedStatic = mockStatic(OdfSpreadsheetDocument.class)) {
-            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(mockDoc);
-
-            String markdown = odsParserService.parseToPromptText(mockFile, config);
-
-            assertNotNull(markdown);
-            assertTrue(markdown.contains("## Sheet: Zertifikat"));
-            assertTrue(markdown.contains("| Header1 | Header2\\| |"));
-            assertTrue(markdown.contains("| --- | --- |"));
-            assertTrue(markdown.contains("| Value1 | Value2 |"));
-        }
-    }
-
-    @Test
-    void testParseToPromptText_RemovesTrailingEmptyCells() throws Exception {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-
-        OdfSpreadsheetDocument mockDoc = mock(OdfSpreadsheetDocument.class);
-        OdfTable mockTable = mock(OdfTable.class);
-        when(mockTable.getTableName()).thenReturn("Zertifikat");
-        when(mockTable.getRowCount()).thenReturn(1);
-        when(mockTable.getColumnCount()).thenReturn(3);
-        when(mockDoc.getSpreadsheetTables()).thenReturn(List.of(mockTable));
-
-        mockRow(mockTable, 0, "Data1", "Data2", "");
-
-        try (MockedStatic<OdfSpreadsheetDocument> mockedStatic = mockStatic(OdfSpreadsheetDocument.class)) {
-            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(mockDoc);
-
-            String markdown = odsParserService.parseToPromptText(mockFile, config);
-
-            assertTrue(markdown.contains("| Data1 | Data2 |"));
-            assertFalse(markdown.contains("--- | --- | --- |"));
-            assertTrue(markdown.contains("--- | --- |"));
-        }
-    }
-
-    @Test
-    void testParseToPromptText_CutsOffCalculationRowWhenConfigured() throws Exception {
-        OdsParseConfig configWithCalc = new OdsParseConfig(tableName -> tableNames.contains(tableName), null, true);
-
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-
-        OdfSpreadsheetDocument mockDoc = mock(OdfSpreadsheetDocument.class);
-        OdfTable mockTable = mock(OdfTable.class);
-        when(mockTable.getTableName()).thenReturn("Zertifikat");
-        when(mockTable.getRowCount()).thenReturn(1);
-        when(mockTable.getColumnCount()).thenReturn(7);
-        when(mockDoc.getSpreadsheetTables()).thenReturn(List.of(mockTable));
-
-        mockRow(mockTable, 0, "Col0", "Col1", "Col2", "Col3", "Col4", "CALC_TO_REMOVE", "Col6");
-
-        try (MockedStatic<OdfSpreadsheetDocument> mockedStatic = mockStatic(OdfSpreadsheetDocument.class)) {
-            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(mockDoc);
-
-            String markdown = odsParserService.parseToPromptText(mockFile, configWithCalc);
-
-            assertTrue(markdown.contains("| Col0 | Col1 | Col2 | Col3 | Col4 |  | Col6 |"));
-            assertFalse(markdown.contains("CALC_TO_REMOVE"));
-        }
-    }
-
-    @Test
-    void testParseToPromptText_CleansPhantomCharactersAndZeros() throws Exception {
-        MultipartFile mockFile = mock(MultipartFile.class);
-        when(mockFile.isEmpty()).thenReturn(false);
-        when(mockFile.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-
-        OdfSpreadsheetDocument mockDoc = mock(OdfSpreadsheetDocument.class);
-        OdfTable mockTable = mock(OdfTable.class);
-        when(mockTable.getTableName()).thenReturn("Zertifikat");
-        when(mockTable.getRowCount()).thenReturn(1);
-        when(mockTable.getColumnCount()).thenReturn(3);
-        when(mockDoc.getSpreadsheetTables()).thenReturn(List.of(mockTable));
-
-        mockRow(mockTable, 0, "0", "\u00A0CleanMe\u200B", "Valid");
-
-        try (MockedStatic<OdfSpreadsheetDocument> mockedStatic = mockStatic(OdfSpreadsheetDocument.class)) {
-            mockedStatic.when(() -> OdfSpreadsheetDocument.loadDocument(any(InputStream.class))).thenReturn(mockDoc);
-
-            String markdown = odsParserService.parseToPromptText(mockFile, config);
-
-            assertTrue(markdown.contains("|  | CleanMe | Valid |"));
-        }
-    }
-
-    private void mockRow(OdfTable mockTable, int rowIndex, String... cellValues) {
-        OdfTableRow mockRow = mock(OdfTableRow.class);
-        when(mockTable.getRowByIndex(rowIndex)).thenReturn(mockRow);
-
-        for (int c = 0; c < cellValues.length; c++) {
-            OdfTableCell mockCell = mock(OdfTableCell.class);
-            when(mockRow.getCellByIndex(c)).thenReturn(mockCell);
-            when(mockCell.getDisplayText()).thenReturn(cellValues[c]);
-        }
+    private MultipartFile mockValidFile() throws IOException {
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.isEmpty()).thenReturn(false);
+        when(file.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        return file;
     }
 }
