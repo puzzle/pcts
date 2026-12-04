@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CalculationService } from './calculation.service';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { calculationModel1 } from '../../shared/test/test-data';
+import { calculation1, calculationModel1 } from '../../shared/test/test-data';
 import { CalculationModel } from './calculationDto';
 
 describe('CalculationService', () => {
@@ -81,7 +81,7 @@ describe('CalculationService', () => {
             .toEqual(mockCalculation);
         });
 
-      const req = httpMock.expectOne(`${API_URL}/copy/${calculationModel1.id}/${1}`);
+      const req = httpMock.expectOne(`${API_URL}/${calculation1.id}/copy?roleId=1`);
       expect(req.request.method)
         .toBe('GET');
       req.flush(mockCalculation);
