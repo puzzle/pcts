@@ -69,14 +69,14 @@ describe('MemberOverviewComponent', () => {
     cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/copy/**')
       .as('copyRequest');
 
-    memberDetailPage.switchTab('Administrator');
+    memberDetailPage.switchTab('Intern');
     cy.getByTestId('three-dot-menu')
       .first()
       .click();
     cy.getByTestId('role-menu-trigger')
       .click();
     cy.getByTestId('role-button')
-      .contains('Intern')
+      .contains('Administrator')
       .click();
 
     cy.wait('@copyRequest')
