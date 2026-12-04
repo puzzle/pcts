@@ -7,7 +7,7 @@
   </div>
   @if (calculationTable(); as c){
     <app-generic-table crudBasePath="calculation" idAttr="id" [dataSource]="c" (entrySelected)="openCalculation($event)" >
-      <ng-template appColumnTemplate="copy_column" let-row>
+      <ng-template appColumnTemplate="three_dot_menu_column" let-row>
         <button matIconButton aria-label="Example icon-button with a menu" (click)="$event.stopPropagation()" [matMenuTriggerFor]="calculationMenu" data-testid="copy-button">
           <mat-icon>more_vert</mat-icon>
         </button>
