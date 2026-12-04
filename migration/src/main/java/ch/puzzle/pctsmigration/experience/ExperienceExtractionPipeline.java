@@ -159,11 +159,13 @@ public class ExperienceExtractionPipeline
         dto.setExperienceTypeId(matchedType.getId());
         dto.setComment(aiResult.comment());
         dto.setStartDate(aiResult.startDate());
-        dto.setEndDate(resolveEndDate(aiResult, latestStartDate));
+        dto.setEndDate(setEndDateStillWorkingForPuzzle(aiResult, latestStartDate));
         return dto;
     }
 
-    private LocalDate resolveEndDate(ExperienceAiResultDto aiResult, Optional<LocalDate> latestStartDate) {
+    // Here, we set endDate to null for the current experience. This applies only if the employer is Puzzle and the start date is the latest among all experiences.
+    // We set it to null because we don't yet know how long the employment at Puzzle will continue.
+    private LocalDate setEndDateStillWorkingForPuzzle(ExperienceAiResultDto aiResult, Optional<LocalDate> latestStartDate) {
         boolean isLatest = latestStartDate.filter(aiResult.startDate()::equals).isPresent();
         boolean isPuzzle = aiResult.employer().toLowerCase().contains(PUZZLE_EMPLOYER);
 
