@@ -51,7 +51,7 @@ public class CalculationCopyBusinessService {
 
         Role role = roleBusinessService.getById(roleId);
 
-        List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipexperienceCalculations(role,
+        List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipExperienceCalculations(role,
                                                                                                              member);
 
         List<CertificateCalculation> certificateCalculations = fetchCertificateCalculations(member);
@@ -82,7 +82,7 @@ public class CalculationCopyBusinessService {
         return existingCalculation;
     }
 
-    private List<LeadershipExperienceCalculation> fetchLeadershipexperienceCalculations(Role role, Member member) {
+    private List<LeadershipExperienceCalculation> fetchLeadershipExperienceCalculations(Role role, Member member) {
         List<LeadershipExperienceCalculation> leadershipCalculations = new ArrayList<>();
         if (role.getIsManagement()) {
             leadershipCalculations = leadershipExperienceBusinessService
