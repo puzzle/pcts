@@ -66,7 +66,7 @@ describe('MemberOverviewComponent', () => {
   });
 
   it('should navigate on copy to another role click', () => {
-    cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/copy/**')
+    cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/15/copy?roleId=1')
       .as('copyRequest');
 
     memberDetailPage.switchTab('Intern');
@@ -82,8 +82,30 @@ describe('MemberOverviewComponent', () => {
     cy.wait('@copyRequest')
       .then((interception) => {
         expect(interception.response?.statusCode).to.eq(200);
-      });
 
+        const body = interception.response?.body;
+        expect(body.id).to.eq(null)
+        expect(body.state).to.eq('DRAFT');
+        expect(body.publicationDate).to.eq(null);
+        expect(body.publicizedBy).to.eq(null);
+        expect(body.points).to.eq(0);
+
+        expect(body.member).to.include({
+          id: 1,
+          abbreviation: 'LM'
+        });
+        expect(body.role).to.include({
+          id: 1,
+          name: 'Administrator'
+        });
+
+        expect(body.certificateCalculations).to.have.length(1);
+        expect(body.certificateCalculations[0].id).to.be.null;
+        expect(body.certificateCalculations[0].certificate.id).to.eq(1);
+        expect(body.leadershipExperienceCalculations).to.be.empty;
+        expect(body.degreeCalculations).not.to.be.empty;
+        expect(body.experienceCalculations).not.to.be.empty;
+      });
     cy.url()
       .should('include', '/calculation/new/');
     cy.url()
