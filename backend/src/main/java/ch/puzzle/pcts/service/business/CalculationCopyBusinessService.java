@@ -7,6 +7,7 @@ import ch.puzzle.pcts.dto.error.FieldKey;
 import ch.puzzle.pcts.dto.error.GenericErrorDto;
 import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.calculation.Calculation;
+import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.certificatecalculation.CertificateCalculation;
 import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
@@ -67,7 +68,8 @@ public class CalculationCopyBusinessService {
         existingCalculation.setExperienceCalculations(experienceCalculations);
         existingCalculation.setDegreeCalculations(degreeCalculations);
         existingCalculation.setPoints(BigDecimal.ZERO);
-
+        // We define the state as 'draft' since new calculations are always a draft
+        existingCalculation.setState(CalculationState.DRAFT);
         Set<Role> memberRoles = memberBusinessService.getAllRolesByMemberId(member.getId());
         if (!memberRoles.contains(role)) {
             Map<FieldKey, String> attributes = Map
