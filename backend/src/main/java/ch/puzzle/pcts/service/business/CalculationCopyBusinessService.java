@@ -19,21 +19,15 @@ import org.springframework.stereotype.Service;
 public class CalculationCopyBusinessService {
     private final CalculationBusinessService calculationBusinessService;
     private final CalculationTemplateBusinessService calculationTemplateBusinessService;
-    private final LeadershipExperienceBusinessService leadershipExperienceBusinessService;
-    private final CertificateBusinessService certificateBusinessService;
     private final MemberBusinessService memberBusinessService;
     private final RoleBusinessService roleBusinessService;
 
     public CalculationCopyBusinessService(CalculationBusinessService calculationBusinessService,
                                           CalculationTemplateBusinessService calculationTemplateBusinessService,
-                                          LeadershipExperienceBusinessService leadershipExperienceBusinessService,
-                                          CertificateBusinessService certificateBusinessService,
                                           MemberBusinessService memberBusinessService,
                                           RoleBusinessService roleBusinessService) {
         this.calculationBusinessService = calculationBusinessService;
         this.calculationTemplateBusinessService = calculationTemplateBusinessService;
-        this.leadershipExperienceBusinessService = leadershipExperienceBusinessService;
-        this.certificateBusinessService = certificateBusinessService;
         this.memberBusinessService = memberBusinessService;
         this.roleBusinessService = roleBusinessService;
     }
