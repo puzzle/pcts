@@ -1,19 +1,15 @@
 package ch.puzzle.pctsmigration.experience;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 
 import java.time.LocalDate;
 
-public record ExperienceAiResultDto(
-        @NotNull
-        @NotEmpty
-        @JsonPropertyDescription("""
-                This attribute is the title or role of the experience. It always appears in the 'Tätigkeit/Job' column.
-                """) String name,
+public record ExperienceAiResultDto(@NotNull @NotEmpty @JsonPropertyDescription("""
+        This attribute is the title or role of the experience. It always appears in the 'Tätigkeit/Job' column.
+        """) String name,
 
         @NotNull
         @JsonPropertyDescription("""
@@ -22,8 +18,7 @@ public record ExperienceAiResultDto(
                 Classify entries under 'Work Experience' as WORK_EXPERIENCE if 'Tätigkeit/Job' ('Activity/Job') has content, otherwise SIDE_JOB.
                 """) ExperienceType type,
 
-        @NotNull
-        @JsonPropertyDescription("""
+        @NotNull @JsonPropertyDescription("""
                 This attribute is the employer name. It always appears in the 'Arbeitgeber' column.
                 """) String employer,
 
@@ -42,8 +37,7 @@ public record ExperienceAiResultDto(
                 If none of the merged rows have a comment, set the comment to an empty string.
                 """) String comment,
 
-        @NotNull
-        @PastOrPresent
+        @NotNull @PastOrPresent
         @JsonPropertyDescription("""
                 This date indicates when the experience started. A month always starts on its 1st day.
                 - Normal row: Use the 1st day of the month from this row's 'von' column.
@@ -53,8 +47,7 @@ public record ExperienceAiResultDto(
                 - Formula mismatch: If a formula's time span differs from 'von'/'bis', adjust this date to match the formula.
                 """) LocalDate startDate,
 
-        @NotNull
-        @PastOrPresent
+        @NotNull @PastOrPresent
         @JsonPropertyDescription("""
                 This date indicates when the experience ended. A month always ends on its last day, accounting for leap years.
                 - Normal row: Use the last day of the month from this row's 'bis' column.

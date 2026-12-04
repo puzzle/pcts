@@ -9,9 +9,7 @@ import ch.puzzle.pctsmigration.extractor.ExtractionPipeline;
 import ch.puzzle.pctsmigration.ods.OdsParseConfig;
 import ch.puzzle.pctsmigration.service.MatchingService;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.openapitools.client.model.ExperienceInputDto;
@@ -23,6 +21,8 @@ import org.springframework.stereotype.Component;
 public class ExperienceExtractionPipeline
         extends
             ExtractionPipeline<ExperienceContextModel, ExperienceAiResultDto, ExperienceWrapper, ExperienceInputDto> {
+
+    private static final String PUZZLE_EMPLOYER = "puzzle";
 
     private final ExperienceService experienceService;
     private final ExperienceTypeService experienceTypeService;
@@ -86,21 +86,71 @@ public class ExperienceExtractionPipeline
 
     @Override
     public List<ExperienceInputDto> mapToDto(String filename, ExperienceWrapper wrapper) {
-        String abbreviation = extractAbbreviation(filename);
+        Long memberId = this.memberService.getMemberIdBy(extractAbbreviation(filename));
 
-        return wrapper
-                .items()
+        List<ExperienceAiResultDto> mergedItems = mergeConsecutiveExperiences(sortByStartDate(wrapper.items()));
+
+        Optional<LocalDate> latestStartDate = findLatestStartDate(mergedItems);
+
+        return mergedItems
                 .stream()
-                .map(aiResult -> createExperienceInputDto(abbreviation, aiResult, getLatestStartDate(wrapper)))
+                .map(aiResult -> createExperienceInputDto(memberId, aiResult, latestStartDate))
                 .toList();
     }
 
-    private ExperienceInputDto createExperienceInputDto(String abbreviation, ExperienceAiResultDto aiResult,
+    private List<ExperienceAiResultDto> sortByStartDate(List<ExperienceAiResultDto> items) {
+        return items.stream().sorted(Comparator.comparing(ExperienceAiResultDto::startDate)).toList();
+    }
+
+    private List<ExperienceAiResultDto> mergeConsecutiveExperiences(List<ExperienceAiResultDto> items) {
+        List<ExperienceAiResultDto> merged = new ArrayList<>();
+
+        for (ExperienceAiResultDto current : items) {
+            if (!merged.isEmpty() && canMerge(merged.getLast(), current)) {
+                ExperienceAiResultDto previous = merged.removeLast();
+                merged.add(merge(previous, current));
+            } else {
+                merged.add(current);
+            }
+        }
+        return merged;
+    }
+
+    private boolean canMerge(ExperienceAiResultDto previous, ExperienceAiResultDto current) {
+        return isConsecutive(previous, current) && hasSameAttributes(previous, current);
+    }
+
+    private boolean isConsecutive(ExperienceAiResultDto previous, ExperienceAiResultDto current) {
+        return previous.endDate().plusDays(1).equals(current.startDate());
+    }
+
+    private boolean hasSameAttributes(ExperienceAiResultDto first, ExperienceAiResultDto second) {
+        return Objects.equals(first.name(), second.name()) && Objects.equals(first.type(), second.type())
+               && Objects.equals(first.employer(), second.employer())
+               && Objects.equals(first.percent(), second.percent())
+               && Objects.equals(first.comment(), second.comment());
+    }
+
+    private ExperienceAiResultDto merge(ExperienceAiResultDto previous, ExperienceAiResultDto current) {
+        return new ExperienceAiResultDto(previous.name(),
+                                         previous.type(),
+                                         previous.employer(),
+                                         previous.percent(),
+                                         previous.comment(),
+                                         previous.startDate(),
+                                         current.endDate());
+    }
+
+    private Optional<LocalDate> findLatestStartDate(List<ExperienceAiResultDto> items) {
+        return items.stream().map(ExperienceAiResultDto::startDate).max(LocalDate::compareTo);
+    }
+
+    private ExperienceInputDto createExperienceInputDto(Long memberId, ExperienceAiResultDto aiResult,
                                                         Optional<LocalDate> latestStartDate) {
         ExperienceTypeDto matchedType = mapDegreeType(aiResult.type().getValue());
 
         ExperienceInputDto dto = new ExperienceInputDto();
-        dto.setMemberId(this.memberService.getMemberIdBy(abbreviation));
+        dto.setMemberId(memberId);
         dto.setName(aiResult.name());
         dto.setEmployer(aiResult.employer());
         dto.setPercent(aiResult.percent());
@@ -111,18 +161,11 @@ public class ExperienceExtractionPipeline
         return dto;
     }
 
-    private Optional<LocalDate> getLatestStartDate(ExperienceWrapper wrapper) {
-        return wrapper.items().stream().map(ExperienceAiResultDto::startDate).max(LocalDate::compareTo);
-    }
-
     private LocalDate resolveEndDate(ExperienceAiResultDto aiResult, Optional<LocalDate> latestStartDate) {
-        boolean isLatest = latestStartDate.isPresent() && latestStartDate.get().equals(aiResult.startDate());
-        boolean isPuzzle = aiResult.employer().toLowerCase().contains("puzzle");
+        boolean isLatest = latestStartDate.filter(aiResult.startDate()::equals).isPresent();
+        boolean isPuzzle = aiResult.employer().toLowerCase().contains(PUZZLE_EMPLOYER);
 
-        if (isLatest && isPuzzle) {
-            return null;
-        }
-        return aiResult.endDate();
+        return (isLatest && isPuzzle) ? null : aiResult.endDate();
     }
 
     private ExperienceTypeDto mapDegreeType(String name) {
