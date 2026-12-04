@@ -3,6 +3,7 @@ package ch.puzzle.pctsmigration.experience;
 import ch.puzzle.pctsmigration.api.ExperienceService;
 import ch.puzzle.pctsmigration.api.ExperienceTypeService;
 import ch.puzzle.pctsmigration.api.MemberService;
+import ch.puzzle.pctsmigration.exception.Error;
 import ch.puzzle.pctsmigration.exception.MigrationException;
 import ch.puzzle.pctsmigration.extractor.ExtractionPipeline;
 import ch.puzzle.pctsmigration.ods.OdsParseConfig;
@@ -10,14 +11,13 @@ import ch.puzzle.pctsmigration.service.MatchingService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-
 import org.openapitools.client.model.ExperienceInputDto;
 import org.openapitools.client.model.ExperienceTypeDto;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
-import ch.puzzle.pctsmigration.exception.Error;
 
 @Component
 public class ExperienceExtractionPipeline
@@ -72,7 +72,11 @@ public class ExperienceExtractionPipeline
     public OdsParseConfig odsSheetParseConfig() {
         Predicate<String> isMatchingConvention = tableName -> tableName.equals("Berufserfahrung");
 
-        return new OdsParseConfig(isMatchingConvention, null, Map.of("Berufserfahrung", List.of("Praktika")), false, true);
+        return new OdsParseConfig(isMatchingConvention,
+                                  null,
+                                  Map.of("Berufserfahrung", List.of("Praktika")),
+                                  false,
+                                  true);
     }
 
     @Override
@@ -83,10 +87,16 @@ public class ExperienceExtractionPipeline
     @Override
     public List<ExperienceInputDto> mapToDto(String filename, ExperienceWrapper wrapper) {
         String abbreviation = extractAbbreviation(filename);
-        return wrapper.items().stream().map(aiResult -> createExperienceInputDto(abbreviation, aiResult)).toList();
+
+        return wrapper
+                .items()
+                .stream()
+                .map(aiResult -> createExperienceInputDto(abbreviation, aiResult, getLatestStartDate(wrapper)))
+                .toList();
     }
 
-    private ExperienceInputDto createExperienceInputDto(String abbreviation, ExperienceAiResultDto aiResult) {
+    private ExperienceInputDto createExperienceInputDto(String abbreviation, ExperienceAiResultDto aiResult,
+                                                        Optional<LocalDate> latestStartDate) {
         ExperienceTypeDto matchedType = mapDegreeType(aiResult.type().getValue());
 
         ExperienceInputDto dto = new ExperienceInputDto();
@@ -97,8 +107,22 @@ public class ExperienceExtractionPipeline
         dto.setExperienceTypeId(matchedType.getId());
         dto.setComment(aiResult.comment());
         dto.setStartDate(aiResult.startDate());
-        dto.setEndDate(aiResult.endDate());
+        dto.setEndDate(resolveEndDate(aiResult, latestStartDate));
         return dto;
+    }
+
+    private Optional<LocalDate> getLatestStartDate(ExperienceWrapper wrapper) {
+        return wrapper.items().stream().map(ExperienceAiResultDto::startDate).max(LocalDate::compareTo);
+    }
+
+    private LocalDate resolveEndDate(ExperienceAiResultDto aiResult, Optional<LocalDate> latestStartDate) {
+        boolean isLatest = latestStartDate.isPresent() && latestStartDate.get().equals(aiResult.startDate());
+        boolean isPuzzle = aiResult.employer().toLowerCase().contains("puzzle");
+
+        if (isLatest && isPuzzle) {
+            return null;
+        }
+        return aiResult.endDate();
     }
 
     private ExperienceTypeDto mapDegreeType(String name) {
@@ -124,14 +148,14 @@ public class ExperienceExtractionPipeline
     private void validateStartDate(LocalDate startDate) {
         if (startDate.getDayOfMonth() != 1) {
             throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
-                    "Start date must be the first day of the month: " + startDate));
+                                                   "Start date must be the first day of the month: " + startDate));
         }
     }
 
     private void validateEndDate(LocalDate endDate) {
         if (endDate != null && endDate.getDayOfMonth() != endDate.lengthOfMonth()) {
             throw new MigrationException(new Error(HttpStatusCode.valueOf(400),
-                    "End date must be the last day of the month: " + endDate));
+                                                   "End date must be the last day of the month: " + endDate));
         }
     }
 }
