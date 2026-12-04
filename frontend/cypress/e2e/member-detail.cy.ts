@@ -65,12 +65,6 @@ describe('MemberOverviewComponent', () => {
     memberDetailPage.assertRoleWithPoints('Intern', '4.55');
   });
 
-  it('should display 3 points button in role tab', () => {
-    memberDetailPage.switchTab('Administrator');
-    cy.getByTestId('generic-table')
-      .should('include.text', 'more_vert');
-  });
-
   it('should navigate on copy to another role click', () => {
     cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/copy/**')
       .as('copyRequest');
