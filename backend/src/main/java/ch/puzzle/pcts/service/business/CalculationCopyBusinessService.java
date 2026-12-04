@@ -42,10 +42,6 @@ public class CalculationCopyBusinessService {
     }
 
     public Calculation getCopyById(Long id, Long roleId) {
-        if (id == null) {
-            return null;
-        }
-
         Calculation existingCalculation = calculationBusinessService.getById(id);
         Calculation unratedCalculation = calculationTemplateBusinessService
                 .getCalculationTemplate(existingCalculation.getMember().getId(), roleId);
