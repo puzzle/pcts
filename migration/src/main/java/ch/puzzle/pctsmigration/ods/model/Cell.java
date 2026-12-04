@@ -11,6 +11,7 @@ public record Cell(String text, String formula) {
 
     public Cell {
         text = text == null ? "" : text;
+        formula = formula == null ? "" : formula;
     }
 
     public static Cell of(String rawText, String formula) {

@@ -26,6 +26,7 @@ public class OdsSheetExtractor {
         List<Sheet> sheets = doc
                 .getSpreadsheetTables()
                 .stream()
+                .filter(table -> table.getTableName() != null)
                 .filter(table -> config.tableNameConvention().test(table.getTableName()))
                 .limit(MAX_SHEETS)
                 .map(table -> extractSheet(table, config))
@@ -39,18 +40,22 @@ public class OdsSheetExtractor {
     }
 
     private Sheet extractSheet(OdfTable table, OdsParseConfig config) {
-        SheetRowCollector collector = new SheetRowCollector(config.startMarker());
+        String tableName = table.getTableName();
+
+        SheetBoundaryTracker tracker = new SheetBoundaryTracker(config.startMarker());
+        PartitionCollector collector = new PartitionCollector(config.splitMarkersFor(tableName));
+
         int rowCount = Math.min(table.getRowCount(), MAX_ROWS);
         int colCount = Math.min(table.getColumnCount(), MAX_COLS);
 
-        for (int r = 0; r < rowCount && !collector.isDone(); r++) {
-            OdfTableRow odfRow = table.getRowByIndex(r);
-            if (odfRow != null) {
-                collector.accept(extractRow(odfRow, colCount, config));
+        for (int r = 0; r < rowCount && !tracker.isDone(); r++) {
+            Row row = extractRow(table.getRowByIndex(r), colCount, config);
+            if (tracker.shouldRecord(row)) {
+                collector.add(row);
             }
         }
 
-        return new Sheet(table.getTableName(), collector.collectedRows());
+        return new Sheet(tableName, collector.build());
     }
 
     private Row extractRow(OdfTableRow odfRow, int colCount, OdsParseConfig config) {
@@ -66,10 +71,10 @@ public class OdsSheetExtractor {
             return Cell.EMPTY;
         }
         OdfTableCell odfCell = odfRow.getCellByIndex(colIndex);
-        String formula = "";
-        if (config.withFormula()) {
-            formula = odfCell.getFormula();
+        if (odfCell == null) {
+            return Cell.EMPTY;
         }
-        return odfCell == null ? Cell.EMPTY : Cell.of(odfCell.getDisplayText(), formula);
+        String formula = config.withFormula() ? odfCell.getFormula() : "";
+        return Cell.of(odfCell.getDisplayText(), formula);
     }
 }

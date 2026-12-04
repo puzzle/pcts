@@ -17,11 +17,17 @@ public record Row(List<Cell> cells) {
     }
 
     public boolean containsText(String marker) {
-        return marker != null && !marker.isEmpty() && cells.stream().anyMatch(cell -> cell.contains(marker));
+        if (marker == null || marker.isEmpty()) {
+            return false;
+        }
+        return cells.stream().anyMatch(cell -> cell.contains(marker));
     }
 
     public boolean containsAnyText(List<String> markers) {
-        return markers != null && !markers.isEmpty() && markers.stream().anyMatch(this::containsText);
+        if (markers == null || markers.isEmpty()) {
+            return false;
+        }
+        return markers.stream().anyMatch(this::containsText);
     }
 
     public int lastNonEmptyColumnIndex() {
