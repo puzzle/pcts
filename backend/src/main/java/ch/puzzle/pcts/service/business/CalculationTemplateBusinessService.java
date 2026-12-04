@@ -48,6 +48,29 @@ public class CalculationTemplateBusinessService {
         return calculationBusinessService.sortCalculationsByEndDate(calculation);
     }
 
+    public List<LeadershipExperienceCalculation> fetchLeadershipExperienceCalculations(Role role, Member member) {
+        List<LeadershipExperienceCalculation> leadershipCalculations = new ArrayList<>();
+        if (role.getIsManagement()) {
+            leadershipCalculations = leadershipExperienceBusinessService
+                    .findAllByMember(member)
+                    .stream()
+                    .map(leadershipExperience -> LeadershipExperienceCalculation.Builder
+                            .builder()
+                            .withLeadershipExperience(leadershipExperience)
+                            .build())
+                    .toList();
+        }
+        return leadershipCalculations;
+    }
+
+    public List<CertificateCalculation> fetchCertificateCalculations(Member member) {
+        return certificateBusinessService
+                .findAllByMember(member)
+                .stream()
+                .map(certificate -> CertificateCalculation.Builder.builder().withCertificate(certificate).build())
+                .toList();
+    }
+
     private Calculation getCalculationTemplateForMemberAndRole(Member member, Role role) {
         List<DegreeCalculation> degreeCalculations = degreeBusinessService
                 .findAllByMember(member)
@@ -61,18 +84,8 @@ public class CalculationTemplateBusinessService {
                 .map(experience -> ExperienceCalculation.Builder.builder().withExperience(experience).build())
                 .toList();
 
-        List<LeadershipExperienceCalculation> leadershipCalculations = new ArrayList<>();
-
-        if (role.getIsManagement()) {
-            leadershipCalculations = leadershipExperienceBusinessService
-                    .findAllByMember(member)
-                    .stream()
-                    .map(leadershipExperience -> LeadershipExperienceCalculation.Builder
-                            .builder()
-                            .withLeadershipExperience(leadershipExperience)
-                            .build())
-                    .toList();
-        }
+        List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipExperienceCalculations(role,
+                                                                                                             member);
 
         List<CertificateCalculation> certificateCalculations = certificateBusinessService
                 .findAllByMember(member)
