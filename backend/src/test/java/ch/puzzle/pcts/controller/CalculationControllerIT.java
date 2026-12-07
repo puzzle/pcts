@@ -123,7 +123,7 @@ class CalculationControllerIT extends ControllerITBase {
         when(calculationCopyBusinessService.getCopyById(MEMBER_1_ID, ROLE_1_ID)).thenReturn(CALCULATION_1);
 
         mvc
-                .perform(get(BASEURL + "/copy/{memberId}/{roleId}", MEMBER_1_ID, ROLE_1_ID).with(csrf()).with(adminJwt()))
+                .perform(get(BASEURL + "/{calculationId}/copy?roleId={roleId}", CALCULATION_1.getId(), ROLE_1_ID).with(csrf()).with(adminJwt()))
                 .andExpect(status().isOk())
                 .andExpect(JsonDtoMatcher.matchesDto(CALCULATION_DTO_1, "$"));
 
