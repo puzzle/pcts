@@ -32,8 +32,6 @@ export class BaseModalComponent {
 }
 
 export const defaultSize = {
-  width: '600px',
-  maxWidth: '90vw',
-  maxHeight: '90vh',
+  width: '672px',
   height: 'fit-content'
 };
