@@ -323,4 +323,28 @@ describe('MemberCalculationComponent', () => {
     calculationDetailViewPage.cancelButton()
       .should('exist');
   });
+
+
+  it('should display experience and leadership hint boxes', () => {
+    const hints = [{
+      id: 'experience-hint-box',
+      text: 'Deine Lebenserfahrung zählt bei der Berechnung mit, wird in dieser Übersicht jedoch nicht extra aufgeführt.'
+    },
+    {
+      id: 'leadership-hint-box',
+      text: 'Führungserfahrungen können für diese Rolle nicht angerechnet werden.'
+    }];
+
+    memberDetailPage.visit(1)
+      .switchTab('Intern');
+
+    memberDetailPage.addCalculation()
+      .click();
+
+    hints.forEach(({ id, text }) => {
+      cy.getByTestId(id)
+        .should('be.visible')
+        .and('contain.text', text);
+    });
+  });
 });
