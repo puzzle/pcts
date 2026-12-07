@@ -323,4 +323,21 @@ describe('MemberCalculationComponent', () => {
     calculationDetailViewPage.cancelButton()
       .should('exist');
   });
+
+
+  it.only('should display experience and leadership hint boxes', () => {
+    const ids = ['experience-hint-box',
+      'leadership-hint-box'];
+
+    memberDetailPage.visit(1)
+      .switchTab('Intern');
+
+    memberDetailPage.addCalculation()
+      .click();
+
+    ids.forEach((id) => {
+      cy.getByTestId(id)
+        .should('be.visible');
+    });
+  });
 });

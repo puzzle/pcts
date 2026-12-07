@@ -18,6 +18,7 @@
 <div class="d-flex flex-column mb-5">
   <section class="mt-5 pb-5 border-bottom p-3">
     <h3>{{"EXPERIENCE.MODEL_NAME_PLURAL" | scopedTranslation}}</h3>
+    <app-hint-box [text]="'HINT.LIFE_EXPERIENCE_IS_ALSO_INCLUDED_IN_CALCULATION' | scopedTranslation" [variant]="'hint'" data-testid="experience-hint-box"/>
     <app-generic-radio-form-table [formField]="calculationForm.experienceCalculations" [table]="experienceTableDataSource" data-testid="experience-table"/>
   </section>
 
@@ -37,7 +38,7 @@
       <app-generic-table [dataSource]="leadershipExperienceTableDataSource" [disableSorting]="true" data-testid="leadership-experience-table"/>
 
   } @else {
-    <app-hint-box [text]="'HINT.LEADERSHIP' | scopedTranslation" [variant]="'hint'"/>
+    <app-hint-box [text]="'HINT.LEADERSHIP' | scopedTranslation" [variant]="'hint'" data-testid="leadership-hint-box"/>
   }
   </section>
 </div>
