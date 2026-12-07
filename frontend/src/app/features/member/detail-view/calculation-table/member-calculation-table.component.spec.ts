@@ -1,18 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { MemberCalculationTableComponent } from './member-calculation-table.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MemberService } from '../../member.service';
-import { CalculationDto } from '../../../calculations/calculationDto';
-import { ActivatedRoute, Router } from '@angular/router';
-import Mocked = jest.Mocked;
-import { calculation1, roleList1 } from '../../../../shared/test/test-data';
-import { CalculationModel } from '../../../calculations/calculationDto';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { of } from 'rxjs';
 import { CalculationFormComponent } from '../../../calculations/calculation-form/calculation-form.component';
 import { GenericTableComponent } from '../../../../shared/generic-table/generic-table.component';
 import { CrudButtonComponent } from '../../../../shared/crud-button/crud-button.component';
-import { calculation1, calculationModel1 } from '../../../../shared/test/test-data';
+import { CalculationModel } from '../../../calculations/calculationDto';
+import { calculation1, calculationModel1, roleList1 } from '../../../../shared/test/test-data';
+
 
 describe('MemberCalculationTableComponent', () => {
   let component: MemberCalculationTableComponent;

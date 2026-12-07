@@ -28,7 +28,7 @@ import { RoleModel } from '../../../roles/RoleModel';
     MatMenuTrigger,
     MatIcon,
     MatMenu,
-    MatMenuItem
+    MatMenuItem,
     CalculationFormComponent,
     HintBoxComponent,
     DatePipe

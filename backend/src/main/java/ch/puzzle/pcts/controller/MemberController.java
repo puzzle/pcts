@@ -39,13 +39,12 @@ public class MemberController {
     private final CalculationMapper calculationMapper;
     private final MemberBusinessService service;
     private final SecurityService securityService;
-    private final RoleMapper roleMapper;
 
-    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service) {
+    public MemberController(MemberMapper mapper, CalculationMapper calculationMapper, MemberBusinessService service,
+                            SecurityService securityService) {
         this.mapper = mapper;
         this.calculationMapper = calculationMapper;
         this.service = service;
-        this.roleMapper = roleMapper;
         this.securityService = securityService;
     }
 
