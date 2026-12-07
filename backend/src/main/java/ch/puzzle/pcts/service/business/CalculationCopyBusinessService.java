@@ -61,29 +61,26 @@ public class CalculationCopyBusinessService {
 
     private ExperienceCalculation copyCommentAndRelevancy(List<ExperienceCalculation> existingExperienceCalculations,
                                                           ExperienceCalculation unratedExperienceCalculation) {
-
-        Function<ExperienceCalculation, ? extends Model> getExperience = ExperienceCalculation::getExperience;
-        Optional<ExperienceCalculation> match = findRatedCalculation(existingExperienceCalculations,
-                                                                     unratedExperienceCalculation.getExperience(),
-                                                                     getExperience);
-        match.ifPresent(experienceCalculation -> {
-            unratedExperienceCalculation.setComment(experienceCalculation.getComment());
-            unratedExperienceCalculation.setRelevancy(experienceCalculation.getRelevancy());
-        });
+        findRatedCalculation(existingExperienceCalculations,
+                             unratedExperienceCalculation.getExperience(),
+                             ExperienceCalculation::getExperience)
+                .ifPresent(experienceCalculation -> {
+                    unratedExperienceCalculation.setComment(experienceCalculation.getComment());
+                    unratedExperienceCalculation.setRelevancy(experienceCalculation.getRelevancy());
+                });
         return unratedExperienceCalculation;
     }
 
     private DegreeCalculation copyCommentAndRelevancies(List<DegreeCalculation> existingDegreeCalculations,
                                                         DegreeCalculation unratedDegreeCalculation) {
 
-        Function<DegreeCalculation, ? extends Model> getDegree = DegreeCalculation::getDegree;
-        Optional<DegreeCalculation> match = findRatedCalculation(existingDegreeCalculations,
-                                                                 unratedDegreeCalculation.getDegree(),
-                                                                 getDegree);
-        match.ifPresent(degreeCalculation -> {
-            unratedDegreeCalculation.setComment(degreeCalculation.getComment());
-            unratedDegreeCalculation.setRelevancies(degreeCalculation.getRelevancies());
-        });
+        findRatedCalculation(existingDegreeCalculations,
+                             unratedDegreeCalculation.getDegree(),
+                             DegreeCalculation::getDegree)
+                .ifPresent(degreeCalculation -> {
+                    unratedDegreeCalculation.setComment(degreeCalculation.getComment());
+                    unratedDegreeCalculation.setRelevancies(degreeCalculation.getRelevancies());
+                });
         return unratedDegreeCalculation;
     }
 
