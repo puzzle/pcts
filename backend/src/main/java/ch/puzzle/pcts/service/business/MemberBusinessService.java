@@ -20,7 +20,6 @@ public class MemberBusinessService extends BusinessBase<Member> {
     private final MemberPersistenceService memberPersistenceService;
     private final RoleBusinessService roleBusinessService;
     private final CalculationBusinessService calculationBusinessService;
-    private final MemberValidationService memberValidationService;
 
     public MemberBusinessService(MemberValidationService validationService,
                                  MemberPersistenceService memberPersistenceService,
@@ -31,7 +30,6 @@ public class MemberBusinessService extends BusinessBase<Member> {
         this.roleBusinessService = roleBusinessService;
         this.calculationBusinessService = calculationBusinessService;
         this.memberPersistenceService = memberPersistenceService;
-        this.memberValidationService = validationService;
     }
 
     public Optional<Member> findIfExists(Long id) {
@@ -124,13 +122,5 @@ public class MemberBusinessService extends BusinessBase<Member> {
         // Then we overwrite those which have an active calculation
         calculations.forEach(calculation -> rolePoints.put(calculation.getRole(), calculation.getPoints()));
         return rolePoints;
-    }
-
-    public Role getRoleIfMemberHasIt(Long memberId, Long roleId) {
-        Role role = roleBusinessService.getById(roleId);
-
-        memberValidationService.validateMemberHasRole(memberId, role);
-
-        return role;
     }
 }
