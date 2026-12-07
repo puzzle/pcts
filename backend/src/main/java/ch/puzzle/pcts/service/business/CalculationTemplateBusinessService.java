@@ -87,11 +87,7 @@ public class CalculationTemplateBusinessService {
         List<LeadershipExperienceCalculation> leadershipCalculations = fetchLeadershipExperienceCalculations(role,
                                                                                                              member);
 
-        List<CertificateCalculation> certificateCalculations = certificateBusinessService
-                .findAllByMember(member)
-                .stream()
-                .map(certificate -> CertificateCalculation.Builder.builder().withCertificate(certificate).build())
-                .toList();
+        List<CertificateCalculation> certificateCalculations = fetchCertificateCalculations(member);
 
         return Calculation.Builder
                 .builder()
