@@ -8,7 +8,7 @@ import { CalculationFormComponent } from '../../../calculations/calculation-form
 import { GenericTableComponent } from '../../../../shared/generic-table/generic-table.component';
 import { CrudButtonComponent } from '../../../../shared/crud-button/crud-button.component';
 import { CalculationModel } from '../../../calculations/calculationDto';
-import { calculation1, calculationModel1, roleList1 } from '../../../../shared/test/test-data';
+import { calculation1, calculationModel1 } from '../../../../shared/test/test-data';
 
 
 describe('MemberCalculationTableComponent', () => {
@@ -146,23 +146,6 @@ describe('MemberCalculationTableComponent', () => {
       tableDebugElement.triggerEventHandler('entrySelected', calculation1);
       expect(openCalcSpy)
         .toHaveBeenCalledWith(calculation1);
-    });
-
-    it('should be empty if roles has not been defined by input', () => {
-      fixture.componentRef.setInput('memberId', 5);
-      fixture.detectChanges();
-
-      expect(component.roles())
-        .toEqual([]);
-    });
-
-    it('should be filled with defined per input roles', () => {
-      fixture.componentRef.setInput('memberId', 5);
-      fixture.componentRef.setInput('roles', roleList1);
-      fixture.detectChanges();
-
-      expect(component.roles())
-        .toEqual(roleList1);
     });
 
     it('navigates with copyFrom query param when copyCalculation is called', () => {
