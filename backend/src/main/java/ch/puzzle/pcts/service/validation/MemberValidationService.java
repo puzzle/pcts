@@ -7,7 +7,6 @@ import ch.puzzle.pcts.dto.error.FieldKey;
 import ch.puzzle.pcts.dto.error.GenericErrorDto;
 import ch.puzzle.pcts.exception.PCTSException;
 import ch.puzzle.pcts.model.member.Member;
-import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.service.persistence.MemberPersistenceService;
 import java.time.LocalDate;
 import java.util.List;
@@ -53,18 +52,6 @@ public class MemberValidationService extends ValidationBase<Member> {
                                                                                 "Member",
                                                                                 FieldKey.FIELD,
                                                                                 "ptimeId"))));
-        }
-    }
-
-    public void validateMemberHasRole(Long memberId, Role role) {
-        Member member = persistenceService.getById(memberId);
-
-        if (!member.getRoles().contains(role)) {
-            Map<FieldKey, String> attributes = Map
-                    .of(FieldKey.ENTITY, MEMBER, FieldKey.FIELD, "role", FieldKey.IS, role.getId().toString());
-
-            throw new PCTSException(HttpStatus.BAD_REQUEST,
-                                    List.of(new GenericErrorDto(ErrorKey.NOT_FOUND, attributes)));
         }
     }
 }
