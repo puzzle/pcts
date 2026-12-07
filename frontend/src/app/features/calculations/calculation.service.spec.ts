@@ -2,8 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { CalculationService } from './calculation.service';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { calculationModel1 } from '../../shared/test/test-data';
-import { CalculationModel } from './calculationDto';
+import { calculation1, calculationModel1 } from '../../shared/test/test-data';
+import { CalculationDto, CalculationModel } from './calculationDto';
+import { toCalculationModel } from './calculation-mapper';
+
+jest.mock('./calculation-mapper');
 
 describe('CalculationService', () => {
   let httpMock: HttpTestingController;
@@ -20,6 +23,8 @@ describe('CalculationService', () => {
 
     service = TestBed.inject(CalculationService);
     httpMock = TestBed.inject(HttpTestingController);
+
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -68,6 +73,32 @@ describe('CalculationService', () => {
       expect(req.request.method)
         .toBe('PUT');
       req.flush(mockCalculation);
+    });
+  });
+
+  describe('Copy Calculation endpoint', () => {
+    it('should call httpClient.get with the correct URL and return the copied Calculation', () => {
+      const mockCalculation: CalculationModel = calculationModel1;
+      const mockCalculationDto: CalculationDto = calculation1;
+
+      jest.mocked(toCalculationModel)
+        .mockReturnValue(mockCalculation);
+
+      service.copyCalculation(1, 1)
+        .subscribe((calc) => {
+          expect(calc)
+            .toEqual(mockCalculation);
+        });
+
+      const req = httpMock.expectOne(`${API_URL}/${calculation1.id}/copy?roleId=1`);
+      expect(req.request.method)
+        .toBe('GET');
+      req.flush(mockCalculationDto);
+
+      expect(toCalculationModel)
+        .toHaveBeenCalledTimes(1);
+      expect(toCalculationModel)
+        .toHaveBeenCalledWith(mockCalculationDto);
     });
   });
 });

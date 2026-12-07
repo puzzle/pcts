@@ -1,14 +1,17 @@
 import memberDetailPage from '../pages/memberDetailPage';
 import * as users from '../fixtures/users.json';
+import { TableHelper } from '../support/helper/table-helper';
+import { Relevancy } from '../../src/app/features/calculations/relevancy.enum';
+import calculationDetailViewPage from '../pages/calculationDetailViewPage';
+import formPage from '../pages/formPage';
 
 describe('MemberOverviewComponent', () => {
   beforeEach(() => {
-    // Equals to 'Lena Müller'
     cy.loginAsUser(users.gl);
-    memberDetailPage.visit(1);
   });
 
   it('should display everything about the selected member', () => {
+    memberDetailPage.visit(1);
     memberDetailPage.memberName()
       .should('include.text', 'Lena Müller');
 
@@ -24,6 +27,7 @@ describe('MemberOverviewComponent', () => {
   });
 
   it('should navigate to edit page', () => {
+    memberDetailPage.visit(1);
     memberDetailPage.editMemberButton()
       .click();
 
@@ -45,6 +49,7 @@ describe('MemberOverviewComponent', () => {
   });
 
   it('should display cv tab', () => {
+    memberDetailPage.visit(1);
     memberDetailPage.memberCvTab()
       .should('include.text', 'CV')
       .should('include.text', 'Ausbildung')
@@ -54,6 +59,7 @@ describe('MemberOverviewComponent', () => {
   });
 
   it('should display right role tabs', () => {
+    memberDetailPage.visit(1);
     memberDetailPage.memberCvTab()
       .should('include.text', 'CV')
       .should('include.text', 'Administrator')
@@ -61,7 +67,90 @@ describe('MemberOverviewComponent', () => {
   });
 
   it('should display role and there points', () => {
+    memberDetailPage.visit(1);
     memberDetailPage.assertRoleWithPoints('Administrator', '7.50');
     memberDetailPage.assertRoleWithPoints('Intern', '4.55');
+  });
+
+  it('should navigate on copy to another role click', () => {
+    memberDetailPage.visit(1);
+    const experienceTableHelper = TableHelper.withTableTestId('experience-table');
+    const degreeTableHelper = TableHelper.withTableTestId('degree-table');
+    cy.intercept('GET', 'http://localhost:4200/api/v1/calculations/15/copy?roleId=1')
+      .as('copyRequest');
+
+    memberDetailPage.switchTab('Intern');
+    cy.getByTestId('three-dot-menu')
+      .first()
+      .click();
+    cy.getByTestId('role-menu-trigger')
+      .click();
+    cy.getByTestId('role-button')
+      .contains('Administrator')
+      .click();
+
+    cy.wait('@copyRequest')
+      .then((interception) => {
+        expect(interception.response?.statusCode).to.eq(200);
+        expect(interception.response?.body.id).to.eq(null);
+        expect(interception.response?.body.state).to.eq('DRAFT');
+        expect(interception.response?.body.publicationDate).to.eq(null);
+        expect(interception.response?.body.publicizedBy).to.eq(null);
+        expect(interception.response?.body.points).to.eq(0);
+        expect(interception.response?.body.member).to.contain({
+          id: 1,
+          abbreviation: 'LM'
+        });
+        expect(interception.response?.body.role).to.contain({
+          id: 1,
+          name: 'Administrator',
+          isManagement: true
+        });
+        expect(interception.response?.body.certificateCalculations).to.have.length(1);
+        expect(interception.response?.body.certificateCalculations[0].id).to.eq(null);
+        expect(interception.response?.body.certificateCalculations[0].certificate.id).to.eq(1);
+        expect(interception.response?.body.leadershipExperienceCalculations).not.to.have.length(0);
+        expect(interception.response?.body.degreeCalculations).not.to.have.length(0);
+
+        expect(interception.response?.body.experienceCalculations).not.to.have.length(0);
+        expect(interception.response?.body.experienceCalculations[2].relevancy).to.eq('NORMAL');
+      });
+    cy.url()
+      .should('include', '/calculation/new/');
+    cy.url()
+      .should('include', '?copyFrom=');
+
+    experienceTableHelper.tableRows()
+      .each(($row, index) => {
+        experienceTableHelper.selectRowRelevancy($row, Relevancy.STRONGLY);
+
+        experienceTableHelper.tableRows()
+          .eq(index)
+          .contains('mat-icon', 'warning')
+          .should('not.exist');
+      });
+
+    degreeTableHelper.tableRows()
+      .each(($row) => {
+        degreeTableHelper.expandRow($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.NORMAL);
+        degreeTableHelper.setRowPercentage($row, Relevancy.NORMAL, 100);
+
+        degreeTableHelper.expectNoWarning($row);
+      });
+
+    cy.intercept('POST', '**/api/v1/calculations')
+      .as('createCalculation');
+
+    calculationDetailViewPage.saveButton()
+      .click();
+
+    cy.wait('@createCalculation')
+      .then((interception) => {
+        expect(interception.response?.statusCode).to.eq(201);
+      });
+
+    formPage.shouldShowSuccessToast('PCTS-Berechnung wurde erfolgreich erstellt.');
   });
 });

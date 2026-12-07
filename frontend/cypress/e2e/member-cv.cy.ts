@@ -36,10 +36,6 @@ describe('MemberOverviewComponent', () => {
       memberDetailPage.visit(1);
     });
 
-    it('should disable table when no entries are found', () => {
-      TableHelper.withTableTestId('cv-table-leadership-experience')
-        .expectEmptyTable();
-    });
 
     it('should cut list after 5 entries', () => {
       TableHelper.withTableTestId('cv-table-experience')
@@ -56,6 +52,11 @@ describe('MemberOverviewComponent', () => {
     beforeEach(() => {
       cy.loginAsUser(users.gl);
       memberDetailPage.visit(3);
+    });
+
+    it('should disable table when no entries are found', () => {
+      TableHelper.withTableTestId('cv-table-leadership-experience')
+        .expectEmptyTable();
     });
 
     it('should include position text even if employer is not set', () => {

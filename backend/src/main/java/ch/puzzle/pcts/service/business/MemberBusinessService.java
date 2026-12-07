@@ -9,11 +9,9 @@ import ch.puzzle.pcts.service.persistence.MemberPersistenceService;
 import ch.puzzle.pcts.service.validation.MemberValidationService;
 import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
-
 import org.springframework.stereotype.Service;
 
 @Service

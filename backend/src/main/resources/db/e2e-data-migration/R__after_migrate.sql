@@ -165,7 +165,8 @@ VALUES
     (6, 1, NULL, NULL),
     (2, 2, 'This is quite hard', NULL),
     (4, 3, NULL, '2025-01-03 10:43:12'),
-    (8, 3, 'Led onboarding training for new hires.', NULL);
+    (8, 3, 'Led onboarding training for new hires.', NULL),
+    (1, 3, 'Led onboarding training for new hires.', NULL);
 
 INSERT INTO calculation (member_id, role_id, state, publication_date, publicized_by)
 VALUES
@@ -235,3 +236,13 @@ VALUES
     (4, 3),
     (17, 4),
     (18, 4);
+
+INSERT INTO member_role
+(member_id, role_id)
+VALUES
+    (1, 1),
+    (2, 2),
+    (3, 3),
+    (4, 4),
+    (1, 5),
+    (8, 1);

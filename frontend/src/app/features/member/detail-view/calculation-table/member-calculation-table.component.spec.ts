@@ -1,14 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { MemberCalculationTableComponent } from './member-calculation-table.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MemberService } from '../../member.service';
-import { CalculationModel } from '../../../calculations/calculationDto';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { of } from 'rxjs';
 import { CalculationFormComponent } from '../../../calculations/calculation-form/calculation-form.component';
 import { GenericTableComponent } from '../../../../shared/generic-table/generic-table.component';
 import { CrudButtonComponent } from '../../../../shared/crud-button/crud-button.component';
+import { CalculationModel } from '../../../calculations/calculationDto';
 import { calculation1, calculationModel1 } from '../../../../shared/test/test-data';
+
 
 describe('MemberCalculationTableComponent', () => {
   let component: MemberCalculationTableComponent;
@@ -145,6 +146,23 @@ describe('MemberCalculationTableComponent', () => {
       tableDebugElement.triggerEventHandler('entrySelected', calculation1);
       expect(openCalcSpy)
         .toHaveBeenCalledWith(calculation1);
+    });
+
+    it('navigates with copyFrom query param when copyCalculation is called', () => {
+      fixture.componentRef.setInput('memberId', 5);
+      const navSpy = jest.spyOn(routerMock, 'navigate')
+        .mockResolvedValue(true);
+
+      component.copyCalculation(1, 2);
+
+      expect(navSpy)
+        .toHaveBeenCalledWith([
+          '/member',
+          5,
+          'calculation',
+          'new',
+          2
+        ], { queryParams: { copyFrom: 1 } });
     });
   });
 

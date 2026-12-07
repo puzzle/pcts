@@ -6,6 +6,7 @@ import ch.puzzle.pcts.mapper.CalculationMapper;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.security.annotation.IsAdmin;
 import ch.puzzle.pcts.service.business.CalculationBusinessService;
+import ch.puzzle.pcts.service.business.CalculationCopyBusinessService;
 import ch.puzzle.pcts.service.business.CalculationTemplateBusinessService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,12 +26,15 @@ public class CalculationController {
     private final CalculationBusinessService businessService;
     private final CalculationTemplateBusinessService templateBusinessService;
     private final CalculationMapper mapper;
+    private final CalculationCopyBusinessService calculationCopyBusinessService;
 
     public CalculationController(CalculationBusinessService businessService,
-                                 CalculationTemplateBusinessService templateBusinessService, CalculationMapper mapper) {
+                                 CalculationTemplateBusinessService templateBusinessService, CalculationMapper mapper,
+                                 CalculationCopyBusinessService calculationCopyBusinessService) {
         this.businessService = businessService;
         this.templateBusinessService = templateBusinessService;
         this.mapper = mapper;
+        this.calculationCopyBusinessService = calculationCopyBusinessService;
     }
 
     @Operation(summary = "Get a calculation by ID")
@@ -71,5 +75,14 @@ public class CalculationController {
     @PathVariable Long calculationId, @RequestBody CalculationInputDto dto) {
         Calculation updatedCalculation = businessService.update(calculationId, mapper.fromDto(dto));
         return ResponseEntity.ok(mapper.toDto(updatedCalculation));
+    }
+
+    @Operation(summary = "Get an unsaved copy of a calculation with a prefilled role")
+    @ApiResponse(responseCode = "200", description = "An unsaved calculation copy with the specified roleId prefilled.", content = {
+            @Content(mediaType = "application/json", schema = @Schema(implementation = CalculationInputDto.class)) })
+    @GetMapping("/{calculationId}/copy")
+    public ResponseEntity<CalculationDto> getCalculationCopy(@Parameter(description = "ID of the calculation to copy")
+    @PathVariable Long calculationId, @Parameter(description = "ID of the role to prefill") @RequestParam Long roleId) {
+        return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(calculationId, roleId)));
     }
 }
