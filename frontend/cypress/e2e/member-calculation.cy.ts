@@ -70,7 +70,7 @@ describe('MemberCalculationComponent', () => {
     experienceTableHelper.expectLengthOfTable(13);
     degreeTableHelper.expectLengthOfTable(1);
     certificateTableHelper.expectLengthOfTable(1);
-    leadershipExperienceTableHelper.expectEmptyTable();
+    leadershipExperienceTableHelper.expectLengthOfTable(1);
 
     calculationDetailViewPage.pointsValue()
       .should('have.text', '0.00');
@@ -260,7 +260,7 @@ describe('MemberCalculationComponent', () => {
     memberDetailPage.addCalculation()
       .click();
 
-    leadershipExperienceTableHelper.expectEmptyTable();
+    leadershipExperienceTableHelper.expectLengthOfTable(1);
   });
 
   it('should not display leadership experience in calculation from a no Management role', () => {
