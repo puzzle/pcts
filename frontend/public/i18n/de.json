@@ -182,6 +182,7 @@
       },
       "HINT": {
         "NO_ACTIVE_CALCULATIONS": "Für diese Rolle gibt es keine aktive Berechnung.",
+        "LIFE_EXPERIENCE_IS_ALSO_INCLUDED_IN_CALCULATION": "Deine Lebenserfahrung zählt bei der Berechnung mit, wird in dieser Übersicht jedoch nicht extra aufgeführt.",
         "LEADERSHIP": "Führungserfahrungen können für diese Rolle nicht angerechnet werden."
       },
       "EXPERIENCE": {
