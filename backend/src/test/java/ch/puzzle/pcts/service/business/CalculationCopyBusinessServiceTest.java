@@ -26,14 +26,6 @@ class CalculationCopyBusinessServiceTest {
     private CalculationBusinessService calculationBusinessService;
     @Mock
     private CalculationTemplateBusinessService calculationTemplateBusinessService;
-    @Mock
-    private LeadershipExperienceBusinessService leadershipExperienceBusinessService;
-    @Mock
-    private CertificateBusinessService certificateBusinessService;
-    @Mock
-    private MemberBusinessService memberBusinessService;
-    @Mock
-    private RoleBusinessService roleBusinessService;
 
     @InjectMocks
     private CalculationCopyBusinessService calculationCopyBusinessService;
