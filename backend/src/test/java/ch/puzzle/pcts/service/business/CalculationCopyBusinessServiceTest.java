@@ -3,7 +3,6 @@ package ch.puzzle.pcts.service.business;
 import static ch.puzzle.pcts.util.TestData.MEMBER_1_ID;
 import static ch.puzzle.pcts.util.TestData.ROLE_1_ID;
 import static ch.puzzle.pcts.util.TestDataModels.*;
-import static ch.puzzle.pcts.util.TestDataModels.CERTIFICATE_1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -14,7 +13,6 @@ import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,12 +52,8 @@ class CalculationCopyBusinessServiceTest {
         calculation.setExperienceCalculations(List.of(EXP_CALC_1));
         calculation.setLeadershipExperienceCalculations(List.of(LEADERSHIP_EXPERIENCE_CALC_1));
         calculation.setCertificateCalculations(List.of(CERT_CALC_1));
+        calculation.setPoints(BigDecimal.ZERO);
 
-        when(memberBusinessService.getAllRolesByMemberId(memberId)).thenReturn(Set.of(ROLE_1));
-        when(roleBusinessService.getById(roleId)).thenReturn(role);
-
-        when(leadershipExperienceBusinessService.findAllByMember(member)).thenReturn(List.of(LEADERSHIP_EXPERIENCE_1));
-        when(certificateBusinessService.findAllByMember(member)).thenReturn(List.of(CERTIFICATE_1));
         when(calculationBusinessService.getById(anyLong())).thenReturn(calculation);
         when(calculationTemplateBusinessService.getCalculationTemplate(anyLong(), anyLong())).thenReturn(calculation);
 
