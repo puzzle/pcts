@@ -4,7 +4,6 @@ import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { Injector } from '@angular/core';
 import { Subject, firstValueFrom, lastValueFrom } from 'rxjs';
 import { FormGroup, FormControl } from '@angular/forms';
-import { defaultSize } from './base-modal.component';
 import { enrichMatDialogRef, StrictlyTypedDialog } from './strictly-typed-dialog.helper';
 
 interface TestData {
@@ -70,7 +69,6 @@ describe('PctsModalService', () => {
 
       expect(matDialogSpy.open)
         .toHaveBeenCalledWith(TestModalComponent, expect.objectContaining({
-          ...defaultSize,
           data: testData,
           disableClose: true
         }));

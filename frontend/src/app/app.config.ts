@@ -1,3 +1,4 @@
+
 import {
   ApplicationConfig, importProvidersFrom, inject, LOCALE_ID, provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -27,6 +28,7 @@ import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { de } from 'date-fns/locale/de';
 import { provideAppConfiguration } from './features/configuration/configuration.token';
 import { ConfigurationModel } from './features/configuration/configuration.model';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 
 registerLocaleData(localeDeCH);
 
@@ -86,7 +88,15 @@ export function buildAppConfig(config: ConfigurationModel): ApplicationConfig {
         provide: LOCALE_ID,
         useValue: 'de-CH'
       },
-      provideAppConfiguration()
+      provideAppConfiguration(),
+      {
+        provide: MAT_DIALOG_DEFAULT_OPTIONS,
+        useValue: {
+          width: 'min(90vw, 42rem)',
+          maxWidth: '42rem',
+          height: 'fit-content'
+        } satisfies MatDialogConfig
+      }
     ]
   };
 }
