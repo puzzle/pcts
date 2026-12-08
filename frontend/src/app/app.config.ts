@@ -94,7 +94,8 @@ export function buildAppConfig(config: ConfigurationModel): ApplicationConfig {
         useValue: {
           width: 'min(90vw, 42rem)',
           maxWidth: '42rem',
-          height: 'fit-content'
+          height: 'fit-content',
+          autoFocus: 'first-tabbable'
         } satisfies MatDialogConfig
       }
     ]
