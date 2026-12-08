@@ -30,9 +30,3 @@ export class BaseModalComponent {
 
   canceled = output();
 }
-
-export const defaultSize = {
-  width: '80%',
-  minWidth: '400px',
-  height: 'fit-content'
-};

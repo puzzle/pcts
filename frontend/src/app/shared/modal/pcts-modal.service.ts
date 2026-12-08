@@ -1,6 +1,5 @@
 import { DestroyRef, inject, Injectable, Injector, Type } from '@angular/core';
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog';
-import { defaultSize } from './base-modal.component';
 import { enrichMatDialogRef, StrictlyTypedDialog, TypedMatDialogRef } from './strictly-typed-dialog.helper';
 import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
 import { PctsModalBuilder } from './pcts-modal-builder';
@@ -61,7 +60,6 @@ export class PctsModalService {
   // Implementation (Type Erasure)
   private open(component: Type<any>, config?: MatDialogConfig<any>): MatDialogRef<any, any> {
     const finalConfig = {
-      ...defaultSize,
       ...config
     };
     const ref = this.dialog.open(component, finalConfig);

@@ -43,7 +43,7 @@ describe('Certificate modal', () => {
         openCertificateModal();
       });
 
-      it.only('should show error message and disable submit button when startDate is after endDate', () => {
+      it('should show error message and disable submit button when startDate is after endDate', () => {
         modalPage.selectAutoCompleteValue('certificateType', 'Mic');
 
         formPage.typeAndBlur('completedAt', '10.10.2027');
@@ -92,24 +92,6 @@ describe('Certificate modal', () => {
             formPage.submitButtonShouldBe('disabled');
           });
         });
-    });
-
-    describe('Error Toasts', () => {
-      it('should show error when completedAt is after validUntil', () => {
-        openCertificateModal();
-        formPage.type('certificateType', 'Mic');
-        cy.get('mat-option')
-          .contains('Microsoft Certified: Azure Administrator Associate')
-          .click();
-
-        formPage.typeAndBlur('completedAt', '10.10.2000');
-        formPage.typeAndBlur('validUntil', '10.09.2000');
-
-        formPage.submitButtonShouldBe('enabled');
-        formPage.save();
-
-        formPage.shouldShowErrorToast('Abgeschlossen am mit dem Wert 2000-10-10 muss jünger sein als 2000-09-10.');
-      });
     });
 
     describe('Closing Modal', () => {
