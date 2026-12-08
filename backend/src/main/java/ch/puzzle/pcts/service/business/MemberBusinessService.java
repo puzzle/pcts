@@ -114,11 +114,15 @@ public class MemberBusinessService extends BusinessBase<Member> {
      * @return a map of the rolepoints
      */
     public Map<Role, BigDecimal> getDeduplicatedRolePoints(Long memberId) {
-        List<Calculation> calculations = getAllActiveCalculationsByMemberId(memberId);
+        Set<Role> roles = getAllRolesByMemberId(memberId);
+        List<Calculation> calculations = getAllActiveCalculationsByMemberId(memberId)
+                .stream()
+                .filter(calculation -> roles.contains(calculation.getRole()))
+                .toList();
 
         Map<Role, BigDecimal> rolePoints = new HashMap<>();
         // First we assign every role zero points as that's the default value
-        getAllRolesByMemberId(memberId).forEach(role -> rolePoints.put(role, BigDecimal.ZERO));
+        roles.forEach(role -> rolePoints.put(role, BigDecimal.ZERO));
         // Then we overwrite those which have an active calculation
         calculations.forEach(calculation -> rolePoints.put(calculation.getRole(), calculation.getPoints()));
         return rolePoints;
