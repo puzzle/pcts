@@ -187,7 +187,8 @@ VALUES
     (1, 5, 'ACTIVE', '2025-01-28', 'admin_user'),
     (1, 1, 'ARCHIVED', '2025-01-28', 'admin_user'),
     (8, 1, 'ARCHIVED', '2025-03-01', 'admin_user'),
-    (8, 1, 'ACTIVE', '2025-03-10', 'admin_user');
+    (8, 1, 'ACTIVE', '2025-03-10', 'admin_user'),
+    (5, 5, 'ACTIVE', '2025-01-28', 'admin_user');
 
 INSERT INTO experience_calculation
 (calculation_id, experience_id, relevancy, comment)
