@@ -50,7 +50,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
         activeCalculations.forEach(activeCalculation -> {
             if (!activeCalculation.getId().equals(calculation.getId())) {
                 activeCalculation.setState(CalculationState.ARCHIVED);
-                calculationRepository.save(activeCalculation);
+                calculationRepository.saveAndFlush(activeCalculation);
             }
         });
     }
