@@ -37,4 +37,8 @@ export class CalculationService {
     return this.httpClient.get<CalculationDto>(`${this.API_URL}/${calculationId}/copy`, { params })
       .pipe(map((calculationDto) => toCalculationModel(calculationDto)));
   }
+
+  deleteCalculation(id: number) {
+    this.httpClient.delete<void>(`${this.API_URL}/${id}`);
+  }
 }
