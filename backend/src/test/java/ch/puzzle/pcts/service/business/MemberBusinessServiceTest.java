@@ -285,31 +285,110 @@ class MemberBusinessServiceTest
         assertEquals(MEMBER_1.getRoles(), result);
     }
 
-    @DisplayName("Should merge lists correctly")
+    @DisplayName("Should return active calculation points for assigned roles and zero for roles without active calculation")
     @Test
-    void shouldMergeListsCorrectly() {
-        when(businessService.getById(MEMBER_1_ID)).thenReturn(MEMBER_1);
-        when(businessService.getAllRolesByMemberId(MEMBER_1_ID)).thenReturn(ROLES_AS_SET);
+    void shouldReturnActivePointsForAssignedRolesAndZeroOtherwise() {
+        when(persistenceService.getById(MEMBER_1_ID)).thenReturn(member);
+        when(member.getRoles()).thenReturn(Set.of(ROLE_2, ROLE_3));
 
-        var result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+        Calculation activeCalcForRole2 = Calculation.Builder.builder()
+                .withRole(ROLE_2)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.valueOf(15.5))
+                .build();
 
-        Map<Role, BigDecimal> expected = Map.of(ROLE_3, BigDecimal.ZERO, ROLE_2, BigDecimal.ZERO);
+        when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
+                .thenReturn(List.of(activeCalcForRole2));
 
+        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+
+        Map<Role, BigDecimal> expected = Map.of(
+                ROLE_2, BigDecimal.valueOf(15.5),
+                ROLE_3, BigDecimal.ZERO
+        );
         assertEquals(expected, result);
-        verify(businessService).getDeduplicatedRolePoints(MEMBER_1_ID);
+        verify(calculationBusinessService).getAllByMemberAndState(member, CalculationState.ACTIVE);
+        verifyNoMoreInteractions(calculationBusinessService);
     }
 
-    @DisplayName("Should merge empty lists correctly")
+    @DisplayName("Should return empty map when member has no assigned roles")
     @Test
-    void shouldMergeEmptyListsCorrectly() {
-        when(businessService.getById(MEMBER_1_ID)).thenReturn(MEMBER_1);
-        when(businessService.getAllRolesByMemberId(MEMBER_1_ID)).thenReturn(Set.of());
+    void shouldReturnEmptyMapWhenMemberHasNoRoles() {
+        when(persistenceService.getById(MEMBER_1_ID)).thenReturn(member);
+        when(member.getRoles()).thenReturn(Set.of());
 
-        var result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+        Calculation activeCalcForUnassignedRole = Calculation.Builder.builder()
+                .withRole(ROLE_2)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.TEN)
+                .build();
 
-        Map<Role, BigDecimal> expected = Map.of();
+        when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
+                .thenReturn(List.of(activeCalcForUnassignedRole));
 
-        assertEquals(expected, result);
-        verify(businessService).getDeduplicatedRolePoints(MEMBER_1_ID);
+        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+
+        assertEquals(Map.of(), result);
+    }
+
+    @DisplayName("Should ignore active calculations for roles not assigned to the member without archiving them")
+    @Test
+    void shouldIgnoreActiveCalculationsForUnassignedRoles() {
+        Role unassignedRole = mock(Role.class);
+        when(persistenceService.getById(MEMBER_1_ID)).thenReturn(member);
+        when(member.getRoles()).thenReturn(Set.of(ROLE_2));
+
+        Calculation assignedCalc = Calculation.Builder
+                .builder()
+                .withRole(ROLE_2)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.TEN)
+                .build();
+        Calculation unassignedCalc = Calculation.Builder
+                .builder()
+                .withRole(unassignedRole)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.valueOf(25))
+                .build();
+
+        when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
+                .thenReturn(List.of(assignedCalc, unassignedCalc));
+
+        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+
+        assertEquals(Map.of(ROLE_2, BigDecimal.TEN), result);
+        assertFalse(result.containsKey(unassignedRole));
+        assertEquals(CalculationState.ACTIVE, unassignedCalc.getState());
+        verifyNoMoreInteractions(calculationBusinessService);
+    }
+
+    @DisplayName("Should count active calculation again when a previously removed role is reassigned")
+    @Test
+    void shouldCountActiveCalculationAgainWhenRoleIsReassigned() {
+        when(persistenceService.getById(MEMBER_1_ID)).thenReturn(member);
+
+        Calculation calcRole2 = Calculation.Builder.builder()
+                .withRole(ROLE_2)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.TEN)
+                .build();
+        Calculation calcRole3 = Calculation.Builder.builder()
+                .withRole(ROLE_3)
+                .withState(CalculationState.ACTIVE)
+                .withPoints(BigDecimal.valueOf(20))
+                .build();
+
+        when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
+                .thenReturn(List.of(calcRole2, calcRole3));
+
+        when(member.getRoles()).thenReturn(Set.of(ROLE_2));
+        assertEquals(Map.of(ROLE_2, BigDecimal.TEN), businessService.getDeduplicatedRolePoints(MEMBER_1_ID));
+
+        when(member.getRoles()).thenReturn(Set.of(ROLE_2, ROLE_3));
+        Map<Role, BigDecimal> expectedAfterReassign = Map.of(
+                ROLE_2, BigDecimal.TEN,
+                ROLE_3, BigDecimal.valueOf(20)
+        );
+        assertEquals(expectedAfterReassign, businessService.getDeduplicatedRolePoints(MEMBER_1_ID));
     }
 }
