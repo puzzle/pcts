@@ -85,4 +85,13 @@ public class CalculationController {
     @PathVariable Long calculationId, @Parameter(description = "ID of the role to prefill") @RequestParam Long roleId) {
         return ResponseEntity.ok(mapper.toDto(calculationCopyBusinessService.getCopyById(calculationId, roleId)));
     }
+
+    @Operation(summary = "Delete a calculation")
+    @ApiResponse(responseCode = "204", description = "calculation deleted successfully", content = @Content)
+    @DeleteMapping("{calculationId}")
+    public ResponseEntity<Void> deleteCalculation(@Parameter(description = "ID of the calculation to delete.", required = true)
+    @PathVariable Long calculationId) {
+        businessService.delete(calculationId);
+        return ResponseEntity.status(204).build();
+    }
 }

@@ -94,6 +94,29 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     }
 
     @Override
+    public void delete(Long id) {
+        Calculation calculation = getById(id);
+
+        calculation
+                .getCertificateCalculations()
+                .forEach(certificateCalculation -> certificateCalculationBusinessService
+                        .delete(certificateCalculation.getId()));
+        calculation
+                .getDegreeCalculations()
+                .forEach(degreeCalculation -> degreeCalculationBusinessService.delete(degreeCalculation.getId()));
+        calculation
+                .getExperienceCalculations()
+                .forEach(experienceCalculation -> experienceCalculationBusinessService
+                        .delete(experienceCalculation.getId()));
+        calculation
+                .getLeadershipExperienceCalculations()
+                .forEach(leadershipExperienceCalculation -> leadershipExperienceCalculationBusinessService
+                        .delete(leadershipExperienceCalculation.getId()));
+
+        calculationPersistenceService.delete(id);
+    }
+
+    @Override
     public Calculation getById(Long calculationId) {
         Calculation calculation = super.getById(calculationId);
         calculation.setPoints(getPointsOfCalculation(calculation));
