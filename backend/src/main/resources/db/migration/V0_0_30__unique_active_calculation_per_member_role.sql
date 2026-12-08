@@ -1,0 +1,21 @@
+WITH ranked_active_calculations AS (
+    SELECT
+        id,
+        ROW_NUMBER() OVER (
+            PARTITION BY member_id, role_id
+            ORDER BY publication_date DESC NULLS LAST, id DESC
+            ) AS rn
+    FROM calculation
+    WHERE state = 'ACTIVE'
+)
+UPDATE calculation
+SET state = 'ARCHIVED'
+WHERE id IN (
+    SELECT id
+    FROM ranked_active_calculations
+    WHERE rn > 1
+);
+
+CREATE UNIQUE INDEX uq_calculation_active_member_role
+    ON calculation (member_id, role_id)
+    WHERE state = 'ACTIVE';
