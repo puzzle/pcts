@@ -16,6 +16,6 @@ WHERE id IN (
     WHERE rn > 1
 );
 
-CREATE UNIQUE INDEX uq_calculation_active_member_role
+CREATE UNIQUE INDEX IF NOT EXISTS uq_calculation_active_member_role
     ON calculation (member_id, role_id)
     WHERE state = 'ACTIVE';
