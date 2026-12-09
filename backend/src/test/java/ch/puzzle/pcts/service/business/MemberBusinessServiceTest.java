@@ -300,7 +300,7 @@ class MemberBusinessServiceTest
         when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
                 .thenReturn(List.of(activeCalcForRole2));
 
-        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+        Map<Role, BigDecimal> result = businessService.getAssignedRolePoints(MEMBER_1_ID);
 
         Map<Role, BigDecimal> expected = Map.of(
                 ROLE_2, BigDecimal.valueOf(15.5),
@@ -326,7 +326,7 @@ class MemberBusinessServiceTest
         when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
                 .thenReturn(List.of(activeCalcForUnassignedRole));
 
-        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+        Map<Role, BigDecimal> result = businessService.getAssignedRolePoints(MEMBER_1_ID);
 
         assertEquals(Map.of(), result);
     }
@@ -354,7 +354,7 @@ class MemberBusinessServiceTest
         when(calculationBusinessService.getAllByMemberAndState(member, CalculationState.ACTIVE))
                 .thenReturn(List.of(assignedCalc, unassignedCalc));
 
-        Map<Role, BigDecimal> result = businessService.getDeduplicatedRolePoints(MEMBER_1_ID);
+        Map<Role, BigDecimal> result = businessService.getAssignedRolePoints(MEMBER_1_ID);
 
         assertEquals(Map.of(ROLE_2, BigDecimal.TEN), result);
         assertFalse(result.containsKey(unassignedRole));
@@ -382,13 +382,13 @@ class MemberBusinessServiceTest
                 .thenReturn(List.of(calcRole2, calcRole3));
 
         when(member.getRoles()).thenReturn(Set.of(ROLE_2));
-        assertEquals(Map.of(ROLE_2, BigDecimal.TEN), businessService.getDeduplicatedRolePoints(MEMBER_1_ID));
+        assertEquals(Map.of(ROLE_2, BigDecimal.TEN), businessService.getAssignedRolePoints(MEMBER_1_ID));
 
         when(member.getRoles()).thenReturn(Set.of(ROLE_2, ROLE_3));
         Map<Role, BigDecimal> expectedAfterReassign = Map.of(
                 ROLE_2, BigDecimal.TEN,
                 ROLE_3, BigDecimal.valueOf(20)
         );
-        assertEquals(expectedAfterReassign, businessService.getDeduplicatedRolePoints(MEMBER_1_ID));
+        assertEquals(expectedAfterReassign, businessService.getAssignedRolePoints(MEMBER_1_ID));
     }
 }

@@ -105,27 +105,28 @@ public class MemberBusinessService extends BusinessBase<Member> {
     }
 
     /**
-     * We need to deduplicate because a member can have a calculation and a matching
-     * role. Without deduplicating there would be the same role twice, one without
-     * and one with the points.
-     * 
+     * Fetches the points for all roles currently assigned to a member.
+     * <p>
+     * Assigned roles without an active calculation default to
+     * {@link BigDecimal#ZERO}. Active calculations referencing roles that are not
+     * assigned to the member are ignored.
+     *
      * @param memberId
-     *            the id of the rolepoints we want to fetch
-     * @return a map of the rolepoints
+     *            the ID of the member
+     * @return a map of assigned roles to their corresponding points
      */
-    public Map<Role, BigDecimal> getDeduplicatedRolePoints(Long memberId) {
+    public Map<Role, BigDecimal> getAssignedRolePoints(Long memberId) {
         Set<Role> assignedRoles = getAllRolesByMemberId(memberId);
-        List<Calculation> filteredCalculations = filterCalculationsForAssignedRoles(assignedRoles,
-                                                                                    getAllActiveCalculationsByMemberId(memberId));
+        List<Calculation> activeCalculations = getAllActiveCalculationsByMemberId(memberId);
+        List<Calculation> validCalculations = filterByAssignedRoles(activeCalculations, assignedRoles);
 
         Map<Role, BigDecimal> rolePoints = new HashMap<>();
         assignedRoles.forEach(role -> rolePoints.put(role, BigDecimal.ZERO));
-        filteredCalculations.forEach(calculation -> rolePoints.put(calculation.getRole(), calculation.getPoints()));
+        validCalculations.forEach(calculation -> rolePoints.put(calculation.getRole(), calculation.getPoints()));
         return rolePoints;
     }
 
-    private List<Calculation> filterCalculationsForAssignedRoles(Set<Role> assignedRoles,
-                                                                 List<Calculation> calculations) {
+    private List<Calculation> filterByAssignedRoles(List<Calculation> calculations, Set<Role> assignedRoles) {
         return calculations.stream().filter(calculation -> assignedRoles.contains(calculation.getRole())).toList();
     }
 }
