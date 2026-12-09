@@ -93,6 +93,19 @@ class FormPage {
       .should('have.css', 'background-color')
       .and('eq', successColor());
   }
+
+  removeRole(roleName: string) {
+    cy.contains('mat-chip-row', roleName)
+      .click()
+      .type('{backspace}');
+  }
+
+  selectRole(roleName: string) {
+    this.type('roles', roleName);
+    cy.get('mat-option')
+      .contains(roleName)
+      .click();
+  }
 }
 
 export default new FormPage();

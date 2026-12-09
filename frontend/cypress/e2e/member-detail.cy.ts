@@ -4,6 +4,26 @@ import { TableHelper } from '../support/helper/table-helper';
 import { Relevancy } from '../../src/app/features/calculations/relevancy.enum';
 import calculationDetailViewPage from '../pages/calculationDetailViewPage';
 import formPage from '../pages/formPage';
+import { memberCalculationTableData1 } from '../support/helper/table-data';
+
+const updateMemberRoles = (memberId: number, action: () => void) => {
+  cy.intercept('PUT', `**/api/v1/members/${memberId}`)
+    .as('updateMember');
+
+  memberDetailPage.editMemberButton()
+    .click();
+  cy.getByTestId('firstName')
+    .should('not.have.value', '');
+
+  action();
+  formPage.save();
+
+  cy.wait('@updateMember')
+    .its('response.statusCode')
+    .should('eq', 200);
+  cy.url()
+    .should('match', new RegExp(`/member/${memberId}$`));
+};
 
 describe('MemberOverviewComponent', () => {
   beforeEach(() => {
@@ -154,50 +174,35 @@ describe('MemberOverviewComponent', () => {
     formPage.shouldShowSuccessToast('PCTS-Berechnung wurde erfolgreich erstellt.');
   });
 
-  it('should display role tab when adding a new role in member form', () => {
-    cy.intercept('PUT', '**/api/v1/members/1')
-      .as('updateMember');
+  describe('Role Management', () => {
+    beforeEach(() => {
+      memberDetailPage.visit(1);
+    });
 
-    memberDetailPage.visit(1);
-    memberDetailPage.editMemberButton()
-      .click();
+    it('should display role tab when adding a new role in member form', () => {
+      updateMemberRoles(1, () => formPage.selectRole('Developer'));
 
-    formPage.type('roles', 'Developer');
+      memberDetailPage.memberCvTab()
+        .should('include.text', 'Developer');
+    });
 
-    cy.get('mat-option')
-      .contains('Developer')
-      .click();
-    formPage.save();
+    it('should hide role tabs when removing roles in member form', () => {
+      updateMemberRoles(1, () => formPage.removeRole('Developer'));
 
-    cy.wait('@updateMember')
-      .its('response.statusCode')
-      .should('eq', 200);
-    cy.url()
-      .should('match', /\/member\/1$/);
+      memberDetailPage.memberCvTab()
+        .should('not.include.text', 'Developer');
+    });
 
-    memberDetailPage.memberCvTab()
-      .should('include.text', 'Developer');
-  });
+    it('should restore active calculation of role after temporarily removing the role', () => {
+      const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
 
-  it.only('should hide role tabs when removing roles in member form', () => {
-    cy.intercept('PUT', '**/api/v1/members/1')
-      .as('updateMember');
+      updateMemberRoles(1, () => formPage.removeRole('Intern'));
+      updateMemberRoles(1, () => formPage.selectRole('Intern'));
 
-    memberDetailPage.visit(1);
-    memberDetailPage.editMemberButton()
-      .click();
+      memberDetailPage.switchTab('Intern');
 
-    formPage.clearAndBlur('roles');
-    formPage.save();
-
-    cy.wait('@updateMember')
-      .its('response.statusCode')
-      .should('eq', 200);
-    cy.url()
-      .should('match', /\/member\/1$/);
-
-    memberDetailPage.memberCvTab()
-      .should('not.include.text', 'Intern')
-      .should('not.include.text', 'Developer');
+      calculationTableHelper.expectLengthOfTable(1);
+      calculationTableHelper.expectTableContains(memberCalculationTableData1);
+    });
   });
 });
