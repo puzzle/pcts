@@ -3,6 +3,7 @@ package ch.puzzle.pcts.service.business;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
+import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
 import ch.puzzle.pcts.model.experiencetype.ExperienceType;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
@@ -18,12 +19,15 @@ import org.springframework.stereotype.Service;
 public class ExperienceCalculationBusinessService extends BusinessBase<ExperienceCalculation> {
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
+    private final DegreeBusinessService degreeBusinessService;
 
     protected ExperienceCalculationBusinessService(ExperienceCalculationValidationService validationService,
-                                                   ExperienceCalculationPersistenceService persistenceService) {
+                                                   ExperienceCalculationPersistenceService persistenceService,
+                                                   DegreeBusinessService degreeBusinessService) {
         super(validationService, persistenceService);
         this.experienceCalculationPersistenceService = persistenceService;
         this.experienceCalculationValidationService = validationService;
+        this.degreeBusinessService = degreeBusinessService;
     }
 
     public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
@@ -97,11 +101,16 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         ExperienceType type = experience.getType();
         Relevancy relevancy = calculation.getRelevancy();
 
-        BigDecimal basePoints = type.getPointsByRelevancy(relevancy);
+        BigDecimal workExperienceBasePoints = type.getPointsByRelevancy(relevancy);
 
-        BigDecimal percentFactor = BigDecimal
+        // LifeExperience Base points are always one for Berufserfahrung,
+        // value for Praktika and similar are tbd
+        BigDecimal lifeBasePoints = type.getLittleRelevantPoints();
+        BigDecimal workPercentFactor = BigDecimal
                 .valueOf(experience.getPercent())
                 .divide(BigDecimal.valueOf(100), MathContext.DECIMAL128);
+
+        BigDecimal lifePercentFactor = BigDecimal.ONE.subtract(workPercentFactor);
 
         long days = experience
                 .getStartDate()
@@ -109,7 +118,22 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
         BigDecimal years = BigDecimal.valueOf(days).divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
 
-        return basePoints.multiply(percentFactor).multiply(years);
+        BigDecimal workExperience = workExperienceBasePoints.multiply(workPercentFactor).multiply(years);
+
+        LocalDate startDate = experience.getStartDate();
+        LocalDate endDate = getDateOrTodayIfDateIsNull(experience.getEndDate());
+
+        List<Degree> degrees = degreeBusinessService.findAllByMember(experience.getMember());
+
+        long lifeExperienceDays = getLifeExperienceApplicableDays(startDate, endDate, degrees);
+
+        BigDecimal lifeYears = BigDecimal
+                .valueOf(lifeExperienceDays)
+                .divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
+
+        BigDecimal lifeExperience = lifeBasePoints.multiply(lifePercentFactor).multiply(lifeYears);
+
+        return workExperience.add(lifeExperience);
     }
 
     private LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
@@ -117,5 +141,46 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             return LocalDate.now();
         }
         return date;
+    }
+
+    private long getDaysWithDegreeWork(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
+
+        long daysWithDegree = 0;
+        LocalDate currentDate = experienceStart;
+
+        while (currentDate.isBefore(experienceEnd)) {
+            boolean hasDegree = false;
+
+            for (Degree degree : degrees) {
+                LocalDate degreeStart = degree.getStartDate();
+                LocalDate degreeEnd = getDateOrTodayIfDateIsNull(degree.getEndDate());
+
+                if (!currentDate.isBefore(degreeStart) && currentDate.isBefore(degreeEnd)) {
+                    hasDegree = true;
+                    break;
+                }
+            }
+
+            if (hasDegree) {
+                daysWithDegree++;
+            }
+
+            currentDate = currentDate.plusDays(1);
+        }
+
+        return daysWithDegree;
+    }
+
+    private long getLifeExperienceApplicableDays(LocalDate experienceStart, LocalDate experienceEnd,
+                                                 List<Degree> degrees) {
+
+        if (!experienceStart.isBefore(experienceEnd)) {
+            return 0;
+        }
+
+        long totalDays = ChronoUnit.DAYS.between(experienceStart, experienceEnd);
+        long daysWithDegree = getDaysWithDegreeWork(experienceStart, experienceEnd, degrees);
+
+        return totalDays - daysWithDegree;
     }
 }
