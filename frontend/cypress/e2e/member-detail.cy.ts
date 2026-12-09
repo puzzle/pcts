@@ -153,4 +153,51 @@ describe('MemberOverviewComponent', () => {
 
     formPage.shouldShowSuccessToast('PCTS-Berechnung wurde erfolgreich erstellt.');
   });
+
+  it('should display role tab when adding a new role in member form', () => {
+    cy.intercept('PUT', '**/api/v1/members/1')
+      .as('updateMember');
+
+    memberDetailPage.visit(1);
+    memberDetailPage.editMemberButton()
+      .click();
+
+    formPage.type('roles', 'Developer');
+
+    cy.get('mat-option')
+      .contains('Developer')
+      .click();
+    formPage.save();
+
+    cy.wait('@updateMember')
+      .its('response.statusCode')
+      .should('eq', 200);
+    cy.url()
+      .should('match', /\/member\/1$/);
+
+    memberDetailPage.memberCvTab()
+      .should('include.text', 'Developer');
+  });
+
+  it.only('should hide role tabs when removing roles in member form', () => {
+    cy.intercept('PUT', '**/api/v1/members/1')
+      .as('updateMember');
+
+    memberDetailPage.visit(1);
+    memberDetailPage.editMemberButton()
+      .click();
+
+    formPage.clearAndBlur('roles');
+    formPage.save();
+
+    cy.wait('@updateMember')
+      .its('response.statusCode')
+      .should('eq', 200);
+    cy.url()
+      .should('match', /\/member\/1$/);
+
+    memberDetailPage.memberCvTab()
+      .should('not.include.text', 'Intern')
+      .should('not.include.text', 'Developer');
+  });
 });
