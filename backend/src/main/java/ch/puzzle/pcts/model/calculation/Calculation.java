@@ -42,16 +42,16 @@ public class Calculation implements Model {
     @PCTSStringValidation(nullable = true)
     private String publicizedBy;
 
-    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<DegreeCalculation> degreeCalculations;
 
-    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ExperienceCalculation> experienceCalculations;
 
-    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<CertificateCalculation> certificatesCalculations;
 
-    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "calculation", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<LeadershipExperienceCalculation> leadershipExperienceCalculations;
 
     @Transient
