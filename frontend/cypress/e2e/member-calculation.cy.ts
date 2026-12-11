@@ -325,7 +325,7 @@ describe('MemberCalculationComponent', () => {
   });
 
 
-  it.only('should display experience and leadership hint boxes', () => {
+  it('should display experience and leadership hint boxes', () => {
     const ids = ['experience-hint-box',
       'leadership-hint-box'];
 
