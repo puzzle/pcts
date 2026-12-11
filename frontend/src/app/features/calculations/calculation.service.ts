@@ -39,6 +39,6 @@ export class CalculationService {
   }
 
   deleteCalculation(id: number) {
-    this.httpClient.delete<void>(`${this.API_URL}/${id}`);
+    return this.httpClient.delete<void>(`${this.API_URL}/${id}`);
   }
 }

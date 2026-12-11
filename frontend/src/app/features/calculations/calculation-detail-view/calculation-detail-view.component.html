@@ -22,12 +22,17 @@
 
 @if (!isArchived()) {
   <footer class="bottom">
-    <app-submit-button
-      [disabled]="!calcForm.calculationForm().valid() || calcForm.calculationForm().submitting()"
-      (saveClicked)="save(calcForm.calculationForm)"
-      [text]="(isCreate() ? 'FORM.ADD.BUTTONS.ACTION' : 'FORM.EDIT.BUTTONS.ACTION') | scopedTranslation" />
-    <app-cancel-button
-      (cancelClicked)="routeToCV()"
-      [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation" />
+    <div>
+      <app-submit-button
+        [disabled]="!calcForm.calculationForm().valid() || calcForm.calculationForm().submitting()"
+        (saveClicked)="save(calcForm.calculationForm)"
+        [text]="(isCreate() ? 'FORM.ADD.BUTTONS.ACTION' : 'FORM.EDIT.BUTTONS.ACTION') | scopedTranslation" />
+      <app-cancel-button
+        (cancelClicked)="routeToCV()"
+        [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation" />
+    </div>
+
+
+    <app-crud-button mode="delete" [customOnClick]="() => deleteCalculation()" />
   </footer>
 }
