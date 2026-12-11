@@ -23,7 +23,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,7 +52,7 @@ class CalculationValidationServiceTest extends ValidationBaseServiceTest<Calcula
         Calculation calculation = new Calculation();
         calculation.setMember(MEMBER_1);
         calculation.setRole(ROLE_2);
-        calculation.setState(CalculationState.ACTIVE);
+        calculation.setState(CalculationState.DRAFT);
         calculation.setPublicationDate(DATE_NOW);
         calculation.setPublicizedBy(VALID_STRING);
         return calculation;
@@ -122,6 +124,37 @@ class CalculationValidationServiceTest extends ValidationBaseServiceTest<Calcula
         when(persistenceService.getById(GENERIC_1_ID)).thenReturn(oldCalculationInDb);
 
         assertDoesNotThrow(() -> service.validateOnUpdate(GENERIC_1_ID, calculationToUpdate));
+        verify(persistenceService).getById(GENERIC_1_ID);
+    }
+
+    @DisplayName("Should pass validateOnDelete if calculation is in DRAFT state")
+    @Test
+    void validateOnDeleteShouldPassIfDraft() {
+        Calculation draftCalculationInDb = getValidModel();
+        draftCalculationInDb.setState(CalculationState.DRAFT);
+
+        when(persistenceService.getById(GENERIC_1_ID)).thenReturn(draftCalculationInDb);
+
+        assertDoesNotThrow(() -> service.validateOnDelete(GENERIC_1_ID));
+        verify(persistenceService).getById(GENERIC_1_ID);
+    }
+
+    @DisplayName("Should throw if a non-draft calculation is deleted")
+    @ParameterizedTest
+    @EnumSource(value = CalculationState.class, names = "DRAFT", mode = EnumSource.Mode.EXCLUDE)
+    void validateOnDeleteShouldThrowIfNotDraft(CalculationState state) {
+        Calculation calculationInDb = getValidModel();
+        calculationInDb.setState(state);
+
+        when(persistenceService.getById(GENERIC_1_ID)).thenReturn(calculationInDb);
+
+        PCTSException exception = assertThrows(PCTSException.class, () -> service.validateOnDelete(GENERIC_1_ID));
+
+        assertEquals(List.of(ErrorKey.DELETE_CALCULATION_IS_NOT_DRAFT), exception.getErrorKeys());
+
+        Map<FieldKey, String> expectedAttributes = Map
+                .of(FieldKey.ENTITY, CALCULATION, FieldKey.FIELD, "state", FieldKey.IS, state.toString());
+        assertEquals(List.of(expectedAttributes), exception.getErrorAttributes());
         verify(persistenceService).getById(GENERIC_1_ID);
     }
 }
