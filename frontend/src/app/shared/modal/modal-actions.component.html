@@ -29,15 +29,8 @@
     </div>
   </div>
   @if (hasDeleteSubmitMode()){
-    <button
-      class="text-danger"
-      (click)="handleDelete()"
-      type="button"
-      matButton="text"
-      data-testid="delete-button"
-    >
-      {{ deleteKey | scopedTranslation }}
-      <mat-icon>delete</mat-icon>
-    </button>
+    <app-delete-button
+      [text]="deleteKey | scopedTranslation"
+      (deleteClicked)="handleDelete()" />
   }
 </div>

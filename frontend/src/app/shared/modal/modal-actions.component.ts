@@ -3,7 +3,7 @@ import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
 import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
 import { MenuButtonComponent } from '../menu-button/menu-button.component';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { DeleteButtonComponent } from '../delete-button.component/delete-button.component';
 
 @Component({
   selector: 'app-modal-actions',
@@ -11,7 +11,7 @@ import { MatIcon } from '@angular/material/icon';
     MatButtonModule,
     ScopedTranslationPipe,
     MenuButtonComponent,
-    MatIcon
+    DeleteButtonComponent
   ],
   templateUrl: './modal-actions.component.html'
 })
