@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { ColumnTemplateDirective } from '../column-template/column-template.directive';
 import { GenericTableComponent } from '../generic-table.component';
-import { ScopedTranslationPipe } from '../../pipes/scoped-translation-pipe';
 import { GenericTableDataSource } from '../generic-table-data-source';
 import { MatRadioButton } from '@angular/material/radio';
 import { Relevancy } from '../../../features/calculations/relevancy.enum';
@@ -24,7 +23,6 @@ import { MatIcon } from '@angular/material/icon';
   imports: [
     ColumnTemplateDirective,
     GenericTableComponent,
-    ScopedTranslationPipe,
     MatRadioButton,
     MatIcon
   ],
