@@ -51,6 +51,10 @@ class CalculationDetailViewPage extends Page {
     this.statusDropdown()
       .should('not.have.class', 'mat-mdc-select-disabled');
   }
+
+  deleteButton() {
+    return cy.getByTestId('delete-button');
+  }
 }
 
 export default new CalculationDetailViewPage();
