@@ -4,6 +4,26 @@ import { TableHelper } from '../support/helper/table-helper';
 import { Relevancy } from '../../src/app/features/calculations/relevancy.enum';
 import calculationDetailViewPage from '../pages/calculationDetailViewPage';
 import formPage from '../pages/formPage';
+import { memberCalculationTableData1 } from '../support/helper/table-data';
+
+const updateMemberRoles = (memberId: number, action: () => void) => {
+  cy.intercept('PUT', `**/api/v1/members/${memberId}`)
+    .as('updateMember');
+
+  memberDetailPage.editMemberButton()
+    .click();
+  cy.getByTestId('firstName')
+    .should('not.have.value', '');
+
+  action();
+  formPage.save();
+
+  cy.wait('@updateMember')
+    .its('response.statusCode')
+    .should('eq', 200);
+  cy.url()
+    .should('match', new RegExp(`/member/${memberId}$`));
+};
 
 describe('MemberOverviewComponent', () => {
   beforeEach(() => {
@@ -152,5 +172,37 @@ describe('MemberOverviewComponent', () => {
       });
 
     formPage.shouldShowSuccessToast('PCTS-Berechnung wurde erfolgreich erstellt.');
+  });
+
+  describe('Role Management', () => {
+    beforeEach(() => {
+      memberDetailPage.visit(1);
+    });
+
+    it('should display role tab when adding a new role in member form', () => {
+      updateMemberRoles(1, () => formPage.selectRole('Developer'));
+
+      memberDetailPage.memberCvTab()
+        .should('include.text', 'Developer');
+    });
+
+    it('should hide role tabs when removing roles in member form', () => {
+      updateMemberRoles(1, () => formPage.removeRole('Developer'));
+
+      memberDetailPage.memberCvTab()
+        .should('not.include.text', 'Developer');
+    });
+
+    it('should restore active calculation of role after temporarily removing the role', () => {
+      updateMemberRoles(1, () => formPage.removeRole('Intern'));
+      updateMemberRoles(1, () => formPage.selectRole('Intern'));
+
+      memberDetailPage.switchTab('Intern');
+
+      const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
+
+      calculationTableHelper.expectLengthOfTable(1);
+      calculationTableHelper.expectTableContains(memberCalculationTableData1);
+    });
   });
 });

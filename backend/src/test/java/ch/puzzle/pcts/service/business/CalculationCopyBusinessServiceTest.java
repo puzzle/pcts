@@ -38,7 +38,7 @@ class CalculationCopyBusinessServiceTest {
         Member member = MEMBER_1;
         Role role = ROLE_1;
 
-        Calculation calculation = CALCULATION_1;
+        Calculation calculation = GET_CALCULATION();
         calculation.setRole(role);
         calculation.setDegreeCalculations(List.of(DEGREE_CALC_1));
         calculation.setExperienceCalculations(List.of(EXP_CALC_1));

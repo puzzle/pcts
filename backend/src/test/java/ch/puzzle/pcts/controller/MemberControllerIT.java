@@ -279,7 +279,7 @@ class MemberControllerIT extends ControllerITBase {
     void shouldGetRolePointsByMemberId() throws Exception {
         Long memberId = 1L;
 
-        when(memberBusinessService.getDeduplicatedRolePoints(memberId)).thenReturn(Map.of(ROLE_1, BigDecimal.ZERO));
+        when(memberBusinessService.getAssignedRolePoints(memberId)).thenReturn(Map.of(ROLE_1, BigDecimal.ZERO));
         when(calculationMapper.toRolePointDto(Map.of(ROLE_1, BigDecimal.ZERO)))
                 .thenReturn(List.of(new RolePointDto(ROLE_1, BigDecimal.ZERO)));
 
@@ -291,7 +291,7 @@ class MemberControllerIT extends ControllerITBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
 
-        verify(memberBusinessService, times(1)).getDeduplicatedRolePoints(memberId);
+        verify(memberBusinessService, times(1)).getAssignedRolePoints(memberId);
     }
 
     @DisplayName("Should successfully get myself as a member")

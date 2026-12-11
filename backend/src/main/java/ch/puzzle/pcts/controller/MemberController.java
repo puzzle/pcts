@@ -91,7 +91,7 @@ public class MemberController {
     @GetMapping("{memberId}/role-points")
     public ResponseEntity<List<RolePointDto>> getPointsForActiveCalculationsForRoleByMemberId(@Parameter(description = "ID of the member.", required = true)
     @PathVariable @P("id") Long memberId) {
-        Map<Role, BigDecimal> rolePoints = service.getDeduplicatedRolePoints(memberId);
+        Map<Role, BigDecimal> rolePoints = service.getAssignedRolePoints(memberId);
         return ResponseEntity.ok(calculationMapper.toRolePointDto(rolePoints));
     }
 
