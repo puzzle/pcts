@@ -12,6 +12,7 @@ import { SubmitButtonComponent } from '../../../shared/submit-button/submit-butt
 import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
+import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -23,7 +24,8 @@ import { FieldTree, submit } from '@angular/forms/signals';
     ScopedTranslationPipe,
     DatePipe,
     SubmitButtonComponent,
-    CancelButtonComponent
+    CancelButtonComponent,
+    CrudButtonComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
@@ -59,5 +61,12 @@ export class CalculationDetailViewComponent {
 
   isArchived(): boolean {
     return this.calculation().state === CalculationState.ARCHIVED;
+  }
+
+  deleteCalculation(): void {
+    this.calculationService.deleteCalculation(this.calculation().id)
+      .subscribe(() => {
+        this.routeToCV();
+      });
   }
 }
