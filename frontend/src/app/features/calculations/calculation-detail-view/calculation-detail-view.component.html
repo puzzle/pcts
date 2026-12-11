@@ -20,33 +20,34 @@
   [isReadOnly]="isState(CalculationState.ARCHIVED)"
   [calculation]="calculation()" />
 
-<footer class="bottom">
-  @if (!isState(CalculationState.ARCHIVED)) {
+@if (!isState(CalculationState.ARCHIVED)) {
+  <footer class="bottom">
     <div>
       <app-submit-button
         [disabled]="!calcForm.calculationForm().valid() || calcForm.calculationForm().submitting()"
         (saveClicked)="save(calcForm.calculationForm)"
-        [text]="(isCreate() ? 'FORM.ADD.BUTTONS.ACTION' : 'FORM.EDIT.BUTTONS.ACTION') | scopedTranslation" />
+        [text]="(isCreate() ? 'FORM.ADD.BUTTONS.ACTION' : 'FORM.EDIT.BUTTONS.ACTION') | scopedTranslation"/>
       <app-cancel-button
         (cancelClicked)="routeToCV()"
-        [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation" />
+        [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation"/>
     </div>
-  }
 
-  @if (!isCreate()) {
-    <div class="d-flex align-items-center gap-1">
-      <app-delete-button
-        class="d-flex"
-        [disabled]="isDeleteButtonDisabled()"
-        [text]="'DELETE.BUTTON' | scopedTranslation"
-        (deleteClicked)="deleteCalculation()" />
+    @if (!isCreate()) {
+      <div class="d-flex align-items-center gap-1">
+        <app-delete-button
+          class="d-flex"
+          [disabled]="isDeleteButtonDisabled()"
+          [text]="'DELETE.BUTTON' | scopedTranslation"
+          (deleteClicked)="deleteCalculation()"/>
 
-      @if (isDeleteButtonDisabled()) {
-        <app-info-icon
-          class="d-flex align-items-center"
-          data-testid="delete-info"
-          [message]="'DELETE.INFO' | scopedTranslation" />
-      }
-    </div>
-  }
-</footer>
+        @if (isDeleteButtonDisabled()) {
+          <app-info-icon
+            class="d-flex align-items-center"
+            data-testid="delete-info"
+            [message]="'DELETE.INFO' | scopedTranslation"/>
+        }
+      </div>
+    }
+  </footer>
+}
+
