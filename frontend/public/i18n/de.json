@@ -195,10 +195,10 @@
       "FROM": "vom",
       "COPY": "Kopieren nach",
       "THREE_DOT_MENU_COLUMN": "",
-      "BUTTONS": {
-        "DELETE": "PCTS-Berechnung löschen"
-      },
-      "DELETE_INFO": "Es ist nur möglich Entwürfe zu löschen."
+      "DELETE": {
+        "INFO": "Es ist nur möglich Entwürfe zu löschen.",
+        "BUTTON": "PCTS-Berechnung löschen"
+      }
     },
     "FORM": {
       "SAVE_FORM": "Speichern",

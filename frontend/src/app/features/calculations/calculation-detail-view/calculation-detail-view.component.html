@@ -38,14 +38,14 @@
       <app-delete-button
         class="d-flex"
         [disabled]="isDeleteButtonDisabled()"
-        [text]="'BUTTONS.DELETE' | scopedTranslation"
+        [text]="'DELETE.BUTTON' | scopedTranslation"
         (deleteClicked)="deleteCalculation()" />
 
       @if (isDeleteButtonDisabled()) {
         <app-info-icon
           class="d-flex align-items-center"
           data-testid="delete-info"
-          [message]="'DELETE_INFO' | scopedTranslation" />
+          [message]="'DELETE.INFO' | scopedTranslation" />
       }
     </div>
   }
