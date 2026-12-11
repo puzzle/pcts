@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine AS builder
+FROM node:26.14.0-alpine AS builder
 WORKDIR /app
 ENV CI="true"
 ENV CYPRESS_INSTALL_BINARY=0
