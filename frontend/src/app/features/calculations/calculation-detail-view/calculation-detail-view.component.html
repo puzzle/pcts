@@ -32,19 +32,10 @@
         [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation" />
     </div>
 
-    @if (authService.isAdmin()) {
-      <button
-        [disabled]="!isState(CalculationState.DRAFT)"
-        class="text-danger"
-        (click)="deleteCalculation()"
-        type="button"
-        matButton="text"
-        data-testid="delete-button"
-      >
-        {{ 'BUTTONS.DELETE' | scopedTranslation }}
-        <mat-icon>delete</mat-icon>
-      </button>
-    }
+    <app-delete-button
+      [disabled]="!isState(CalculationState.DRAFT)"
+      [text]="'BUTTONS.DELETE' | scopedTranslation"
+      (deleteClicked)="deleteCalculation()" />
 
   </footer>
 }

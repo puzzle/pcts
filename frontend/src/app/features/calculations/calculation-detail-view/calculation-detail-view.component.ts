@@ -13,7 +13,7 @@ import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
 import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
-import { AuthService } from '../../../core/auth/auth.service';
+import { DeleteButtonComponent } from '../../../shared/delete-button.component/delete-button.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -26,15 +26,14 @@ import { AuthService } from '../../../core/auth/auth.service';
     DatePipe,
     SubmitButtonComponent,
     CancelButtonComponent,
-    CrudButtonComponent
+    CrudButtonComponent,
+    DeleteButtonComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
 })
 export class CalculationDetailViewComponent {
   private readonly calculationService = inject(CalculationService);
-
-  protected readonly authService = inject(AuthService);
 
   private readonly router = inject(Router);
 

@@ -1,0 +1,11 @@
+<button
+  [disabled]="disabled()"
+  class="text-danger"
+  (click)="deleteClicked.emit()"
+  type="button"
+  matButton="text"
+  data-testid="delete-button"
+>
+  {{ text() }}
+  <mat-icon>delete</mat-icon>
+</button>
