@@ -13,6 +13,7 @@ import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
 import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -32,6 +33,8 @@ import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.com
 })
 export class CalculationDetailViewComponent {
   private readonly calculationService = inject(CalculationService);
+
+  protected readonly authService = inject(AuthService);
 
   private readonly router = inject(Router);
 
@@ -59,14 +62,16 @@ export class CalculationDetailViewComponent {
     });
   }
 
-  isArchived(): boolean {
-    return this.calculation().state === CalculationState.ARCHIVED;
-  }
-
   deleteCalculation(): void {
     this.calculationService.deleteCalculation(this.calculation().id)
       .subscribe(() => {
         this.routeToCV();
       });
   }
+
+  isState(state: CalculationState): boolean {
+    return this.calculation().state === state;
+  }
+
+  protected readonly CalculationState = CalculationState;
 }
