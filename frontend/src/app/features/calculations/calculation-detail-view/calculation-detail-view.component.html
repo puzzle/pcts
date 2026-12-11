@@ -33,6 +33,16 @@
     </div>
 
 
-    <app-crud-button mode="delete" [customOnClick]="() => deleteCalculation()" />
+    <button
+      class="text-danger"
+      (click)="deleteCalculation()"
+      type="button"
+      matButton="text"
+      data-testid="delete-button"
+    >
+      {{ 'BUTTONS.DELETE' | scopedTranslation }}
+      <mat-icon>delete</mat-icon>
+    </button>
+    
   </footer>
 }
