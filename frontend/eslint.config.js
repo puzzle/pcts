@@ -239,6 +239,21 @@ export default tsEslint.config(
   },
 
   {
+    files: ['src/**/*.spec.ts', 'cypress/**/*.cy.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.type='MemberExpression'][callee.property.name='only']",
+          message:
+            'Do not commit .only in tests, it skips every other test in the suite.',
+        },
+      ],
+    },
+  },
+
+  {
     files: ['**/*.component.html', '**/index.html'],
     ...angular.configs.recommended,
     languageOptions: {
