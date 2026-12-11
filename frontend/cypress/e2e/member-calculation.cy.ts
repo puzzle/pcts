@@ -273,6 +273,37 @@ describe('MemberCalculationComponent', () => {
     leadershipExperienceTableHelper.expectTableNotFound();
   });
 
+  it('should successfully delete calculation', () => {
+    memberDetailPage.visit(1)
+      .switchTab('Administrator');
+
+    calculationTableHelper
+      .getTableRowBy(1, 'Entwurf')
+      .click();
+
+    calculationDetailViewPage.deleteButton()
+      .should('not.be.disabled');
+    calculationDetailViewPage.deleteButton()
+      .click();
+
+    formPage.shouldShowSuccessToast(' PCTS-Berechnung wurde erfolgreich gelöscht. ');
+
+    cy.url()
+      .should('include', 'member/1');
+  });
+
+  it('should disable delete button if not a draft', () => {
+    memberDetailPage.visit(1)
+      .switchTab('Intern');
+
+    calculationTableHelper.tableRows()
+      .first()
+      .click();
+
+    calculationDetailViewPage.deleteButton()
+      .should('be.disabled');
+  });
+
   describe('Read-Only When Archived Calculation', () => {
     it('should disable all form fields when opening an archived calculation', () => {
       memberDetailPage.visit(8)
@@ -302,6 +333,8 @@ describe('MemberCalculationComponent', () => {
       .should('not.exist');
     calculationDetailViewPage.cancelButton()
       .should('not.exist');
+    calculationDetailViewPage.deleteButton()
+      .should('not.exist');
   });
 
   it('should not be disabled when opening a non-archived calculation', () => {
@@ -322,10 +355,13 @@ describe('MemberCalculationComponent', () => {
       .should('exist');
     calculationDetailViewPage.cancelButton()
       .should('exist');
+    calculationDetailViewPage.deleteButton()
+      .should('exist')
+      .and('be.disabled');
   });
 
 
-  it.only('should display experience and leadership hint boxes', () => {
+  it('should display experience and leadership hint boxes', () => {
     const ids = ['experience-hint-box',
       'leadership-hint-box'];
 
