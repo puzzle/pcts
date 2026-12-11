@@ -194,7 +194,10 @@
       "ALL_CALCULATIONS": "Alle Berechnungen",
       "FROM": "vom",
       "COPY": "Kopieren nach",
-      "THREE_DOT_MENU_COLUMN": ""
+      "THREE_DOT_MENU_COLUMN": "",
+      "BUTTONS": {
+        "DELETE": "PCTS-Berechnung löschen"
+      }
     },
     "FORM": {
       "SAVE_FORM": "Speichern",
