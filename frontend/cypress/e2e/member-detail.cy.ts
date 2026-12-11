@@ -194,12 +194,12 @@ describe('MemberOverviewComponent', () => {
     });
 
     it('should restore active calculation of role after temporarily removing the role', () => {
-      const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
-
       updateMemberRoles(1, () => formPage.removeRole('Intern'));
       updateMemberRoles(1, () => formPage.selectRole('Intern'));
 
       memberDetailPage.switchTab('Intern');
+
+      const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
 
       calculationTableHelper.expectLengthOfTable(1);
       calculationTableHelper.expectTableContains(memberCalculationTableData1);
