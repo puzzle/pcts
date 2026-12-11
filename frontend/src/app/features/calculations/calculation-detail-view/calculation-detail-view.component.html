@@ -37,11 +37,11 @@
     <div class="d-flex align-items-center gap-1">
       <app-delete-button
         class="d-flex"
-        [disabled]="!isState(CalculationState.DRAFT)"
+        [disabled]="isDeleteButtonDisabled()"
         [text]="'BUTTONS.DELETE' | scopedTranslation"
         (deleteClicked)="deleteCalculation()" />
 
-      @if (!isState(CalculationState.DRAFT)) {
+      @if (isDeleteButtonDisabled()) {
         <app-info-icon
           class="d-flex align-items-center"
           data-testid="delete-info"

@@ -35,7 +35,6 @@ import {
 import { MemberService } from '../member.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ExperienceOverviewModel } from './cv/experience-overview.model';
-import { MatButton } from '@angular/material/button';
 import { RolePointsModel } from './RolePointsModel';
 
 @Component({
@@ -50,8 +49,7 @@ import { RolePointsModel } from './RolePointsModel';
     MatTab,
     TranslationScopeDirective,
     MemberCalculationTableComponent,
-    ShowIfAdminDirective,
-    MatButton
+    ShowIfAdminDirective
   ],
   templateUrl: './member-detail-view.component.html',
   styleUrls: ['./member-detail-view.component.scss']

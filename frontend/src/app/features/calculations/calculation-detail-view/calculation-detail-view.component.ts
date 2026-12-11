@@ -12,7 +12,6 @@ import { SubmitButtonComponent } from '../../../shared/submit-button/submit-butt
 import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
-import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
 import { DeleteButtonComponent } from '../../../shared/delete-button.component/delete-button.component';
 import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
 
@@ -27,7 +26,6 @@ import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-i
     DatePipe,
     SubmitButtonComponent,
     CancelButtonComponent,
-    CrudButtonComponent,
     DeleteButtonComponent,
     InfoIconComponent
   ],
@@ -72,6 +70,10 @@ export class CalculationDetailViewComponent {
 
   isState(state: CalculationState): boolean {
     return this.calculation().state === state;
+  }
+
+  isDeleteButtonDisabled(): boolean {
+    return !this.isState(CalculationState.DRAFT);
   }
 
   protected readonly CalculationState = CalculationState;
