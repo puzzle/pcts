@@ -130,4 +130,16 @@ class CalculationControllerIT extends ControllerITBase {
         verify(mapper, times(1)).toDto(any(Calculation.class));
         verify(calculationCopyBusinessService, times(1)).getCopyById(MEMBER_1_ID, ROLE_1_ID);
     }
+
+    @DisplayName("Should successfully delete calculation")
+    @Test
+    void shouldDeleteCalculation() throws Exception {
+        doNothing().when(businessService).delete(CALCULATION_1_ID);
+
+        mvc
+                .perform(delete(BASEURL + "/{id}", CALCULATION_1_ID).with(csrf()).with(adminJwt()))
+                .andExpect(status().isNoContent());
+
+        verify(businessService, times(1)).delete(CALCULATION_1_ID);
+    }
 }
