@@ -34,9 +34,19 @@
   }
 
   @if (!isCreate()) {
-    <app-delete-button
-      [disabled]="!isState(CalculationState.DRAFT)"
-      [text]="'BUTTONS.DELETE' | scopedTranslation"
-      (deleteClicked)="deleteCalculation()" />
+    <div class="d-flex align-items-center gap-1">
+      <app-delete-button
+        class="d-flex"
+        [disabled]="!isState(CalculationState.DRAFT)"
+        [text]="'BUTTONS.DELETE' | scopedTranslation"
+        (deleteClicked)="deleteCalculation()" />
+
+      @if (!isState(CalculationState.DRAFT)) {
+        <app-info-icon
+          class="d-flex align-items-center"
+          data-testid="delete-info"
+          [message]="'DELETE_INFO' | scopedTranslation" />
+      }
+    </div>
   }
 </footer>

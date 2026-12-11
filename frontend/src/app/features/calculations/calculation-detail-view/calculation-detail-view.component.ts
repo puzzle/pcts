@@ -14,6 +14,7 @@ import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-butt
 import { FieldTree, submit } from '@angular/forms/signals';
 import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
 import { DeleteButtonComponent } from '../../../shared/delete-button.component/delete-button.component';
+import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -27,7 +28,8 @@ import { DeleteButtonComponent } from '../../../shared/delete-button.component/d
     SubmitButtonComponent,
     CancelButtonComponent,
     CrudButtonComponent,
-    DeleteButtonComponent
+    DeleteButtonComponent,
+    InfoIconComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
