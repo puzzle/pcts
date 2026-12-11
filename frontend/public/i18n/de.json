@@ -197,7 +197,8 @@
       "THREE_DOT_MENU_COLUMN": "",
       "BUTTONS": {
         "DELETE": "PCTS-Berechnung löschen"
-      }
+      },
+      "DELETE_INFO": "Es ist nur möglich Entwürfe zu löschen."
     },
     "FORM": {
       "SAVE_FORM": "Speichern",
