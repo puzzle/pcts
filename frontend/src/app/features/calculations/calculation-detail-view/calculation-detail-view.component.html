@@ -20,8 +20,8 @@
   [isReadOnly]="isState(CalculationState.ARCHIVED)"
   [calculation]="calculation()" />
 
-@if (!isState(CalculationState.ARCHIVED)) {
-  <footer class="bottom">
+<footer class="bottom">
+  @if (!isState(CalculationState.ARCHIVED)) {
     <div>
       <app-submit-button
         [disabled]="!calcForm.calculationForm().valid() || calcForm.calculationForm().submitting()"
@@ -31,11 +31,12 @@
         (cancelClicked)="routeToCV()"
         [text]="'FORM.EDIT.BUTTONS.CANCEL' | scopedTranslation" />
     </div>
+  }
 
+  @if (!isCreate()) {
     <app-delete-button
       [disabled]="!isState(CalculationState.DRAFT)"
       [text]="'BUTTONS.DELETE' | scopedTranslation"
       (deleteClicked)="deleteCalculation()" />
-
-  </footer>
-}
+  }
+</footer>
