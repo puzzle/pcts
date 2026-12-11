@@ -6,7 +6,7 @@ import { CalculationService } from '../calculation.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CalculationState } from '../calculation-state.enum';
 import { DatePipe } from '@angular/common';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { signal, WritableSignal } from '@angular/core';
 import { form, validate } from '@angular/forms/signals';
 import { CalculationModel } from '../calculationDto';
@@ -19,12 +19,19 @@ describe('CalculationDetailViewComponent', () => {
   let routerMock: any;
   let routeMock: any;
 
+  const cloneCalculation = (overrides: Partial<CalculationModel> = {}): CalculationModel => ({
+    ...JSON.parse(JSON.stringify(calculationModel1)),
+    ...overrides
+  });
+
   beforeEach(async() => {
     calculationServiceMock = {
       updateCalculation: jest.fn()
         .mockReturnValue(of({})),
       addCalculation: jest.fn()
-        .mockReturnValue(of({}))
+        .mockReturnValue(of({})),
+      deleteCalculation: jest.fn()
+        .mockReturnValue(of(void 0))
     };
 
     routerMock = {
@@ -49,7 +56,7 @@ describe('CalculationDetailViewComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(CalculationDetailViewComponent);
-    fixture.componentRef.setInput('calculation', calculationModel1);
+    fixture.componentRef.setInput('calculation', cloneCalculation());
     fixture.componentRef.setInput('isCreate', true);
     component = fixture.componentInstance;
 
@@ -67,57 +74,87 @@ describe('CalculationDetailViewComponent', () => {
   describe('Routing', () => {
     it('should navigate to member CV when routeToCV is called', () => {
       component.routeToCV();
+
       expect(routerMock.navigate)
         .toHaveBeenCalledWith(['member',
           calculationModel1.member.id]);
     });
   });
 
-  describe('State (isArchived)', () => {
-    it('should return true if calculation state is ARCHIVED', () => {
-      const archivedCalc = JSON.parse(JSON.stringify(calculationModel1));
-      archivedCalc.state = CalculationState.ARCHIVED;
-
-      fixture.componentRef.setInput('calculation', archivedCalc);
+  describe('State (isState)', () => {
+    it('should return true if calculation state matches the given state', () => {
+      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.ARCHIVED }));
       fixture.detectChanges();
 
-      expect(component.isArchived())
-        .toBeTruthy();
+      expect(component.isState(CalculationState.ARCHIVED))
+        .toBe(true);
     });
 
-    it('should return false if calculation state is NOT ARCHIVED', () => {
-      const draftCalc = JSON.parse(JSON.stringify(calculationModel1));
-      draftCalc.state = CalculationState.DRAFT;
-
-      fixture.componentRef.setInput('calculation', draftCalc);
+    it('should return false if calculation state does not match the given state', () => {
+      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.DRAFT }));
       fixture.detectChanges();
 
-      expect(component.isArchived())
-        .toBeFalsy();
+      expect(component.isState(CalculationState.ARCHIVED))
+        .toBe(false);
     });
   });
 
-  describe('Saving Form (saveForm)', () => {
+  describe('Delete Button State (isDeleteButtonDisabled)', () => {
+    it('should return false when calculation state is DRAFT', () => {
+      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.DRAFT }));
+      fixture.detectChanges();
+
+      expect(component.isDeleteButtonDisabled())
+        .toBe(false);
+    });
+
+    it('should return true when calculation state is not DRAFT', () => {
+      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.ARCHIVED }));
+      fixture.detectChanges();
+
+      expect(component.isDeleteButtonDisabled())
+        .toBe(true);
+    });
+  });
+
+  describe('Deleting Calculation (deleteCalculation)', () => {
+    it('should delete calculation and navigate to member CV', () => {
+      const calc = cloneCalculation();
+      fixture.componentRef.setInput('calculation', calc);
+      fixture.detectChanges();
+
+      component.deleteCalculation();
+
+      expect(calculationServiceMock.deleteCalculation)
+        .toHaveBeenCalledWith(calc.id);
+      expect(routerMock.navigate)
+        .toHaveBeenCalledWith(['member',
+          calc.member.id]);
+    });
+  });
+
+  describe('Saving Form (save)', () => {
     it('should update calculation if form is valid and is in update mode', async() => {
-      const newCalc = JSON.parse(JSON.stringify(calculationModel1));
+      const newCalc = cloneCalculation();
       fixture.componentRef.setInput('calculation', newCalc);
       fixture.componentRef.setInput('isCreate', false);
+      fixture.detectChanges();
 
-      const formModel = signal(calculationModel1);
+      const formModel = signal(newCalc);
       const fieldTree = TestBed.runInInjectionContext(() => form(formModel));
 
       component.save(fieldTree);
       await fixture.whenStable();
 
       expect(calculationServiceMock.updateCalculation)
-        .toHaveBeenCalledWith(calculationModel1.id, formModel());
+        .toHaveBeenCalledWith(newCalc.id, formModel());
       expect(routerMock.navigate)
         .toHaveBeenCalledWith(['member',
-          calculationModel1.member.id]);
+          newCalc.member.id]);
     });
 
     it('should add calculation if form is valid and in add mode', async() => {
-      const newCalc = JSON.parse(JSON.stringify(calculationModel1));
+      const newCalc = cloneCalculation();
       fixture.componentRef.setInput('calculation', newCalc);
       fixture.detectChanges();
 
@@ -131,16 +168,16 @@ describe('CalculationDetailViewComponent', () => {
         .toHaveBeenCalledWith(formModel());
       expect(routerMock.navigate)
         .toHaveBeenCalledWith(['member',
-          calculationModel1.member.id]);
+          newCalc.member.id]);
     });
 
     it('should not call service if form is invalid', async() => {
-      const formModel = signal(calculationModel1);
+      const formModel = signal(cloneCalculation());
       const fieldTree = TestBed.runInInjectionContext(() => form(formModel, (schema) => {
         validate(schema.points, () => ({ kind: 'invalid' }));
       }));
 
-      component.save(fieldTree);
+      await component.save(fieldTree);
       await fixture.whenStable();
 
       expect(calculationServiceMock.updateCalculation).not.toHaveBeenCalled();
@@ -148,6 +185,21 @@ describe('CalculationDetailViewComponent', () => {
       expect(fieldTree()
         .touched())
         .toBe(true);
+    });
+
+    it('should not navigate and should finish submitting if save fails', async() => {
+      (calculationServiceMock.addCalculation as jest.Mock).mockReturnValue(throwError(() => new Error('Save failed')));
+
+      const formModel = signal(cloneCalculation());
+      const fieldTree = TestBed.runInInjectionContext(() => form(formModel));
+
+      await component.save(fieldTree);
+      await fixture.whenStable();
+
+      expect(routerMock.navigate).not.toHaveBeenCalled();
+      expect(fieldTree()
+        .submitting())
+        .toBe(false);
     });
   });
 });
