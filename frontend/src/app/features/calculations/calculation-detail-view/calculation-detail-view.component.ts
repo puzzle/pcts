@@ -12,6 +12,8 @@ import { SubmitButtonComponent } from '../../../shared/submit-button/submit-butt
 import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
+import { DeleteButtonComponent } from '../../../shared/delete-button.component/delete-button.component';
+import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -23,7 +25,9 @@ import { FieldTree, submit } from '@angular/forms/signals';
     ScopedTranslationPipe,
     DatePipe,
     SubmitButtonComponent,
-    CancelButtonComponent
+    CancelButtonComponent,
+    DeleteButtonComponent,
+    InfoIconComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
@@ -57,7 +61,20 @@ export class CalculationDetailViewComponent {
     });
   }
 
-  isArchived(): boolean {
-    return this.calculation().state === CalculationState.ARCHIVED;
+  deleteCalculation(): void {
+    this.calculationService.deleteCalculation(this.calculation().id)
+      .subscribe(() => {
+        this.routeToCV();
+      });
   }
+
+  isState(state: CalculationState): boolean {
+    return this.calculation().state === state;
+  }
+
+  isDeleteButtonDisabled(): boolean {
+    return !this.isState(CalculationState.DRAFT);
+  }
+
+  protected readonly CalculationState = CalculationState;
 }
