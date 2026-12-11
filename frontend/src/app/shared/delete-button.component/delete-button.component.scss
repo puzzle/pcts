@@ -1,0 +1,7 @@
+.delete-button {
+  color: var(--bs-danger, #dc3545);
+
+  &:disabled {
+    color: var(--bs-gray-500, gray);
+  }
+}
