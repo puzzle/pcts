@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.16.0](https://github.com/puzzle/pcts/compare/0.15.0...0.16.0) (2026-12-12)
+
+
+### Features
+
+* refactor role points [#1008](https://github.com/puzzle/pcts/issues/1008) ([6aec8f7](https://github.com/puzzle/pcts/commit/6aec8f710a6826209f0c0247f5735504a99ba69c))
+
+
+### Miscellaneous Chores
+
+* add .only rule for eslint ([bc63cb4](https://github.com/puzzle/pcts/commit/bc63cb420a55907fa4324250ea88f52ee35f66f0))
+* **deps:** update all devdependencies (minor and patch) ([#1103](https://github.com/puzzle/pcts/issues/1103)) ([6bc7494](https://github.com/puzzle/pcts/commit/6bc749481c207901c64e15931a361a5128ee6c9a))
+* **deps:** update cypress-io/github-action action to v7.4.11 ([#1108](https://github.com/puzzle/pcts/issues/1108)) ([d3bd777](https://github.com/puzzle/pcts/commit/d3bd777d8cea7607fbb797d2d3fb11337a5e60f4))
+* **deps:** update dependency maven to v3.10.3 ([#1109](https://github.com/puzzle/pcts/issues/1109)) ([4af5456](https://github.com/puzzle/pcts/commit/4af5456a4de29cc43ae4e2e40e91f4ec7334075d))
+* **deps:** update dependency org.codehaus.mojo:properties-maven-plugin to v1.5.0 ([#1105](https://github.com/puzzle/pcts/issues/1105)) ([350de1a](https://github.com/puzzle/pcts/commit/350de1abe719fa3b66feb8ba0fbf7d5ca8469e06))
+* **deps:** update node.js to v26.14.0 ([#1104](https://github.com/puzzle/pcts/issues/1104)) ([0cc6b7b](https://github.com/puzzle/pcts/commit/0cc6b7bf044e15c5786c5ebfc9a58f0b99bf71af))
+
 ## [0.15.0](https://github.com/puzzle/pcts/compare/0.14.1...0.15.0) (2026-12-08)
 
 
