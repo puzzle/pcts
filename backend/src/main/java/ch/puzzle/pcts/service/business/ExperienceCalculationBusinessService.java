@@ -8,6 +8,7 @@ import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
+import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.ExperienceCalculationValidationService;
 import java.math.BigDecimal;
@@ -23,6 +24,8 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
     private final DegreeBusinessService degreeBusinessService;
+
+    private static final BigDecimal DAYS_PER_YEAR = BigDecimal.valueOf(365);
 
     private record DegreeOverlapContext(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
     }
@@ -46,8 +49,13 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     public BigDecimal getExperiencePoints(Long id) {
         List<ExperienceCalculation> experienceCalculations = getByCalculationId(id);
-        List<Degree> degrees = degreeBusinessService
-                .findAllByMember(experienceCalculations.getFirst().getCalculation().getMember());
+
+        if (experienceCalculations.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        Member member = experienceCalculations.getFirst().getCalculation().getMember();
+        List<Degree> degrees = degreeBusinessService.findAllByMember(member);
 
         return experienceCalculations
                 .stream()
@@ -133,7 +141,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
         BigDecimal lifeYears = BigDecimal
                 .valueOf(lifeExperienceDays)
-                .divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
+                .divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
 
         return lifeBasePoints.multiply(lifePercentFactor).multiply(lifeYears);
     }
@@ -147,13 +155,13 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .getStartDate()
                 .until(getDateOrTodayIfDateIsNull(experience.getEndDate()), ChronoUnit.DAYS);
 
-        BigDecimal years = BigDecimal.valueOf(days).divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
+        BigDecimal years = BigDecimal.valueOf(days).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
 
         return workExperienceBasePoints.multiply(workPercentFactor).multiply(years);
     }
 
     private static BigDecimal getWorkPercentFactor(Experience experience) {
-        return BigDecimal.valueOf(experience.getPercent()).divide(BigDecimal.valueOf(100), MathContext.DECIMAL128);
+        return BigDecimal.valueOf(experience.getPercent(), 2);
     }
 
     private static LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
