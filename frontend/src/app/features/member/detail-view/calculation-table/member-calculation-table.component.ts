@@ -15,7 +15,7 @@ import { DatePipe } from '@angular/common';
 import { ColumnTemplateDirective } from '../../../../shared/generic-table/column-template/column-template.directive';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
-import { RoleModel } from '../../../roles/RoleModel';
+import { RoleModel } from '../../../roles/role.model';
 
 @Component({
   selector: 'app-member-calculation-table',
