@@ -139,9 +139,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                                                                                            endDate,
                                                                                            degrees));
 
-        BigDecimal lifeYears = BigDecimal
-                .valueOf(lifeExperienceDays)
-                .divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
+        BigDecimal lifeYears = BigDecimal.valueOf(lifeExperienceDays).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
 
         return lifeBasePoints.multiply(lifePercentFactor).multiply(lifeYears);
     }
@@ -189,8 +187,10 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             LocalDate maxDate = max(degree.getStartDate(), countedUpTo);
             LocalDate minDate = min(degreeEnd, degreeOverlapContext.experienceEnd());
 
-            days += ChronoUnit.DAYS.between(maxDate, minDate);
-            countedUpTo = max(countedUpTo, minDate);
+            if (minDate.isAfter(maxDate)) {
+                days += ChronoUnit.DAYS.between(maxDate, minDate);
+                countedUpTo = max(countedUpTo, minDate);
+            }
         }
 
         return days;
