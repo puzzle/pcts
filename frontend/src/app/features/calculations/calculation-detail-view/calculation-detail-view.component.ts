@@ -72,9 +72,5 @@ export class CalculationDetailViewComponent {
     return this.calculation().state === state;
   }
 
-  isNotDraft(): boolean {
-    return !this.isState(CalculationState.DRAFT);
-  }
-
   protected readonly CalculationState = CalculationState;
 }

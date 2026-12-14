@@ -99,24 +99,6 @@ describe('CalculationDetailViewComponent', () => {
     });
   });
 
-  describe('Delete Button State (isDeleteButtonDisabled)', () => {
-    it('should return false when calculation state is DRAFT', () => {
-      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.DRAFT }));
-      fixture.detectChanges();
-
-      expect(component.isNotDraft())
-        .toBe(false);
-    });
-
-    it('should return true when calculation state is not DRAFT', () => {
-      fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.ARCHIVED }));
-      fixture.detectChanges();
-
-      expect(component.isNotDraft())
-        .toBe(true);
-    });
-  });
-
   describe('Deleting Calculation (deleteCalculation)', () => {
     it('should delete calculation and navigate to member CV', () => {
       const calc = cloneCalculation();
