@@ -104,7 +104,7 @@ describe('CalculationDetailViewComponent', () => {
       fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.DRAFT }));
       fixture.detectChanges();
 
-      expect(component.isDeleteButtonDisabled())
+      expect(component.isNotDraft())
         .toBe(false);
     });
 
@@ -112,7 +112,7 @@ describe('CalculationDetailViewComponent', () => {
       fixture.componentRef.setInput('calculation', cloneCalculation({ state: CalculationState.ARCHIVED }));
       fixture.detectChanges();
 
-      expect(component.isDeleteButtonDisabled())
+      expect(component.isNotDraft())
         .toBe(true);
     });
   });

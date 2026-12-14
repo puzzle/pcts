@@ -72,7 +72,7 @@ export class CalculationDetailViewComponent {
     return this.calculation().state === state;
   }
 
-  isDeleteButtonDisabled(): boolean {
+  isNotDraft(): boolean {
     return !this.isState(CalculationState.DRAFT);
   }
 
