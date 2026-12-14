@@ -57,6 +57,8 @@ public class Calculation implements Model {
     @Transient
     private BigDecimal points;
 
+    private LocalDate dateOfArchival;
+
     public Calculation(Builder builder) {
         this.id = builder.id;
         this.member = builder.member;
@@ -69,6 +71,7 @@ public class Calculation implements Model {
         this.certificatesCalculations = builder.certificatesCalculations;
         this.leadershipExperienceCalculations = builder.leadershipExperienceCalculations;
         this.points = builder.points;
+        this.dateOfArchival = builder.dateOfArchival;
     }
 
     public Calculation() {
@@ -80,7 +83,7 @@ public class Calculation implements Model {
                + getState() + ", publicationDate=" + getPublicationDate() + ", publicizedBy='" + getPublicizedBy()
                + '\'' + ", degreeCalculations=" + getDegreeCalculations() + ", experienceCalculations="
                + getExperienceCalculations() + ", certificatesCalculations=" + getCertificateCalculations()
-               + ", points=" + getPoints() + '}';
+               + ", points=" + getPoints() + ", dateOfArchival=" + getDateOfArchival() + '}';
     }
 
     @Override
@@ -95,7 +98,8 @@ public class Calculation implements Model {
                && Objects.equals(getDegreeCalculations(), that.getDegreeCalculations())
                && Objects.equals(getExperienceCalculations(), that.getExperienceCalculations())
                && Objects.equals(getCertificateCalculations(), that.getCertificateCalculations())
-               && Objects.equals(getPoints(), that.getPoints());
+               && Objects.equals(getPoints(), that.getPoints())
+               && Objects.equals(getDateOfArchival(), that.getDateOfArchival());
     }
 
     @Override
@@ -110,7 +114,8 @@ public class Calculation implements Model {
                       getDegreeCalculations(),
                       getExperienceCalculations(),
                       getCertificateCalculations(),
-                      getPoints());
+                      getPoints(),
+                      getDateOfArchival());
     }
 
     public Long getId() {
@@ -201,6 +206,14 @@ public class Calculation implements Model {
         this.points = points;
     }
 
+    public LocalDate getDateOfArchival() {
+        return dateOfArchival;
+    }
+
+    public void setDateOfArchival(LocalDate dateOfArchival) {
+        this.dateOfArchival = dateOfArchival;
+    }
+
     public static final class Builder {
         private Long id;
         private Member member;
@@ -213,6 +226,7 @@ public class Calculation implements Model {
         private List<CertificateCalculation> certificatesCalculations;
         private List<LeadershipExperienceCalculation> leadershipExperienceCalculations;
         private BigDecimal points;
+        private LocalDate dateOfArchival;
 
         private Builder() {
         }
@@ -273,6 +287,11 @@ public class Calculation implements Model {
 
         public Builder withPoints(BigDecimal points) {
             this.points = points;
+            return this;
+        }
+
+        public Builder withDateOfArchival(LocalDate dateOfArchival) {
+            this.dateOfArchival = dateOfArchival;
             return this;
         }
 
