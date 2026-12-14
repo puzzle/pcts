@@ -24,6 +24,9 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
     private final DegreeBusinessService degreeBusinessService;
 
+    private record DegreeOverlapContext(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
+    }
+
     protected ExperienceCalculationBusinessService(ExperienceCalculationValidationService validationService,
                                                    ExperienceCalculationPersistenceService persistenceService,
                                                    DegreeBusinessService degreeBusinessService) {
@@ -43,7 +46,13 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     public BigDecimal getExperiencePoints(Long id) {
         List<ExperienceCalculation> experienceCalculations = getByCalculationId(id);
-        return experienceCalculations.stream().map(this::calculatePoints).reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<Degree> degrees = degreeBusinessService
+                .findAllByMember(experienceCalculations.getFirst().getCalculation().getMember());
+
+        return experienceCalculations
+                .stream()
+                .map(experienceCalculation -> calculatePoints(experienceCalculation, degrees))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override
@@ -99,25 +108,24 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
      * The divisions are rounded to a DECIMAL128 digit because numbers with a
      * infinite amount of digits could cause a ArithmeticException
      */
-    private BigDecimal calculatePoints(ExperienceCalculation calculation) {
+    private BigDecimal calculatePoints(ExperienceCalculation calculation, List<Degree> degrees) {
         Experience experience = calculation.getExperience();
         Relevancy relevancy = calculation.getRelevancy();
 
         BigDecimal workExperience = getWorkExperience(experience, relevancy);
 
-        BigDecimal lifeExperience = getLifeExperience(experience);
+        BigDecimal lifeExperience = getLifeExperience(experience, degrees);
 
         return workExperience.add(lifeExperience);
     }
 
-    private BigDecimal getLifeExperience(Experience experience) {
+    private BigDecimal getLifeExperience(Experience experience, List<Degree> degrees) {
         BigDecimal lifeBasePoints = experience.getType().getLittleRelevantPoints();
         BigDecimal workPercentFactor = getWorkPercentFactor(experience);
         BigDecimal lifePercentFactor = BigDecimal.ONE.subtract(workPercentFactor);
 
         LocalDate startDate = experience.getStartDate();
         LocalDate endDate = getDateOrTodayIfDateIsNull(experience.getEndDate());
-        List<Degree> degrees = degreeBusinessService.findAllByMember(experience.getMember());
 
         long lifeExperienceDays = getLifeExperienceApplicableDays(new DegreeOverlapContext(startDate,
                                                                                            endDate,
@@ -156,7 +164,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private static long getDaysWithDegreeWork(DegreeOverlapContext degreeOverlapContext) {
-
         if (degreeOverlapContext.degrees().isEmpty()) {
             return 0;
         }
@@ -182,7 +189,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private static long getLifeExperienceApplicableDays(DegreeOverlapContext degreeOverlapContext) {
-
         if (!degreeOverlapContext.experienceStart().isBefore(degreeOverlapContext.experienceEnd())) {
             return 0;
         }
@@ -200,8 +206,5 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             return !degree.getStartDate().isAfter(degreeOverlapContext.experienceEnd())
                    && !end.isBefore(degreeOverlapContext.experienceStart());
         }).toList();
-    }
-
-    private record DegreeOverlapContext(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
     }
 }
