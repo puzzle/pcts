@@ -2,8 +2,8 @@ import { Component, input, output } from '@angular/core';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
-import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
-import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
+import { ScopedTranslationPipe } from '../../pipes/scoped-translation-pipe';
+import { ModalSubmitMode } from '../../enum/modal-submit-mode.enum';
 
 @Component({
   selector: 'app-menu-button',

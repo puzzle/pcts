@@ -1,9 +1,9 @@
 import { Component, input, Input, output } from '@angular/core';
 import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
 import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
-import { MenuButtonComponent } from '../menu-button/menu-button.component';
+import { MenuButtonComponent } from '../button/menu-button/menu-button.component';
 import { MatButtonModule } from '@angular/material/button';
-import { DeleteButtonComponent } from '../delete-button.component/delete-button.component';
+import { DeleteButtonComponent } from '../button/delete-button/delete-button.component';
 
 @Component({
   selector: 'app-modal-actions',

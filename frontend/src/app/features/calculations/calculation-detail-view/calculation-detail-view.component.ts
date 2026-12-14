@@ -8,11 +8,11 @@ import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-
 import { CalculationService } from '../calculation.service';
 import { CalculationModel } from '../calculationDto';
 import { CalculationFormComponent } from '../calculation-form/calculation-form.component';
-import { SubmitButtonComponent } from '../../../shared/submit-button/submit-button.component';
+import { SubmitButtonComponent } from '../../../shared/button/submit-button/submit-button.component';
 import { CalculationState } from '../calculation-state.enum';
-import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
+import { CancelButtonComponent } from '../../../shared/button/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
-import { DeleteButtonComponent } from '../../../shared/delete-button.component/delete-button.component';
+import { DeleteButtonComponent } from '../../../shared/button/delete-button/delete-button.component';
 import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
 
 @Component({

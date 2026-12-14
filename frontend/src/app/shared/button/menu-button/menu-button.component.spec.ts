@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MenuButtonComponent } from './menu-button.component';
-import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
+import { ModalSubmitMode } from '../../enum/modal-submit-mode.enum';
 import { By } from '@angular/platform-browser';
 
 describe('MenuButtonComponent', () => {

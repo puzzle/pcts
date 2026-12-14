@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, viewChild } from '@angular/
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-pipe';
-import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
+import { CrudButtonComponent } from '../../../shared/button/crud-button/crud-button.component';
 import { GenericCvContentComponent } from './generic-cv-content/generic-cv-content.component';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { DegreeOverviewModel } from './cv/degree-overview.model';

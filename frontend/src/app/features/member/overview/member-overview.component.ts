@@ -16,7 +16,7 @@ import { debounceTime } from 'rxjs/operators';
 import { GLOBAL_DATE_FORMAT } from '../../../shared/format/date-format';
 import sortingDataAccessor from '../../../shared/utils/sortingDataAccessor';
 import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-pipe';
-import { CrudButtonComponent } from '../../../shared/crud-button/crud-button.component';
+import { CrudButtonComponent } from '../../../shared/button/crud-button/crud-button.component';
 import { filterMultipleFields } from '../../../shared/utils/typeFilter';
 import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
 

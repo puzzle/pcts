@@ -1,7 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
+import { ScopedTranslationPipe } from '../../pipes/scoped-translation-pipe';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
