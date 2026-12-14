@@ -25,7 +25,7 @@ const updateMemberRoles = (memberId: number, action: () => void) => {
     .should('match', new RegExp(`/member/${memberId}$`));
 };
 
-describe('MemberOverviewComponent', () => {
+describe('MemberDetailView', () => {
   beforeEach(() => {
     cy.loginAsUser(users.gl);
   });

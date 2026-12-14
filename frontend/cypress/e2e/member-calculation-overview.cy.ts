@@ -3,7 +3,7 @@ import * as users from '../fixtures/users.json';
 import memberDetailPage from '../pages/memberDetailPage';
 import calculationDetailViewPage from '../pages/calculationDetailViewPage';
 
-describe('Member Calculation Overview', () => {
+describe('MemberCalculationOverview', () => {
   describe('Admin', () => {
     const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
 

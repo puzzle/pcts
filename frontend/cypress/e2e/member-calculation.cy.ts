@@ -15,7 +15,7 @@ import {
 } from '../support/helper/calculationHelper';
 
 
-describe('MemberCalculationComponent', () => {
+describe('MemberCalculation', () => {
   let calculationTableHelper: TableHelper;
 
   let experienceTableHelper: TableHelper;

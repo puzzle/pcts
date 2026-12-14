@@ -3,7 +3,7 @@ import CertificateTypeOverviewPage from '../pages/certificateTypeOverviewPage';
 import OverviewPage from '../pages/overviewPage';
 import certificateTypeOverviewPage from '../pages/certificateTypeOverviewPage';
 
-describe('Certificate overview', () => {
+describe('CertificateOverview', () => {
   beforeEach(() => {
     cy.loginAsUser(users.gl);
     CertificateTypeOverviewPage.visit();

@@ -3,7 +3,7 @@ import memberDetailPage from '../pages/memberDetailPage';
 import * as users from '../fixtures/users.json';
 import { TableHelper } from '../support/helper/table-helper';
 
-describe('MemberOverviewComponent', () => {
+describe('Member CV', () => {
   describe('member 2', () => {
     beforeEach(() => {
       cy.loginAsUser(users.gl);
