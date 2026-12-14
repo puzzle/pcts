@@ -1,4 +1,7 @@
-import Chainable = Cypress.Chainable;
+
+type QueryFn = (subject?: unknown) => JQuery<HTMLElement>;
+
+const invokeQuery = (name: string, ...args: unknown[]): QueryFn => (cy as unknown as { now: (cmd: string, ...a: unknown[]) => QueryFn }).now(name, ...args);
 
 Cypress.Commands.add('loginAsUser', (user: any) => {
   cy.session(user.username, () => {
@@ -26,27 +29,62 @@ Cypress.Commands.add('logout', () => {
     .click();
 });
 
-Cypress.Commands.add('getByTestId', (testId: string, text?: string): Chainable => {
+Cypress.Commands.addQuery('getByTestId', function(testId: string, text?: string) {
   const selector = `[data-testid="${testId}"]`;
+  const getFn = invokeQuery('get', selector, { log: false });
+  const containsFn = text ? invokeQuery('contains', text, { log: false }) : null;
 
-  if (text) {
-    return cy.get(selector)
-      .contains(text);
-  } else {
-    return cy.get(selector);
-  }
+  const log = Cypress.log({
+    name: 'getByTestId',
+    message: text ? `${testId}, "${text}"` : testId,
+    consoleProps: () => ({ testId,
+      text,
+      selector })
+  });
+
+  return (subject: unknown) => {
+    const elements = getFn(subject);
+
+    if (!containsFn || !elements || elements.length === 0) {
+      log?.set({ $el: elements });
+      return elements;
+    }
+
+    const matched = containsFn(elements);
+    log?.set({ $el: matched });
+    return matched;
+  };
 });
 
-Cypress.Commands.add('findByTestId', { prevSubject: true }, (subject: JQuery<HTMLElement>, testId: string, text?: string): Chainable => {
+Cypress.Commands.addQuery('findByTestId', function(testId: string, text?: string) {
   const selector = `[data-testid="${testId}"]`;
-  if (text) {
-    return cy.wrap(subject)
-      .find(selector)
-      .contains(text);
-  } else {
-    return cy.wrap(subject)
-      .find(selector);
-  }
+  const findFn = invokeQuery('find', selector, { log: false });
+  const containsFn = text ? invokeQuery('contains', text, { log: false }) : null;
+
+  const log = Cypress.log({
+    name: 'findByTestId',
+    message: text ? `${testId}, "${text}"` : testId,
+    consoleProps: () => ({ testId,
+      text,
+      selector })
+  });
+
+  return (subject: JQuery<HTMLElement>) => {
+    if (!subject || subject.length === 0) {
+      return Cypress.$();
+    }
+
+    const elements = findFn(subject);
+
+    if (!containsFn || !elements || elements.length === 0) {
+      log?.set({ $el: elements });
+      return elements;
+    }
+
+    const matched = containsFn(elements);
+    log?.set({ $el: matched });
+    return matched;
+  };
 });
 
 
