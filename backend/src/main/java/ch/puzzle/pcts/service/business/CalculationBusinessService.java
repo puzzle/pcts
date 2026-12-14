@@ -42,6 +42,14 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     @Override
     @Transactional
     public Calculation create(Calculation calculation) {
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            if (calculation.getDateOfArchival() == null) {
+                calculation.setDateOfArchival(LocalDate.now());
+            }
+        } else {
+            calculation.setDateOfArchival(null);
+        }
+
         // create base Calculation first to get the final persisted state
         Calculation baseCalc = super.create(calculation);
 
@@ -67,6 +75,13 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     @Override
     @Transactional
     public Calculation update(Long id, Calculation calculation) {
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            if (calculation.getDateOfArchival() == null) {
+                calculation.setDateOfArchival(LocalDate.now());
+            }
+        } else {
+            calculation.setDateOfArchival(null);
+        }
         // update base Calculation first to get the final persisted state
         Calculation baseCalc = super.update(id, calculation);
         // update related entities using the baseCalc we use the not persisted
