@@ -1,7 +1,53 @@
-
 type QueryFn = (subject?: unknown) => JQuery<HTMLElement>;
 
-const invokeQuery = (name: string, ...args: unknown[]): QueryFn => (cy as unknown as { now: (cmd: string, ...a: unknown[]) => QueryFn }).now(name, ...args);
+interface CypressWithNow {
+  now: (commandName: string, ...args: unknown[]) => QueryFn;
+}
+
+/**
+ * Delegates to Cypress's built-in queries (`get`, `find`, `contains`) via the
+ * internal `cy.now` API so `cy.within()`, Shadow DOM, and exact `.contains()`
+ * semantics are preserved across retries.
+ */
+function invokeQuery(name: string, ...args: unknown[]): QueryFn {
+  return (cy as unknown as CypressWithNow).now(name, ...args);
+}
+
+function createTestIdQuery(commandName: 'getByTestId' | 'findByTestId',
+  baseQuery: 'get' | 'find') {
+  return function(testId: string, text?: string) {
+    const selector = `[data-testid="${testId}"]`;
+    const findElements = invokeQuery(baseQuery, selector, { log: false });
+    const filterByText = text ? invokeQuery('contains', text, { log: false }) : null;
+
+    const log = Cypress.log({
+      name: commandName,
+      message: text ? `${testId}, "${text}"` : testId,
+      consoleProps: () => ({ testId,
+        text,
+        selector })
+    });
+
+    return (subject?: JQuery<HTMLElement>) => {
+      if (baseQuery === 'find' && !subject?.length) {
+        return Cypress.$();
+      }
+
+      const elements = findElements(subject);
+
+      // Skip `contains` while nothing matched yet so it does not search globally
+      const result = filterByText && elements?.length
+        ? filterByText(elements)
+        : elements;
+
+      log?.set({ $el: result });
+      return result;
+    };
+  };
+}
+
+Cypress.Commands.addQuery('getByTestId', createTestIdQuery('getByTestId', 'get'));
+Cypress.Commands.addQuery('findByTestId', createTestIdQuery('findByTestId', 'find'));
 
 Cypress.Commands.add('loginAsUser', (user: any) => {
   cy.session(user.username, () => {
@@ -28,65 +74,6 @@ Cypress.Commands.add('logout', () => {
   cy.get('@logoutButton')
     .click();
 });
-
-Cypress.Commands.addQuery('getByTestId', function(testId: string, text?: string) {
-  const selector = `[data-testid="${testId}"]`;
-  const getFn = invokeQuery('get', selector, { log: false });
-  const containsFn = text ? invokeQuery('contains', text, { log: false }) : null;
-
-  const log = Cypress.log({
-    name: 'getByTestId',
-    message: text ? `${testId}, "${text}"` : testId,
-    consoleProps: () => ({ testId,
-      text,
-      selector })
-  });
-
-  return (subject: unknown) => {
-    const elements = getFn(subject);
-
-    if (!containsFn || !elements || elements.length === 0) {
-      log?.set({ $el: elements });
-      return elements;
-    }
-
-    const matched = containsFn(elements);
-    log?.set({ $el: matched });
-    return matched;
-  };
-});
-
-Cypress.Commands.addQuery('findByTestId', function(testId: string, text?: string) {
-  const selector = `[data-testid="${testId}"]`;
-  const findFn = invokeQuery('find', selector, { log: false });
-  const containsFn = text ? invokeQuery('contains', text, { log: false }) : null;
-
-  const log = Cypress.log({
-    name: 'findByTestId',
-    message: text ? `${testId}, "${text}"` : testId,
-    consoleProps: () => ({ testId,
-      text,
-      selector })
-  });
-
-  return (subject: JQuery<HTMLElement>) => {
-    if (!subject || subject.length === 0) {
-      return Cypress.$();
-    }
-
-    const elements = findFn(subject);
-
-    if (!containsFn || !elements || elements.length === 0) {
-      log?.set({ $el: elements });
-      return elements;
-    }
-
-    const matched = containsFn(elements);
-    log?.set({ $el: matched });
-    return matched;
-  };
-});
-
 
 function loginWithCredentials(username: string, password: string) {
   cy.visit('/');
