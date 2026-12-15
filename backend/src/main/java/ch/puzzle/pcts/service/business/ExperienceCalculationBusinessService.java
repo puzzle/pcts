@@ -1,23 +1,18 @@
 package ch.puzzle.pcts.service.business;
 
-import static org.apache.commons.lang3.ObjectUtils.max;
-import static org.apache.commons.lang3.ObjectUtils.min;
-
 import ch.puzzle.pcts.model.calculation.Calculation;
-import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.ExperienceCalculationValidationService;
+import ch.puzzle.pcts.util.DateRange;
+import ch.puzzle.pcts.util.DateRanges;
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -110,98 +105,52 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .deleteAllById(existing.stream().map(ExperienceCalculation::getId).toList());
     }
 
-    private BigDecimal calculatePoints(ExperienceCalculation calculation, List<Degree> degrees) {
-        Experience experience = calculation.getExperience();
-        Relevancy relevancy = calculation.getRelevancy();
+    private BigDecimal calculatePoints(ExperienceCalculation experienceCalculation, List<Degree> degrees) {
+        var experience = experienceCalculation.getExperience();
+        BigDecimal workPercentFactor = getWorkPercentFactor(experience);
 
-        BigDecimal workExperience = getWorkExperience(experience, relevancy);
+        var experienceCalculationRelevancy = experienceCalculation.getRelevancy();
+        var lifeExperiencePoints = BigDecimal.ONE; // Relevancy of life experience is always poorly
 
-        BigDecimal lifeExperience = getLifeExperience(experience, degrees);
+        var experienceRange = toDateRange(experience);
+        var degreeRanges = new DateRanges(degrees.stream().map(this::toDateRange).toList());
+
+        BigDecimal workExperience = pointsForDays(experience
+                .getType()
+                .getPointsByRelevancy(experienceCalculationRelevancy), workPercentFactor, experienceRange.days());
+
+        BigDecimal lifeExperience = pointsForDays(lifeExperiencePoints,
+                                                  BigDecimal.ONE.subtract(workPercentFactor),
+                                                  getLifeExperienceApplicableDays(experienceRange, degreeRanges));
 
         return workExperience.add(lifeExperience);
     }
 
-    private BigDecimal getLifeExperience(Experience experience, List<Degree> degrees) {
-        BigDecimal lifeBasePoints = experience.getType().getLittleRelevantPoints();
-        BigDecimal workPercentFactor = getWorkPercentFactor(experience);
-        BigDecimal lifePercentFactor = BigDecimal.ONE.subtract(workPercentFactor);
-
-        LocalDate startDate = experience.getStartDate();
-        LocalDate endDate = getDateOrTodayIfDateIsNull(experience.getEndDate());
-
-        long lifeExperienceDays = getLifeExperienceApplicableDays(startDate, endDate, degrees);
-
-        BigDecimal lifeYears = BigDecimal.valueOf(lifeExperienceDays).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
-
-        return lifeBasePoints.multiply(lifePercentFactor).multiply(lifeYears);
-    }
-
-    private BigDecimal getWorkExperience(Experience experience, Relevancy relevancy) {
-        BigDecimal workExperienceBasePoints = experience.getType().getPointsByRelevancy(relevancy);
-
-        BigDecimal workPercentFactor = getWorkPercentFactor(experience);
-
-        long days = experience
-                .getStartDate()
-                .until(getDateOrTodayIfDateIsNull(experience.getEndDate()), ChronoUnit.DAYS);
-
+    private static BigDecimal pointsForDays(BigDecimal basePoints, BigDecimal factor, long days) {
         BigDecimal years = BigDecimal.valueOf(days).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
-
-        return workExperienceBasePoints.multiply(workPercentFactor).multiply(years);
+        return basePoints.multiply(factor).multiply(years);
     }
 
-    private LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
-        if (date == null) {
-            return LocalDate.now(ZoneId.systemDefault());
-        }
-        return date;
-    }
-
-    private long getDaysWithDegreeWork(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
-        if (degrees.isEmpty()) {
+    private long getLifeExperienceApplicableDays(DateRange experienceRange, DateRanges degreeRanges) {
+        if (experienceRange.start().isAfter(experienceRange.end())) {
             return 0;
         }
 
-        List<Degree> relevantDegrees = degreeDuringExperience(experienceStart, experienceEnd, degrees)
-                .stream()
-                .sorted(Comparator.comparing(Degree::getStartDate))
-                .toList();
+        var overlappingDegrees = filterIntersections(experienceRange, degreeRanges);
 
-        long days = 0;
-        LocalDate countedUpTo = experienceStart;
-        for (Degree degree : relevantDegrees) {
-            LocalDate degreeEnd = getDateOrTodayIfDateIsNull(degree.getEndDate());
-
-            LocalDate startCountingDate = max(degree.getStartDate(), countedUpTo);
-            LocalDate endCountingDate = min(degreeEnd, experienceEnd);
-
-            if (endCountingDate.isAfter(startCountingDate)) {
-                days += ChronoUnit.DAYS.between(startCountingDate, endCountingDate);
-                countedUpTo = max(countedUpTo, endCountingDate);
-            }
-        }
-
-        return days;
+        return experienceRange.days() - new DateRanges(overlappingDegrees).unionDays();
     }
 
-    private long getLifeExperienceApplicableDays(LocalDate experienceStart, LocalDate experienceEnd,
-                                                 List<Degree> degrees) {
-        if (!experienceStart.isBefore(experienceEnd)) {
-            return 0;
-        }
-
-        long totalDays = ChronoUnit.DAYS.between(experienceStart, experienceEnd);
-        long daysWithDegree = getDaysWithDegreeWork(experienceStart, experienceEnd, degrees);
-
-        return totalDays - daysWithDegree;
+    private static List<DateRange> filterIntersections(DateRange range, DateRanges ranges) {
+        return ranges.dateRanges().stream().map(range::intersection).flatMap(Optional::stream).toList();
     }
 
-    private List<Degree> degreeDuringExperience(LocalDate experienceStart, LocalDate experienceEnd,
-                                                List<Degree> degrees) {
-        return degrees.stream().filter(degree -> {
-            LocalDate end = getDateOrTodayIfDateIsNull(degree.getEndDate());
-            return degree.getStartDate().isBefore(experienceEnd) && end.isAfter(experienceStart);
-        }).toList();
+    private DateRange toDateRange(Experience experience) {
+        return new DateRange(experience.getStartDate(), experience.getEndDate());
+    }
+
+    private DateRange toDateRange(Degree degree) {
+        return new DateRange(degree.getStartDate(), degree.getEndDate());
     }
 
     private static BigDecimal getWorkPercentFactor(Experience experience) {
