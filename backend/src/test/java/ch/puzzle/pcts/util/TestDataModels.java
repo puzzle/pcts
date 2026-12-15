@@ -508,6 +508,18 @@ public class TestDataModels {
             .withEndDate(LocalDate.of(2024, 7, 15))
             .build();
 
+    public static final Experience EXPERIENCE_4 = new Experience.Builder()
+            .withId(EXPERIENCE_4_ID)
+            .withMember(MEMBER_2)
+            .withName("Experience 3")
+            .withEmployer("Employer 3")
+            .withPercent(60)
+            .withType(EXP_TYPE_1)
+            .withComment("Comment test 3")
+            .withStartDate(LocalDate.of(2023, 7, 16))
+            .withEndDate(LocalDate.of(2024, 7, 15))
+            .build();
+
     public static final List<MemberOverview> MEMBER_1_OVERVIEWS = List
             .of(
                 // 1. Cert 1, Lead 1, Exp 2
@@ -715,6 +727,12 @@ public class TestDataModels {
     public static final ExperienceCalculation EXP_CALC_3 = new ExperienceCalculation(EXPERIENCE_CALC_3_ID,
                                                                                      null,
                                                                                      EXPERIENCE_3,
+                                                                                     Relevancy.NORMAL,
+                                                                                     "Comment");
+
+    public static final ExperienceCalculation EXP_CALC_4 = new ExperienceCalculation(EXPERIENCE_CALC_4_ID,
+                                                                                     null,
+                                                                                     EXPERIENCE_4,
                                                                                      Relevancy.NORMAL,
                                                                                      "Comment");
 
