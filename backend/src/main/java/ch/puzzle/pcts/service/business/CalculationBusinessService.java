@@ -13,6 +13,7 @@ import ch.puzzle.pcts.service.validation.CalculationValidationService;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     public Calculation create(Calculation calculation) {
         if (calculation.getState() == CalculationState.ARCHIVED) {
             if (calculation.getDateOfArchival() == null) {
-                calculation.setDateOfArchival(LocalDate.now());
+                calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
             }
         } else {
             calculation.setDateOfArchival(null);
@@ -77,7 +78,7 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     public Calculation update(Long id, Calculation calculation) {
         if (calculation.getState() == CalculationState.ARCHIVED) {
             if (calculation.getDateOfArchival() == null) {
-                calculation.setDateOfArchival(LocalDate.now());
+                calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
             }
         } else {
             calculation.setDateOfArchival(null);
