@@ -87,7 +87,7 @@ public class CalculationController {
     }
 
     @Operation(summary = "Delete a calculation")
-    @ApiResponse(responseCode = "204", description = "calculation deleted successfully", content = @Content)
+    @ApiResponse(responseCode = "204", description = "Calculation deleted successfully", content = @Content)
     @DeleteMapping("{calculationId}")
     public ResponseEntity<Void> deleteCalculation(@Parameter(description = "ID of the calculation to delete.", required = true)
     @PathVariable Long calculationId) {
