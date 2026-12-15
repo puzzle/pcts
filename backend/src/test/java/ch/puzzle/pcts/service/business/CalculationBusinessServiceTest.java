@@ -236,7 +236,7 @@ class CalculationBusinessServiceTest
         when(certificateBusinessService.getCertificatePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
         EXPERIENCE_3.setEndDate(null);
-        EXP_CALC_3.setExperience(EXPERIENCE_2);
+        EXP_CALC_3.setExperience(EXPERIENCE_3);
         calculation.setExperienceCalculations(List.of(EXP_CALC_3));
         calculation.setState(CalculationState.ARCHIVED);
 
