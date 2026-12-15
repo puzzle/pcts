@@ -4,6 +4,10 @@ interface CypressWithNow {
   now: (commandName: string, ...args: unknown[]) => QueryFn;
 }
 
+/**
+ * `cy.now` is Cypress's internal API for calling cypress built-in queries synchronously.
+ * Regular `cy.*` commands cannot be used inside `addQuery` because they are asynchronous.
+ */
 function invokeQuery(name: string, ...args: unknown[]): QueryFn {
   return (cy as CypressWithNow).now(name, ...args);
 }
