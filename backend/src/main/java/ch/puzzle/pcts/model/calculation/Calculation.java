@@ -226,7 +226,6 @@ public class Calculation implements Model {
         private List<CertificateCalculation> certificatesCalculations;
         private List<LeadershipExperienceCalculation> leadershipExperienceCalculations;
         private BigDecimal points;
-        private LocalDate dateOfArchival;
 
         private Builder() {
         }
@@ -287,11 +286,6 @@ public class Calculation implements Model {
 
         public Builder withPoints(BigDecimal points) {
             this.points = points;
-            return this;
-        }
-
-        public Builder withDateOfArchival(LocalDate dateOfArchival) {
-            this.dateOfArchival = dateOfArchival;
             return this;
         }
 
