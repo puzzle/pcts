@@ -47,6 +47,7 @@ describe('CalculationService', () => {
         .toBe('GET');
       req.flush(mockCalculation);
     });
+
     it('should call httpClient.post with the correct URL and body and return the created Calculation', () => {
       const mockCalculation: CalculationModel = calculationModel1;
 
@@ -61,6 +62,7 @@ describe('CalculationService', () => {
         .toBe('POST');
       req.flush(mockCalculation);
     });
+
     it('should call httpClient.put with the correct URL and body and return the updated Calculation', () => {
       const mockCalculation: CalculationModel = calculationModel1;
 
@@ -74,6 +76,7 @@ describe('CalculationService', () => {
         .toBe('PUT');
       req.flush(mockCalculation);
     });
+
     it('should call httpClient.delete with the correct URL', () => {
       const nextSpy = jest.fn();
 
