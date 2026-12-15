@@ -238,6 +238,7 @@ class CalculationBusinessServiceTest
         EXPERIENCE_2.setEndDate(null);
         EXP_CALC_1.setExperience(EXPERIENCE_2);
         calculation.setExperienceCalculations(List.of(EXP_CALC_1));
+        calculation.setState(CalculationState.ARCHIVED);
 
         super.shouldUpdate();
 
