@@ -13,7 +13,6 @@ import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.service.persistence.CalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.CalculationValidationService;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -215,7 +214,7 @@ class CalculationBusinessServiceTest
         super.shouldCreate();
 
         calculation.getExperienceCalculations().forEach(experienceCalculation ->
-            assertNotEquals(null, experienceCalculation.getExperience().getEndDate());
+            assertNotEquals(null, experienceCalculation.getExperience().getEndDate())
         );
 
         verify(experienceBusinessService).createExperienceCalculations(calculation);
