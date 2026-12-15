@@ -1,16 +1,19 @@
 package ch.puzzle.pcts.service.business;
 
-import static ch.puzzle.pcts.util.TestData.CALCULATION_1_ID;
-import static ch.puzzle.pcts.util.TestData.CALCULATION_2_ID;
+import static ch.puzzle.pcts.util.TestData.*;
+import static ch.puzzle.pcts.util.TestDataModels.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.Mockito.*;
 
 import ch.puzzle.pcts.model.calculation.Calculation;
+import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.service.persistence.CalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.CalculationValidationService;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -195,5 +198,63 @@ class CalculationBusinessServiceTest
         assertEquals(BigDecimal.valueOf(3), result.getFirst().getPoints());
 
         verify(persistenceService).getAllByMemberAndRole(member, role);
+    }
+
+    @DisplayName("Should set enddates to today on creation of an archived calculation")
+    @Test
+    void shouldSetEnddatesToTodayOnCreate() {
+        when(experienceBusinessService.getExperiencePoints(any())).thenReturn(BigDecimal.ONE);
+        when(degreeBusinessService.getDegreePoints(any())).thenReturn(BigDecimal.ONE);
+        when(certificateBusinessService.getCertificatePoints(any())).thenReturn(BigDecimal.ONE);
+        when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(any())).thenReturn(BigDecimal.ONE);
+        EXPERIENCE_2.setEndDate(null);
+        EXP_CALC_1.setExperience(EXPERIENCE_2);
+        calculation.setExperienceCalculations(List.of(EXP_CALC_1));
+        calculation.setState(CalculationState.ARCHIVED);
+
+        super.shouldCreate();
+
+        calculation.getExperienceCalculations().forEach(experienceCalculation ->
+            assertNotEquals(null, experienceCalculation.getExperience().getEndDate());
+        );
+
+        verify(experienceBusinessService).createExperienceCalculations(calculation);
+        verify(certificateBusinessService).createCertificateCalculations(calculation);
+        verify(degreeBusinessService).createDegreeCalculations(calculation);
+        verify(leadershipExperienceBusinessService).createLeadershipExperienceCalculations(calculation);
+
+        verify(experienceBusinessService).getExperiencePoints(any());
+        verify(degreeBusinessService).getDegreePoints(any());
+        verify(certificateBusinessService).getCertificatePoints(any());
+        verify(leadershipExperienceBusinessService).getLeadershipExperiencePoints(any());
+    }
+
+    @DisplayName("Should set enddates on changing state to archived")
+    @Test
+    void shouldSetEnddatesToTodayOnArchival() {
+        when(experienceBusinessService.getExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
+        when(degreeBusinessService.getDegreePoints(anyLong())).thenReturn(BigDecimal.ONE);
+        when(certificateBusinessService.getCertificatePoints(anyLong())).thenReturn(BigDecimal.ONE);
+        when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
+        EXPERIENCE_2.setEndDate(null);
+        EXP_CALC_1.setExperience(EXPERIENCE_2);
+        calculation.setExperienceCalculations(List.of(EXP_CALC_1));
+
+        super.shouldUpdate();
+
+        calculation.getExperienceCalculations().forEach(experienceCalculation ->
+            assertNotEquals(null, experienceCalculation.getExperience().getEndDate())
+        );
+
+        verify(validationService).validateOnUpdate(CALCULATION_1_ID, calculation);
+        verify(experienceBusinessService).updateExperienceCalculations(calculation);
+        verify(certificateBusinessService).updateCertificateCalculations(calculation);
+        verify(degreeBusinessService).updateDegreeCalculations(calculation);
+        verify(leadershipExperienceBusinessService).updateLeadershipExperienceCalculations(calculation);
+
+        verify(experienceBusinessService).getExperiencePoints(anyLong());
+        verify(degreeBusinessService).getDegreePoints(anyLong());
+        verify(certificateBusinessService).getCertificatePoints(anyLong());
+        verify(leadershipExperienceBusinessService).getLeadershipExperiencePoints(anyLong());
     }
 }
