@@ -168,27 +168,27 @@ VALUES
     (8, 3, 'Led onboarding training for new hires.', NULL),
     (1, 3, 'Led onboarding training for new hires.', NULL);
 
-INSERT INTO calculation (member_id, role_id, state, publication_date, publicized_by)
+INSERT INTO calculation (member_id, role_id, state, publication_date, publicized_by, date_of_archival)
 VALUES
-    (1, 1, 'ACTIVE', '2025-02-02', 'system'),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (1, 1, 'DRAFT', NULL, NULL),
-    (2, 2, 'ACTIVE', '2025-02-02', 'system'),
-    (3, 3, 'ARCHIVED', '2025-01-10', 'admin_user'),
-    (4, 4, 'DRAFT', NULL, NULL),
-    (1, 5, 'ACTIVE', '2025-01-28', 'admin_user'),
-    (1, 1, 'ARCHIVED', '2025-01-28', 'admin_user'),
-    (8, 1, 'ARCHIVED', '2025-03-01', 'admin_user'),
-    (8, 1, 'ACTIVE', '2025-03-10', 'admin_user'),
-    (5, 5, 'ACTIVE', '2025-01-28', 'admin_user');
+    (1, 1, 'ACTIVE', '2025-02-02', 'system', NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (1, 1, 'DRAFT', NULL, NULL, NULL),
+    (2, 2, 'ACTIVE', '2025-02-02', 'system', NULL),
+    (3, 3, 'ARCHIVED', '2025-01-10', 'admin_user', '2025-02-01'),
+    (4, 4, 'DRAFT', NULL, NULL, NULL),
+    (1, 5, 'ACTIVE', '2025-01-28', 'admin_user', NULL),
+    (1, 1, 'ARCHIVED', '2025-01-28', 'admin_user', '2025-02-01'),
+    (8, 1, 'ARCHIVED', '2025-03-01', 'admin_user', '2025-03-09'),
+    (8, 1, 'ACTIVE', '2025-03-10', 'admin_user', NULL),
+    (5, 5, 'ACTIVE', '2025-01-28', 'admin_user', NULL);
 
 INSERT INTO experience_calculation
 (calculation_id, experience_id, relevancy, comment)
