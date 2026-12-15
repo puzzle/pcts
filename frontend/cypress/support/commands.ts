@@ -4,29 +4,15 @@ interface CypressWithNow {
   now: (commandName: string, ...args: unknown[]) => QueryFn;
 }
 
-/**
- * Delegates to Cypress's built-in queries (`get`, `find`, `contains`) via the
- * internal `cy.now` API so `cy.within()`, Shadow DOM, and exact `.contains()`
- * semantics are preserved across retries.
- */
 function invokeQuery(name: string, ...args: unknown[]): QueryFn {
-  return (cy as unknown as CypressWithNow).now(name, ...args);
+  return (cy as CypressWithNow).now(name, ...args);
 }
 
-function createTestIdQuery(commandName: 'getByTestId' | 'findByTestId',
-  baseQuery: 'get' | 'find') {
+function createTestIdQuery(baseQuery: 'get' | 'find') {
   return function(testId: string, text?: string) {
     const selector = `[data-testid="${testId}"]`;
-    const findElements = invokeQuery(baseQuery, selector, { log: false });
-    const filterByText = text ? invokeQuery('contains', text, { log: false }) : null;
-
-    const log = Cypress.log({
-      name: commandName,
-      message: text ? `${testId}, "${text}"` : testId,
-      consoleProps: () => ({ testId,
-        text,
-        selector })
-    });
+    const findElements = invokeQuery(baseQuery, selector);
+    const filterByText = text ? invokeQuery('contains', text) : null;
 
     return (subject?: JQuery<HTMLElement>) => {
       if (baseQuery === 'find' && !subject?.length) {
@@ -35,19 +21,15 @@ function createTestIdQuery(commandName: 'getByTestId' | 'findByTestId',
 
       const elements = findElements(subject);
 
-      // Skip `contains` while nothing matched yet so it does not search globally
-      const result = filterByText && elements?.length
+      return filterByText && elements?.length
         ? filterByText(elements)
         : elements;
-
-      log?.set({ $el: result });
-      return result;
     };
   };
 }
 
-Cypress.Commands.addQuery('getByTestId', createTestIdQuery('getByTestId', 'get'));
-Cypress.Commands.addQuery('findByTestId', createTestIdQuery('findByTestId', 'find'));
+Cypress.Commands.addQuery('getByTestId', createTestIdQuery('get'));
+Cypress.Commands.addQuery('findByTestId', createTestIdQuery('find'));
 
 Cypress.Commands.add('loginAsUser', (user: any) => {
   cy.session(user.username, () => {
