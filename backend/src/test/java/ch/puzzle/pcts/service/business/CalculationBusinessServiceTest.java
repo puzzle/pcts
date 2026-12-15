@@ -235,9 +235,9 @@ class CalculationBusinessServiceTest
         when(degreeBusinessService.getDegreePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
-        EXPERIENCE_2.setEndDate(null);
-        EXP_CALC_1.setExperience(EXPERIENCE_2);
-        calculation.setExperienceCalculations(List.of(EXP_CALC_1));
+        EXPERIENCE_3.setEndDate(null);
+        EXP_CALC_3.setExperience(EXPERIENCE_2);
+        calculation.setExperienceCalculations(List.of(EXP_CALC_3));
         calculation.setState(CalculationState.ARCHIVED);
 
         super.shouldUpdate();
