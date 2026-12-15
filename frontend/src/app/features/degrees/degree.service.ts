@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { DateTime } from 'luxon';
 import { DegreeModel } from './degree.model';
 import { DegreeDto } from './dto/degree.dto';
+import { parseDates } from '../../shared/utils/DateHandler';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class DegreeService {
 
   getDegreeById(id: number): Observable<DegreeModel> {
     return this.httpClient.get<DegreeModel>(`${this.API_URL}/${id}`)
-      .pipe(map((degree) => this.parseDates(degree)));
+      .pipe(map((degree) => parseDates(degree, ['startDate'], ['endDate'])));
   }
 
   addDegree(degree: DegreeModel): Observable<DegreeModel> {
@@ -43,13 +44,5 @@ export class DegreeService {
       endDate: model.endDate ? DateTime.fromJSDate(model.endDate)
         .toISODate() : null
     };
-  }
-
-  // TODO this is going to be refactored in #769
-  private parseDates(degree: DegreeModel) {
-    degree.startDate = new Date(degree.startDate ?? '');
-    degree.endDate = new Date(degree.endDate ?? '');
-
-    return degree;
   }
 }

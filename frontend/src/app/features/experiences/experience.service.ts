@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { DateTime } from 'luxon';
 import { ExperienceModel } from './experience.model';
 import { ExperienceDto } from './dto/experience.dto';
+import { parseDates } from '../../shared/utils/DateHandler';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class ExperienceService {
 
   getExperienceById(id: number): Observable<ExperienceModel> {
     return this.httpClient.get<ExperienceModel>(`${this.API_URL}/${id}`)
-      .pipe(map((experience) => this.parseDates(experience)));
+      .pipe(map((experience) => parseDates(experience, ['startDate'], ['endDate'])));
   }
 
   addExperience(experience: ExperienceModel): Observable<ExperienceModel> {
@@ -43,12 +44,5 @@ export class ExperienceService {
       endDate: model.endDate ? DateTime.fromJSDate(model.endDate)
         .toISODate() : null
     };
-  }
-
-  // TODO this is going to be refactored in #769
-  private parseDates(experience: ExperienceModel) {
-    experience.startDate = new Date(experience.startDate ?? '');
-    experience.endDate = new Date(experience.endDate ?? '');
-    return experience;
   }
 }
