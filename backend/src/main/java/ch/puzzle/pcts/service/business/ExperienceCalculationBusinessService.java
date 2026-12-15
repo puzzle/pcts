@@ -14,6 +14,7 @@ import ch.puzzle.pcts.service.validation.ExperienceCalculationValidationService;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -26,9 +27,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private final DegreeBusinessService degreeBusinessService;
 
     private static final BigDecimal DAYS_PER_YEAR = BigDecimal.valueOf(365);
-
-    private record DegreeOverlapContext(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
-    }
 
     protected ExperienceCalculationBusinessService(ExperienceCalculationValidationService validationService,
                                                    ExperienceCalculationPersistenceService persistenceService,
@@ -112,10 +110,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .deleteAllById(existing.stream().map(ExperienceCalculation::getId).toList());
     }
 
-    /*
-     * The divisions are rounded to a DECIMAL128 digit because numbers with a
-     * infinite amount of digits could cause a ArithmeticException
-     */
     private BigDecimal calculatePoints(ExperienceCalculation calculation, List<Degree> degrees) {
         Experience experience = calculation.getExperience();
         Relevancy relevancy = calculation.getRelevancy();
@@ -135,16 +129,14 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         LocalDate startDate = experience.getStartDate();
         LocalDate endDate = getDateOrTodayIfDateIsNull(experience.getEndDate());
 
-        long lifeExperienceDays = getLifeExperienceApplicableDays(new DegreeOverlapContext(startDate,
-                                                                                           endDate,
-                                                                                           degrees));
+        long lifeExperienceDays = getLifeExperienceApplicableDays(startDate, endDate, degrees);
 
         BigDecimal lifeYears = BigDecimal.valueOf(lifeExperienceDays).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
 
         return lifeBasePoints.multiply(lifePercentFactor).multiply(lifeYears);
     }
 
-    private static BigDecimal getWorkExperience(Experience experience, Relevancy relevancy) {
+    private BigDecimal getWorkExperience(Experience experience, Relevancy relevancy) {
         BigDecimal workExperienceBasePoints = experience.getType().getPointsByRelevancy(relevancy);
 
         BigDecimal workPercentFactor = getWorkPercentFactor(experience);
@@ -158,34 +150,30 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return workExperienceBasePoints.multiply(workPercentFactor).multiply(years);
     }
 
-    private static BigDecimal getWorkPercentFactor(Experience experience) {
-        return BigDecimal.valueOf(experience.getPercent(), 2);
-    }
-
-    private static LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
+    private LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
         if (date == null) {
-            return LocalDate.now();
+            return LocalDate.now(ZoneId.systemDefault());
         }
         return date;
     }
 
-    private static long getDaysWithDegreeWork(DegreeOverlapContext degreeOverlapContext) {
-        if (degreeOverlapContext.degrees().isEmpty()) {
+    private long getDaysWithDegreeWork(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
+        if (degrees.isEmpty()) {
             return 0;
         }
 
-        List<Degree> relevantDegrees = overlappingDegrees(degreeOverlapContext)
+        List<Degree> relevantDegrees = overlappingDegrees(experienceStart, experienceEnd, degrees)
                 .stream()
                 .sorted(Comparator.comparing(Degree::getStartDate))
                 .toList();
 
         long days = 0;
-        LocalDate countedUpTo = degreeOverlapContext.experienceStart();
+        LocalDate countedUpTo = experienceStart;
         for (Degree degree : relevantDegrees) {
             LocalDate degreeEnd = getDateOrTodayIfDateIsNull(degree.getEndDate());
 
             LocalDate maxDate = max(degree.getStartDate(), countedUpTo);
-            LocalDate minDate = min(degreeEnd, degreeOverlapContext.experienceEnd());
+            LocalDate minDate = min(degreeEnd, experienceEnd);
 
             if (minDate.isAfter(maxDate)) {
                 days += ChronoUnit.DAYS.between(maxDate, minDate);
@@ -196,23 +184,26 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return days;
     }
 
-    private static long getLifeExperienceApplicableDays(DegreeOverlapContext degreeOverlapContext) {
-        if (!degreeOverlapContext.experienceStart().isBefore(degreeOverlapContext.experienceEnd())) {
+    private long getLifeExperienceApplicableDays(LocalDate experienceStart, LocalDate experienceEnd,
+                                                 List<Degree> degrees) {
+        if (!experienceStart.isBefore(experienceEnd)) {
             return 0;
         }
 
-        long totalDays = ChronoUnit.DAYS
-                .between(degreeOverlapContext.experienceStart(), degreeOverlapContext.experienceEnd());
-        long daysWithDegree = getDaysWithDegreeWork(degreeOverlapContext);
+        long totalDays = ChronoUnit.DAYS.between(experienceStart, experienceEnd);
+        long daysWithDegree = getDaysWithDegreeWork(experienceStart, experienceEnd, degrees);
 
         return totalDays - daysWithDegree;
     }
 
-    private static List<Degree> overlappingDegrees(DegreeOverlapContext degreeOverlapContext) {
-        return degreeOverlapContext.degrees().stream().filter(degree -> {
+    private List<Degree> overlappingDegrees(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
+        return degrees.stream().filter(degree -> {
             LocalDate end = getDateOrTodayIfDateIsNull(degree.getEndDate());
-            return !degree.getStartDate().isAfter(degreeOverlapContext.experienceEnd())
-                   && !end.isBefore(degreeOverlapContext.experienceStart());
+            return !degree.getStartDate().isAfter(experienceEnd) && !end.isBefore(experienceStart);
         }).toList();
+    }
+
+    private static BigDecimal getWorkPercentFactor(Experience experience) {
+        return BigDecimal.valueOf(experience.getPercent(), 2);
     }
 }
