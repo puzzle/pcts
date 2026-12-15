@@ -162,7 +162,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             return 0;
         }
 
-        List<Degree> relevantDegrees = overlappingDegrees(experienceStart, experienceEnd, degrees)
+        List<Degree> relevantDegrees = degreeDuringExperience(experienceStart, experienceEnd, degrees)
                 .stream()
                 .sorted(Comparator.comparing(Degree::getStartDate))
                 .toList();
@@ -172,12 +172,12 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         for (Degree degree : relevantDegrees) {
             LocalDate degreeEnd = getDateOrTodayIfDateIsNull(degree.getEndDate());
 
-            LocalDate maxDate = max(degree.getStartDate(), countedUpTo);
-            LocalDate minDate = min(degreeEnd, experienceEnd);
+            LocalDate startCountingDate = max(degree.getStartDate(), countedUpTo);
+            LocalDate endCountingDate = min(degreeEnd, experienceEnd);
 
-            if (minDate.isAfter(maxDate)) {
-                days += ChronoUnit.DAYS.between(maxDate, minDate);
-                countedUpTo = max(countedUpTo, minDate);
+            if (endCountingDate.isAfter(startCountingDate)) {
+                days += ChronoUnit.DAYS.between(startCountingDate, endCountingDate);
+                countedUpTo = max(countedUpTo, endCountingDate);
             }
         }
 
@@ -196,10 +196,11 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return totalDays - daysWithDegree;
     }
 
-    private List<Degree> overlappingDegrees(LocalDate experienceStart, LocalDate experienceEnd, List<Degree> degrees) {
+    private List<Degree> degreeDuringExperience(LocalDate experienceStart, LocalDate experienceEnd,
+                                                List<Degree> degrees) {
         return degrees.stream().filter(degree -> {
             LocalDate end = getDateOrTodayIfDateIsNull(degree.getEndDate());
-            return !degree.getStartDate().isAfter(experienceEnd) && !end.isBefore(experienceStart);
+            return degree.getStartDate().isBefore(experienceEnd) && end.isAfter(experienceStart);
         }).toList();
     }
 
