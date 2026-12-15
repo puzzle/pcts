@@ -36,7 +36,7 @@ import {
 import { BaseFormComponent } from '../../../shared/form/base-form.component';
 import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-pipe';
 import { Location } from '@angular/common';
-import { RoleModel } from '../../roles/RoleModel';
+import { RoleModel } from '../../roles/role.model';
 import { RoleService } from '../../roles/role.service';
 import { MatChipGrid, MatChipInput, MatChipRemove, MatChipRow } from '@angular/material/chips';
 

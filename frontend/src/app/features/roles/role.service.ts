@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { RoleModel } from './RoleModel';
+import { RoleModel } from './role.model';
 
 @Injectable({
   providedIn: 'root'
