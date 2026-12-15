@@ -37,6 +37,8 @@ export class CalculationDetailViewComponent {
 
   private readonly router = inject(Router);
 
+  protected readonly CalculationState = CalculationState;
+
   calculation = input.required<CalculationModel>();
 
   isCreate = input.required<boolean>();
@@ -71,6 +73,4 @@ export class CalculationDetailViewComponent {
   isState(state: CalculationState): boolean {
     return this.calculation().state === state;
   }
-
-  protected readonly CalculationState = CalculationState;
 }
