@@ -286,7 +286,7 @@ describe('MemberCalculationComponent', () => {
     calculationDetailViewPage.deleteButton()
       .click();
 
-    formPage.shouldShowSuccessToast(' PCTS-Berechnung wurde erfolgreich gelöscht. ');
+    formPage.shouldShowSuccessToast(' PCTS-Berechnung wurde erfolgreich gelöscht.');
 
     cy.url()
       .should('include', 'member/1');
