@@ -16,7 +16,8 @@ export class DegreeService {
 
   getDegreeById(id: number): Observable<DegreeModel> {
     return this.httpClient.get<DegreeModel>(`${this.API_URL}/${id}`)
-      .pipe(map((degree) => parseDates(degree, ['startDate'], ['endDate'])));
+      .pipe(map((degree) => parseDates(degree, { required: ['startDate'],
+        nullable: ['endDate'] })));
   }
 
   addDegree(degree: DegreeModel): Observable<DegreeModel> {

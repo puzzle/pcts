@@ -2,40 +2,48 @@ export const removeTimeZone = (date: Date): Date => {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 };
 
-type RequiredDateKeys<T> = {
-  [K in keyof T]-?: null extends T[K] ? never : T[K] extends Date ? K : never;
-}[keyof T];
-
-type NullableDateKeys<T> = {
-  [K in keyof T]-?: null extends T[K]
-    ? [Exclude<T[K], null | undefined>] extends [never]
-      ? never
-      : Exclude<T[K], null | undefined> extends Date
-        ? K
-        : never
+type ExactKeys<T, ValueType> = {
+  [K in keyof T]-?: [T[K]] extends [ValueType]
+    ? [ValueType] extends [T[K]]
+      ? K
+      : never
     : never;
 }[keyof T];
 
-// TODO this is going to be refactored in #769
-export function parseDates<T extends object>(item: T,
-  requiredDateKeys: readonly RequiredDateKeys<T>[],
-  nullableDateKeys: readonly NullableDateKeys<T>[] = []): T {
-  const result = { ...item };
+type RequiredDateKeys<T> = ExactKeys<T, Date>;
+type NullableDateKeys<T> =
+  | ExactKeys<T, Date | null> |
+  ExactKeys<T, Date | null | undefined>;
 
-  for (const key of requiredDateKeys) {
-    result[key] = new Date(result[key] as string | number | Date) as T[typeof key];
+export interface DateKeyConfig<T> {
+  required?: readonly RequiredDateKeys<T>[];
+  nullable?: readonly NullableDateKeys<T>[];
+}
+
+function toDate(value: unknown): Date {
+  return value instanceof Date ? value : new Date(value as string | number);
+}
+
+function toNullableDate(value: unknown): Date | null {
+  if (!value) {
+    return null;
   }
 
-  for (const key of nullableDateKeys) {
-    const value = result[key];
+  const parsedDate = toDate(value);
+  return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
+}
 
-    if (!value) {
-      result[key] = null as T[typeof key];
-      continue;
-    }
+// TODO this is going to be refactored in #769
+export function parseDates<T extends object>(item: T,
+  config: DateKeyConfig<T>): T {
+  const result = { ...item };
 
-    const parsedDate = value instanceof Date ? value : new Date(value as string | number);
-    result[key] = (isNaN(parsedDate.getTime()) ? null : parsedDate) as T[typeof key];
+  for (const key of config.required ?? []) {
+    result[key] = toDate(result[key]) as T[typeof key];
+  }
+
+  for (const key of config.nullable ?? []) {
+    result[key] = toNullableDate(result[key]) as T[typeof key];
   }
 
   return result;

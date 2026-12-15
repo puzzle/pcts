@@ -16,7 +16,8 @@ export class ExperienceService {
 
   getExperienceById(id: number): Observable<ExperienceModel> {
     return this.httpClient.get<ExperienceModel>(`${this.API_URL}/${id}`)
-      .pipe(map((experience) => parseDates(experience, ['startDate'], ['endDate'])));
+      .pipe(map((experience) => parseDates(experience, { required: ['startDate'],
+        nullable: ['endDate'] })));
   }
 
   addExperience(experience: ExperienceModel): Observable<ExperienceModel> {
