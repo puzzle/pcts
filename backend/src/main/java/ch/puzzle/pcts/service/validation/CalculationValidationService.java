@@ -25,7 +25,7 @@ public class CalculationValidationService extends ValidationBase<Calculation> {
         super.validateOnUpdate(id, model);
         CalculationState oldModelState = persistenceService.getById(id).getState();
 
-        if (oldModelState.isUpdatable()) {
+        if (!oldModelState.isUpdatable()) {
             throw new PCTSException(HttpStatus.BAD_REQUEST,
                                     buildGenericErrorDto(ErrorKey.ARCHIVED_CALCULATION_NOT_EDITABLE,
                                                          Map
@@ -43,7 +43,7 @@ public class CalculationValidationService extends ValidationBase<Calculation> {
         super.validateOnDelete(id);
         CalculationState state = persistenceService.getById(id).getState();
 
-        if (state.isDeletable()) {
+        if (!state.isDeletable()) {
             throw new PCTSException(HttpStatus.BAD_REQUEST,
                                     buildGenericErrorDto(ErrorKey.DELETE_CALCULATION_IS_NOT_DRAFT,
                                                          Map
