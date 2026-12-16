@@ -111,15 +111,16 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         var experience = experienceCalculation.getExperience();
         BigDecimal workPercentFactor = getWorkPercentFactor(experience);
 
-        var experienceCalculationRelevancy = experienceCalculation.getRelevancy();
-        var lifeExperiencePoints = BigDecimal.ONE; // Relevancy of life experience is always poorly
-
         var experienceRange = toDateRange(experience);
         var degreeRanges = new DateRanges(degrees.stream().map(this::toDateRange).toList());
+
+        var experienceCalculationRelevancy = experienceCalculation.getRelevancy();
 
         BigDecimal workExperience = pointsForDays(experience
                 .getType()
                 .getPointsByRelevancy(experienceCalculationRelevancy), workPercentFactor, experienceRange.days());
+
+        var lifeExperiencePoints = BigDecimal.ONE; // Relevancy of life experience is always poorly
 
         BigDecimal lifeExperience = pointsForDays(lifeExperiencePoints,
                                                   BigDecimal.ONE.subtract(workPercentFactor),
