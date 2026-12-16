@@ -36,20 +36,20 @@ export class CrudButtonComponent {
     switch (this.mode()) {
       case 'edit':
         if (this.idFromRoute) {
-          this.router.navigate([this.router.url,
+          void this.router.navigate([this.router.url,
             'edit']);
         }
         break;
 
       case 'delete':
         if (this.idFromRoute) {
-          this.router.navigate([this.router.url,
+          void this.router.navigate([this.router.url,
             'delete']);
         }
         break;
 
       case 'add':
-        this.router.navigate([this.router.url,
+        void this.router.navigate([this.router.url,
           'add']);
         break;
 
