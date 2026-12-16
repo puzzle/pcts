@@ -208,7 +208,7 @@
   "ERROR": {
     "NOT_AUTHENTICATED": "Benutzer ist nicht oder falsch angemeldet.",
     "UPDATE_ARCHIVED_CALCULATION": "Archivierte Berechnungen kann man nicht editieren.",
-    "DELETE_CALCULATION_IS_NOT_DRAFT": "Berechungen in Entwurf kann man nur löschen.",
+    "DELETE_CALCULATION_IS_NOT_DRAFT": "Nur Entwürfe können gelöscht werden.",
     "NOT_ALLOWED": "Der angemeldete Benutzer hat keine Berechtigung diese Aktion auszuführen.",
     "ATTRIBUTE_NOT_NULL": "{{FIELD}} darf nicht leer sein.",
     "ATTRIBUTE_NOT_NEGATIVE": "{{FIELD}} mit dem Wert {{IS}} darf nicht negativ sein.",
