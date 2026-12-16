@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-class DateRangeUtilTest {
+class DateRangeTest {
 
     @Test
     void shouldCreateDateRangeWithValidDates() {

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class DateRangesUtilTest {
+class DateRangesTest {
 
     @Test
     void shouldCalculateUnionDaysWithoutOverlappingRanges() {
