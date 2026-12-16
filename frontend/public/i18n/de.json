@@ -86,8 +86,7 @@
       "ACTION": "bearbeiten",
       "BUTTONS": {
         "ACTION": "Speichern",
-        "CANCEL": "Abbrechen",
-        "DELETE": "Eintrag löschen"
+        "CANCEL": "Abbrechen"
       }
     },
     "DELETE": {
@@ -195,9 +194,8 @@
       "FROM": "vom",
       "COPY": "Kopieren nach",
       "THREE_DOT_MENU_COLUMN": "",
-      "DELETE": {
-        "INFO": "Es ist nur möglich Entwürfe zu löschen.",
-        "BUTTON": "PCTS-Berechnung löschen"
+      "INFO": {
+        "DELETE": "Es ist nur möglich Entwürfe zu löschen."
       }
     },
     "FORM": {
