@@ -4,7 +4,6 @@ import { HttpClient } from '@angular/common/http';
 import { CertificateModel } from './certificate.model';
 import { CertificateDto } from './dto/certificate.dto';
 import { DateTime } from 'luxon';
-import { parseDates } from '../../shared/utils/DateHandler';
 
 @Injectable({
   providedIn: 'root'
@@ -16,8 +15,7 @@ export class CertificateService {
 
   getCertificateById(id: number): Observable<CertificateModel> {
     return this.httpClient.get<CertificateModel>(`${this.API_URL}/${id}`)
-      .pipe(map((certificate) => parseDates(certificate, { required: ['completedAt'],
-        nullable: ['validUntil'] })));
+      .pipe(map((certificate) => this.parseDates(certificate)));
   }
 
   addCertificate(certificate: CertificateModel): Observable<CertificateModel> {
@@ -42,5 +40,12 @@ export class CertificateService {
         .toISODate() : null,
       comment: model.comment
     };
+  }
+
+  // TODO this is going to be refactored in #769
+  private parseDates(certificate: CertificateModel) {
+    certificate.completedAt = new Date(certificate.completedAt ?? '');
+    certificate.validUntil = certificate.validUntil ? new Date(certificate.validUntil) : null;
+    return certificate;
   }
 }
