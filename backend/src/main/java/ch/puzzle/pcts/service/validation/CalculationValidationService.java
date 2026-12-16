@@ -34,7 +34,7 @@ public class CalculationValidationService extends ValidationBase<Calculation> {
                                                                      FieldKey.FIELD,
                                                                      "state",
                                                                      FieldKey.IS,
-                                                                     oldModelState.name())));
+                                                                     oldModelState.toString())));
         }
     }
 
