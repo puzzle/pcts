@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalActionsComponent } from './modal-actions.component';
 import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
+import { provideRouter } from '@angular/router';
 
 describe('ModalActionsComponent', () => {
   let component: ModalActionsComponent;
@@ -8,7 +9,8 @@ describe('ModalActionsComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ModalActionsComponent]
+      imports: [ModalActionsComponent],
+      providers: [provideRouter([])]
     })
       .compileComponents();
 

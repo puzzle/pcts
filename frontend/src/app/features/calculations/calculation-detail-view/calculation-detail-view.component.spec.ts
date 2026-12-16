@@ -35,7 +35,8 @@ describe('CalculationDetailViewComponent', () => {
     };
 
     routerMock = {
-      navigate: jest.fn()
+      navigate: jest.fn(),
+      url: '/calculation/1'
     };
 
     routeMock = {} as unknown as ActivatedRoute;
