@@ -213,13 +213,11 @@ class ExperienceCalculationBusinessServiceTest
     void shouldCalculateExperiencePoints(Relevancy relevancy, BigDecimal basePoints, int percent, LocalDate startDate,
                                          LocalDate endDate, BigDecimal expected, List<Degree> degrees) {
 
-        BigDecimal littleRelevantPoints = BigDecimal.ONE;
 
         when(degreeBusinessService.findAllByMember(any())).thenReturn(degrees);
 
         ExperienceType type = mock(ExperienceType.class);
         when(type.getPointsByRelevancy(relevancy)).thenReturn(basePoints);
-        when(type.getLittleRelevantPoints()).thenReturn(littleRelevantPoints);
 
         Experience exp = mock(Experience.class);
         when(exp.getType()).thenReturn(type);
