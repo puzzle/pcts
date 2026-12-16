@@ -20,7 +20,8 @@ public record DateRange(LocalDate start, LocalDate end) {
     public long days() {
         return ChronoUnit.DAYS.between(start, end);
     }
-
+    // Based on the date range overlap approach explained here:
+    // https://www.baeldung.com/java-check-two-date-ranges-overlap
     public Optional<DateRange> intersection(DateRange other) {
         LocalDate intersectionStart = max(this.start, other.start());
         LocalDate intersectionEnd = min(this.end, other.end());
