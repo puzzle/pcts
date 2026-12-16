@@ -61,7 +61,7 @@ describe('MemberFormComponent', () => {
         .submitButtonShouldBe('disabled');
       FormPage.typeAndBlur('birthDate', '10.10.2000')
         .submitButtonShouldBe('disabled');
-      FormPage.typeAndBlur('employmentState', 'B')
+      FormPage.type('employmentState', 'B')
         .submitButtonShouldBe('disabled');
 
       cy.get('mat-option')
@@ -83,6 +83,8 @@ describe('MemberFormComponent', () => {
 
     it('should submit member and show him in list', () => {
       OverviewPage.visit();
+      OverviewPage.title()
+        .should('be.visible');
       FormPage.visitAdd('member');
 
       FormPage.submitButtonShouldBe('disabled');
@@ -91,13 +93,13 @@ describe('MemberFormComponent', () => {
       FormPage.typeAndBlur('abbreviation', 'JD');
       FormPage.typeAndBlur('birthDate', '10.10.2000');
       FormPage.typeAndBlur('dateOfHire', '10.10.2000');
-      FormPage.typeAndBlur('employmentState', 'B');
+      FormPage.type('employmentState', 'B');
 
       cy.get('mat-option')
         .contains('Bewerber')
         .click();
 
-      FormPage.typeAndBlur('organisationUnit', '/zh');
+      FormPage.type('organisationUnit', '/zh');
 
       cy.get('mat-option')
         .contains('/zh')
@@ -137,6 +139,8 @@ describe('MemberFormComponent', () => {
 
     it('should save changes to member', () => {
       FormPage.visitEdit(1, 'member');
+      cy.getByTestId('firstName')
+        .should('not.have.value', '');
 
       FormPage.clearAndBlur('firstName');
       FormPage.typeAndBlur('firstName', 'Lena');
@@ -154,7 +158,7 @@ describe('MemberFormComponent', () => {
       FormPage.typeAndBlur('dateOfHire', '15.07.2021');
 
       FormPage.clearAndBlur('employmentState');
-      FormPage.typeAndBlur('employmentState', 'Member');
+      FormPage.type('employmentState', 'Member');
       cy.get('mat-option')
         .contains('Member')
         .click();
@@ -166,13 +170,16 @@ describe('MemberFormComponent', () => {
         .click();
 
       FormPage.clearAndBlur('organisationUnit');
-      FormPage.typeAndBlur('organisationUnit', '/zh');
+      FormPage.type('organisationUnit', '/zh');
       cy.get('mat-option')
         .contains('/zh')
         .click();
 
       FormPage.save();
+      FormPage.shouldShowSuccessToast('Member wurde erfolgreich aktualisiert.');
       OverviewPage.visit();
+      OverviewPage.title()
+        .should('be.visible');
 
       FormPage.visitEdit(1, 'member');
       const expectedMemberData = {
@@ -216,6 +223,8 @@ describe('MemberFormComponent', () => {
     cases.forEach(({ input, field, expectedMessage, expectError }) => {
       it(`should show toaster with ${expectedMessage}`, () => {
         FormPage.visitEdit(2, 'member');
+        cy.getByTestId('firstName')
+          .should('not.have.value', '');
         FormPage.clearAndBlur(field);
         FormPage.typeAndBlur(field, input);
         FormPage.save();

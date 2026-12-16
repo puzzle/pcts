@@ -3,11 +3,15 @@ import { errorColor, successColor } from '../support/helper/colors';
 class FormPage {
   visitAdd(modelPathName: string) {
     cy.visit(`/${modelPathName}/add`);
+    cy.url()
+      .should('include', `/${modelPathName}/add`);
     return this;
   }
 
   visitEdit(modelId: number | string, modelPathName: string) {
     cy.visit(`/${modelPathName}/${modelId}/edit`);
+    cy.url()
+      .should('include', `/${modelPathName}/${modelId}/edit`);
     return this;
   }
 
