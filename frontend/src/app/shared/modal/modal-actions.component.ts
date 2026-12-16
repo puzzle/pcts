@@ -3,7 +3,7 @@ import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
 import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
 import { MenuButtonComponent } from '../button/menu-button/menu-button.component';
 import { MatButtonModule } from '@angular/material/button';
-import { DeleteButtonComponent } from '../button/delete-button/delete-button.component';
+import { CrudButtonComponent } from '../button/crud-button/crud-button.component';
 
 @Component({
   selector: 'app-modal-actions',
@@ -11,7 +11,7 @@ import { DeleteButtonComponent } from '../button/delete-button/delete-button.com
     MatButtonModule,
     ScopedTranslationPipe,
     MenuButtonComponent,
-    DeleteButtonComponent
+    CrudButtonComponent
   ],
   templateUrl: './modal-actions.component.html'
 })
@@ -52,7 +52,7 @@ export class ModalActionsComponent {
     this.submitAction.emit(mode);
   }
 
-  handleDelete() {
+  handleDelete = (): void => {
     this.deleteAction.emit(ModalSubmitMode.DELETE);
-  }
+  };
 }

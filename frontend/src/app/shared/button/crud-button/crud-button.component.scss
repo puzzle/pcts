@@ -1,8 +1,13 @@
-.delete-button {
-  color: var(--bs-danger, #dc3545);
-  border: none;
-
+button.crud-button.mat-mdc-button-base {
   &:disabled {
     color: var(--bs-gray-500, gray);
+  }
+
+  &.delete-button {
+    border: none;
+
+    &:not(:disabled) {
+      color: var(--bs-danger, #dc3545);
+    }
   }
 }

@@ -29,8 +29,6 @@
     </div>
   </div>
   @if (hasDeleteSubmitMode()){
-    <app-delete-button
-      [text]="deleteKey | scopedTranslation"
-      (deleteClicked)="handleDelete()" />
+    <app-crud-button mode="delete" [customOnClick]="handleDelete"/>
   }
 </div>
