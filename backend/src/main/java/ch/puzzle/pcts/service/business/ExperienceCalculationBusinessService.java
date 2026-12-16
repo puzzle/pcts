@@ -11,6 +11,7 @@ import ch.puzzle.pcts.util.DateRange;
 import ch.puzzle.pcts.util.DateRanges;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -146,11 +147,13 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private DateRange toDateRange(Experience experience) {
-        return new DateRange(experience.getStartDate(), experience.getEndDate());
+        LocalDate endDate = experience.getEndDate() != null ? experience.getEndDate() : LocalDate.now();
+        return new DateRange(experience.getStartDate(), endDate);
     }
 
     private DateRange toDateRange(Degree degree) {
-        return new DateRange(degree.getStartDate(), degree.getEndDate());
+        LocalDate endDate = degree.getEndDate() != null ? degree.getEndDate() : LocalDate.now();
+        return new DateRange(degree.getStartDate(), endDate);
     }
 
     private static BigDecimal getWorkPercentFactor(Experience experience) {
