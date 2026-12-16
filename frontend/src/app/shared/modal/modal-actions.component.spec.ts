@@ -16,6 +16,7 @@ describe('ModalActionsComponent', () => {
 
     fixture = TestBed.createComponent(ModalActionsComponent);
     fixture.componentRef.setInput('submitModes', [ModalSubmitMode.SAVE]);
+    fixture.componentRef.setInput('modelName', 'test');
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
