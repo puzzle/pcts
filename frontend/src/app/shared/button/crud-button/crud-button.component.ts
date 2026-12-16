@@ -22,7 +22,7 @@ export class CrudButtonComponent {
   disabled = input<boolean>(false);
 
   // This logic gets the model name from the URL. It assumes that the URL structure is 'root/modelName/'
-  protected modelName: string = this.router.url?.split('/')[1] ?? '';
+  modelName = input<string>(this.router.url?.split('/')[1] ?? '');
 
   mode = input<'add' | 'edit' | 'delete'>('add');
 

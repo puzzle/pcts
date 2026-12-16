@@ -16,6 +16,8 @@ import { CrudButtonComponent } from '../button/crud-button/crud-button.component
   templateUrl: './modal-actions.component.html'
 })
 export class ModalActionsComponent {
+  modelName = input.required<string>();
+
   @Input() isValid = false;
 
   @Input() cancelKey = 'BUTTONS.CANCEL';

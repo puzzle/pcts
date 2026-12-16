@@ -40,6 +40,7 @@
 
   <ng-container actions>
     <app-modal-actions
+      modelName="certificate"
       [submitModes]="this.data.submitOptions"
       [isValid]="formGroup.valid"
       (cancelAction)="onCancel()"

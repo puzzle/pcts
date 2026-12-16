@@ -53,7 +53,7 @@ class CalculationDetailViewPage extends Page {
   }
 
   deleteButton() {
-    return cy.getByTestId('delete-button');
+    return cy.getByTestId('delete-calculation-button');
   }
 }
 

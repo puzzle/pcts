@@ -165,7 +165,7 @@ describe('Certificate modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-button')
+      cy.getByTestId('delete-certificate-button')
         .click();
       formPage.shouldShowSuccessToast('Zertifikat wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

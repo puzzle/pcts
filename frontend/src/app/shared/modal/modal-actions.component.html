@@ -29,6 +29,6 @@
     </div>
   </div>
   @if (hasDeleteSubmitMode()){
-    <app-crud-button mode="delete" [customOnClick]="handleDelete"/>
+    <app-crud-button [modelName]="modelName()" mode="delete" [customOnClick]="handleDelete"/>
   }
 </div>

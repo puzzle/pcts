@@ -34,7 +34,7 @@
 
     @if (!isCreate()) {
       <div class="d-flex align-items-center gap-1">
-        <app-crud-button mode="delete" [disabled]="!this.isState(CalculationState.DRAFT)" [customOnClick]="deleteCalculation"/>
+        <app-crud-button mode="delete" [disabled]="!this.isState(CalculationState.DRAFT)" [customOnClick]="deleteCalculation" modelName="calculation"/>
 
         @if (!this.isState(CalculationState.DRAFT)) {
           <app-info-icon

@@ -119,7 +119,7 @@ describe('LeadershipExperience modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-button')
+      cy.getByTestId('delete-leadership-experience-button')
         .click();
       formPage.shouldShowSuccessToast('Führungserfahrung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();
