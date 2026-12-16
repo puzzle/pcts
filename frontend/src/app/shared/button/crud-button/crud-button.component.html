@@ -1,8 +1,10 @@
 <button
+  [disabled]="disabled()"
   [attr.data-testid]=`${mode()}-${this.modelName}-button`
   type="button"
   mat-stroked-button
   class="text-nowrap"
+  [class.delete-button]="mode() === 'delete'"
   (click)="handleClick()">
 
   <mat-icon>{{ mode() }}</mat-icon>

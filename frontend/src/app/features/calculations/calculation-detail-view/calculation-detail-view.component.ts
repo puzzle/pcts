@@ -12,8 +12,8 @@ import { SubmitButtonComponent } from '../../../shared/button/submit-button/subm
 import { CalculationState } from '../calculation-state.enum';
 import { CancelButtonComponent } from '../../../shared/button/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
-import { DeleteButtonComponent } from '../../../shared/button/delete-button/delete-button.component';
 import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
+import { CrudButtonComponent } from '../../../shared/button/crud-button/crud-button.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -26,8 +26,8 @@ import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-i
     DatePipe,
     SubmitButtonComponent,
     CancelButtonComponent,
-    DeleteButtonComponent,
-    InfoIconComponent
+    InfoIconComponent,
+    CrudButtonComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
@@ -63,12 +63,12 @@ export class CalculationDetailViewComponent {
     });
   }
 
-  deleteCalculation(): void {
+  deleteCalculation = (): void => {
     this.calculationService.deleteCalculation(this.calculation().id)
       .subscribe(() => {
         this.routeToCV();
       });
-  }
+  };
 
   isState(state: CalculationState): boolean {
     return this.calculation().state === state;

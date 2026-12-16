@@ -9,7 +9,8 @@ import { ActivatedRoute, Router } from '@angular/router';
   imports: [MatButton,
     MatIcon,
     ScopedTranslationPipe],
-  templateUrl: './crud-button.component.html'
+  templateUrl: './crud-button.component.html',
+  styleUrl: './crud-button.component.scss'
 })
 export class CrudButtonComponent {
   private readonly router = inject(Router);
@@ -17,6 +18,8 @@ export class CrudButtonComponent {
   private readonly route = inject(ActivatedRoute);
 
   customOnClick = input<() => void>();
+
+  disabled = input<boolean>(false);
 
   // This logic gets the model name from the URL. It assumes that the URL structure is 'root/modelName/'
   protected modelName: string = this.router.url.split('/')[1] ?? '';

@@ -34,11 +34,7 @@
 
     @if (!isCreate()) {
       <div class="d-flex align-items-center gap-1">
-        <app-delete-button
-          class="d-flex"
-          [disabled]="!this.isState(CalculationState.DRAFT)"
-          [text]="'DELETE.BUTTON' | scopedTranslation"
-          (deleteClicked)="deleteCalculation()"/>
+        <app-crud-button mode="delete" [disabled]="!this.isState(CalculationState.DRAFT)" [customOnClick]="deleteCalculation"/>
 
         @if (!this.isState(CalculationState.DRAFT)) {
           <app-info-icon
