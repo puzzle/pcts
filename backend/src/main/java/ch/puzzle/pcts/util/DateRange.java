@@ -5,10 +5,18 @@ import static org.apache.commons.lang3.ObjectUtils.min;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.Optional;
 
 public record DateRange(LocalDate start, LocalDate end) {
+    public DateRange {
+        Objects.requireNonNull(start, "start");
+        Objects.requireNonNull(end, "end");
 
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("Start date must not be after end date");
+        }
+    }
     public long days() {
         return ChronoUnit.DAYS.between(start, end);
     }
