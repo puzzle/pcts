@@ -45,7 +45,7 @@ export class CertificateService {
   // TODO this is going to be refactored in #769
   private parseDates(certificate: CertificateModel) {
     certificate.completedAt = new Date(certificate.completedAt ?? '');
-    certificate.validUntil = new Date(certificate.validUntil ?? '');
+    certificate.validUntil = certificate.validUntil ? new Date(certificate.validUntil) : null;
     return certificate;
   }
 }

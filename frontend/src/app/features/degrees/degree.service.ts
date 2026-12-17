@@ -48,7 +48,7 @@ export class DegreeService {
   // TODO this is going to be refactored in #769
   private parseDates(degree: DegreeModel) {
     degree.startDate = new Date(degree.startDate ?? '');
-    degree.endDate = new Date(degree.endDate ?? '');
+    degree.endDate = degree.endDate ? new Date(degree.endDate) : null;
 
     return degree;
   }

@@ -48,7 +48,7 @@ export class ExperienceService {
   // TODO this is going to be refactored in #769
   private parseDates(experience: ExperienceModel) {
     experience.startDate = new Date(experience.startDate ?? '');
-    experience.endDate = new Date(experience.endDate ?? '');
+    experience.endDate = experience.endDate ? new Date(experience.endDate) : null;
     return experience;
   }
 }
