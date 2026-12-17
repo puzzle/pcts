@@ -29,15 +29,6 @@
     </div>
   </div>
   @if (hasDeleteSubmitMode()){
-    <button
-      class="text-danger"
-      (click)="handleDelete()"
-      type="button"
-      matButton="text"
-      data-testid="delete-button"
-    >
-      {{ deleteKey | scopedTranslation }}
-      <mat-icon>delete</mat-icon>
-    </button>
+    <app-crud-button [modelName]="modelName()" mode="delete" [customOnClick]="handleDelete"/>
   }
 </div>

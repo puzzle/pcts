@@ -197,7 +197,7 @@ describe('Degree Modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-button')
+      cy.getByTestId('delete-degree-button')
         .click();
       formPage.shouldShowSuccessToast('Ausbildung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

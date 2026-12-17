@@ -6,7 +6,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { of } from 'rxjs';
 import { CalculationFormComponent } from '../../../calculations/calculation-form/calculation-form.component';
 import { GenericTableComponent } from '../../../../shared/generic-table/generic-table.component';
-import { CrudButtonComponent } from '../../../../shared/crud-button/crud-button.component';
+import { CrudButtonComponent } from '../../../../shared/button/crud-button/crud-button.component';
 import { CalculationModel } from '../../../calculations/calculationDto';
 import { calculation1, calculationModel1 } from '../../../../shared/test/test-data';
 

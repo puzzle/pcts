@@ -1,9 +1,9 @@
 import { Component, input, Input, output } from '@angular/core';
 import { ModalSubmitMode } from '../enum/modal-submit-mode.enum';
 import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
-import { MenuButtonComponent } from '../menu-button/menu-button.component';
+import { MenuButtonComponent } from '../button/menu-button/menu-button.component';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { CrudButtonComponent } from '../button/crud-button/crud-button.component';
 
 @Component({
   selector: 'app-modal-actions',
@@ -11,11 +11,13 @@ import { MatIcon } from '@angular/material/icon';
     MatButtonModule,
     ScopedTranslationPipe,
     MenuButtonComponent,
-    MatIcon
+    CrudButtonComponent
   ],
   templateUrl: './modal-actions.component.html'
 })
 export class ModalActionsComponent {
+  modelName = input.required<string>();
+
   @Input() isValid = false;
 
   @Input() cancelKey = 'BUTTONS.CANCEL';
@@ -52,7 +54,7 @@ export class ModalActionsComponent {
     this.submitAction.emit(mode);
   }
 
-  handleDelete() {
+  handleDelete = (): void => {
     this.deleteAction.emit(ModalSubmitMode.DELETE);
-  }
+  };
 }

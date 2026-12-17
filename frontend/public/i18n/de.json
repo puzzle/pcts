@@ -86,8 +86,7 @@
       "ACTION": "bearbeiten",
       "BUTTONS": {
         "ACTION": "Speichern",
-        "CANCEL": "Abbrechen",
-        "DELETE": "Eintrag löschen"
+        "CANCEL": "Abbrechen"
       }
     },
     "DELETE": {
@@ -194,7 +193,10 @@
       "ALL_CALCULATIONS": "Alle Berechnungen",
       "FROM": "vom",
       "COPY": "Kopieren nach",
-      "THREE_DOT_MENU_COLUMN": ""
+      "THREE_DOT_MENU_COLUMN": "",
+      "INFO": {
+        "DELETE": "Es ist nur möglich Entwürfe zu löschen."
+      }
     },
     "FORM": {
       "SAVE_FORM": "Speichern",
@@ -204,6 +206,7 @@
   "ERROR": {
     "NOT_AUTHENTICATED": "Benutzer ist nicht oder falsch angemeldet.",
     "UPDATE_ARCHIVED_CALCULATION": "Archivierte Berechnungen kann man nicht editieren.",
+    "DELETE_CALCULATION_IS_NOT_DRAFT": "Nur Entwürfe können gelöscht werden.",
     "NOT_ALLOWED": "Der angemeldete Benutzer hat keine Berechtigung diese Aktion auszuführen.",
     "ATTRIBUTE_NOT_NULL": "{{FIELD}} darf nicht leer sein.",
     "ATTRIBUTE_NOT_NEGATIVE": "{{FIELD}} mit dem Wert {{IS}} darf nicht negativ sein.",

@@ -235,7 +235,7 @@ describe('Experience modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-button')
+      cy.getByTestId('delete-experience-button')
         .click();
       formPage.shouldShowSuccessToast('Berufs- und Lebenserfahrung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

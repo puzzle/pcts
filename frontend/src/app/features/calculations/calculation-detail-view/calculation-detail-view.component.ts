@@ -8,10 +8,12 @@ import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-
 import { CalculationService } from '../calculation.service';
 import { CalculationModel } from '../calculationDto';
 import { CalculationFormComponent } from '../calculation-form/calculation-form.component';
-import { SubmitButtonComponent } from '../../../shared/submit-button/submit-button.component';
+import { SubmitButtonComponent } from '../../../shared/button/submit-button/submit-button.component';
 import { CalculationState } from '../calculation-state.enum';
-import { CancelButtonComponent } from '../../../shared/cancel-button/cancel-button.component';
+import { CancelButtonComponent } from '../../../shared/button/cancel-button/cancel-button.component';
 import { FieldTree, submit } from '@angular/forms/signals';
+import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
+import { CrudButtonComponent } from '../../../shared/button/crud-button/crud-button.component';
 
 @Component({
   selector: 'app-calculation-detail-view',
@@ -23,7 +25,9 @@ import { FieldTree, submit } from '@angular/forms/signals';
     ScopedTranslationPipe,
     DatePipe,
     SubmitButtonComponent,
-    CancelButtonComponent
+    CancelButtonComponent,
+    InfoIconComponent,
+    CrudButtonComponent
   ],
   templateUrl: './calculation-detail-view.component.html',
   styleUrl: 'calculation-detail-view.component.scss'
@@ -32,6 +36,8 @@ export class CalculationDetailViewComponent {
   private readonly calculationService = inject(CalculationService);
 
   private readonly router = inject(Router);
+
+  protected readonly CalculationState = CalculationState;
 
   calculation = input.required<CalculationModel>();
 
@@ -57,7 +63,14 @@ export class CalculationDetailViewComponent {
     });
   }
 
-  isArchived(): boolean {
-    return this.calculation().state === CalculationState.ARCHIVED;
+  deleteCalculation = (): void => {
+    this.calculationService.deleteCalculation(this.calculation().id)
+      .subscribe(() => {
+        this.routeToCV();
+      });
+  };
+
+  isState(state: CalculationState): boolean {
+    return this.calculation().state === state;
   }
 }

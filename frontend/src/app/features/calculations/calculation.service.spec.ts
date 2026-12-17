@@ -47,6 +47,7 @@ describe('CalculationService', () => {
         .toBe('GET');
       req.flush(mockCalculation);
     });
+
     it('should call httpClient.post with the correct URL and body and return the created Calculation', () => {
       const mockCalculation: CalculationModel = calculationModel1;
 
@@ -61,6 +62,7 @@ describe('CalculationService', () => {
         .toBe('POST');
       req.flush(mockCalculation);
     });
+
     it('should call httpClient.put with the correct URL and body and return the updated Calculation', () => {
       const mockCalculation: CalculationModel = calculationModel1;
 
@@ -73,6 +75,21 @@ describe('CalculationService', () => {
       expect(req.request.method)
         .toBe('PUT');
       req.flush(mockCalculation);
+    });
+
+    it('should call httpClient.delete with the correct URL', () => {
+      const nextSpy = jest.fn();
+
+      service.deleteCalculation(1)
+        .subscribe(nextSpy);
+
+      const req = httpMock.expectOne(`${API_URL}/1`);
+      expect(req.request.method)
+        .toBe('DELETE');
+      req.flush(null);
+
+      expect(nextSpy)
+        .toHaveBeenCalledTimes(1);
     });
   });
 
@@ -91,6 +108,32 @@ describe('CalculationService', () => {
         });
 
       const req = httpMock.expectOne(`${API_URL}/${calculation1.id}/copy?roleId=1`);
+      expect(req.request.method)
+        .toBe('GET');
+      req.flush(mockCalculationDto);
+
+      expect(toCalculationModel)
+        .toHaveBeenCalledTimes(1);
+      expect(toCalculationModel)
+        .toHaveBeenCalledWith(mockCalculationDto);
+    });
+  });
+
+  describe('Template endpoint', () => {
+    it('should call httpClient.get with the correct URL and return the template Calculation', () => {
+      const mockCalculation: CalculationModel = calculationModel1;
+      const mockCalculationDto: CalculationDto = calculation1;
+
+      jest.mocked(toCalculationModel)
+        .mockReturnValue(mockCalculation);
+
+      service.getTemplate(1, 2)
+        .subscribe((calc) => {
+          expect(calc)
+            .toEqual(mockCalculation);
+        });
+
+      const req = httpMock.expectOne(`${API_URL}/template/1/2`);
       expect(req.request.method)
         .toBe('GET');
       req.flush(mockCalculationDto);
