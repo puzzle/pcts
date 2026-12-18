@@ -43,13 +43,7 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     @Override
     @Transactional
     public Calculation create(Calculation calculation) {
-        if (calculation.getState() == CalculationState.ARCHIVED) {
-            if (calculation.getDateOfArchival() == null) {
-                calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
-            }
-        } else {
-            calculation.setDateOfArchival(null);
-        }
+        updateDateOfArchival(calculation);
 
         // create base Calculation first to get the final persisted state
         Calculation baseCalc = super.create(calculation);
@@ -76,13 +70,7 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     @Override
     @Transactional
     public Calculation update(Long id, Calculation calculation) {
-        if (calculation.getState() == CalculationState.ARCHIVED) {
-            if (calculation.getDateOfArchival() == null) {
-                calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
-            }
-        } else {
-            calculation.setDateOfArchival(null);
-        }
+        updateDateOfArchival(calculation);
         // update base Calculation first to get the final persisted state
         Calculation baseCalc = super.update(id, calculation);
         // update related entities using the baseCalc we use the not persisted
@@ -199,6 +187,16 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
 
     private static LocalDate getExperienceDate(ExperienceCalculation e) {
         return (e != null && e.getExperience() != null) ? e.getExperience().getEndDate() : null;
+    }
+
+    private void updateDateOfArchival(Calculation calculation) {
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            if (calculation.getDateOfArchival() == null) {
+                calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
+            }
+        } else {
+            calculation.setDateOfArchival(null);
+        }
     }
 
 }
