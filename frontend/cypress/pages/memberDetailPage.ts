@@ -1,4 +1,5 @@
 import { Page } from './page';
+import { tid } from '../support/helper/id-helper';
 
 class MemberDetailPage extends Page {
   visit(id: number) {
@@ -7,7 +8,7 @@ class MemberDetailPage extends Page {
   }
 
   switchTab(tabLabel: string) {
-    cy.getByTestId('cv-tab')
+    cy.get(tid('cv-tab'))
       .find('.mdc-tab')
       .contains(tabLabel)
       .click();
@@ -16,32 +17,31 @@ class MemberDetailPage extends Page {
   }
 
   openModalButton(mode: string, modelName: string) {
-    return cy.getByTestId(`${mode}-${modelName}-button`);
+    return cy.get(tid(`${mode}-${modelName}-button`));
   }
 
-
   editMemberButton() {
-    return cy.getByTestId('edit-member-button');
+    return cy.get(tid('edit-member-button'));
   }
 
   memberDetailData() {
-    return cy.getByTestId('member-detail-data');
+    return cy.get(tid('member-detail-data'));
   }
 
   memberName() {
-    return cy.getByTestId('member-name');
+    return cy.get(tid('member-name'));
   }
 
   memberDetailTitle() {
-    return cy.getByTestId('member-detail-title');
+    return cy.get(tid('member-detail-title'));
   }
 
   memberCvTab() {
-    return cy.getByTestId('cv-tab');
+    return cy.get(tid('cv-tab'));
   }
 
   rolePointBox(roleName: string) {
-    return cy.getByTestId(`role-points-${roleName}`);
+    return cy.get(tid(`role-points-${roleName}`));
   }
 
   assertRoleWithPoints(role: string, points: string) {
@@ -51,7 +51,7 @@ class MemberDetailPage extends Page {
   }
 
   addCalculation() {
-    return cy.getByTestId('add-calculation-button');
+    return cy.get(tid('add-calculation-button'));
   }
 }
 

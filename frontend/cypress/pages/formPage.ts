@@ -1,4 +1,5 @@
 import { errorColor, successColor } from '../support/helper/colors';
+import { tid } from '../support/helper/id-helper';
 
 class FormPage {
   visitAdd(modelPathName: string) {
@@ -16,7 +17,7 @@ class FormPage {
   }
 
   get submitButton() {
-    return cy.getByTestId('submit-button');
+    return cy.get(tid('submit-button'));
   }
 
   save() {
@@ -25,32 +26,32 @@ class FormPage {
   }
 
   clearAndBlur(fieldName: string) {
-    cy.getByTestId(fieldName)
+    cy.get(tid(fieldName))
       .type('123')
       .clear()
       .blur();
   }
 
   typeAndBlur(fieldName: string, text: string) {
-    cy.get(`[data-testid="${fieldName}"]`)
+    cy.get(tid(fieldName))
       .should('be.visible')
       .focus();
-    cy.getByTestId(fieldName)
+    cy.get(tid(fieldName))
       .type(text);
-    cy.getByTestId(fieldName)
+    cy.get(tid(fieldName))
       .should('be.focused')
       .blur();
     return this;
   }
 
   type(fieldName: string, text: string) {
-    cy.getByTestId(fieldName)
+    cy.get(tid(fieldName))
       .type(text);
     return this;
   }
 
   shouldHaveTitle(expectedTitle: string, modelName: string) {
-    cy.getByTestId('title')
+    cy.get(tid('title'))
       .should('include.text', modelName + ' ' + expectedTitle);
     return this;
   }
@@ -60,17 +61,17 @@ class FormPage {
   }
 
   clickSubmitMenuItem(buttonType: string) {
-    cy.getByTestId('menu-button')
+    cy.get(tid('menu-button'))
       .click();
-    cy.getByTestId(`menu-item-${buttonType}`)
+    cy.get(tid(`menu-item-${buttonType}`))
       .click();
   }
 
   shouldShowValidationError(message: string, fieldName: string) {
-    cy.getByTestId('validation-error')
+    cy.get(tid('validation-error'))
       .should('include.text', message);
 
-    cy.getByTestId('validation-error')
+    cy.get(tid('validation-error'))
       .parents('mat-form-field')
       .find('input')
       .invoke('attr', 'data-testid')
@@ -78,21 +79,20 @@ class FormPage {
     return this;
   }
 
-
   shouldHaveFieldValue(fieldName: string, value: string) {
-    cy.getByTestId(fieldName)
+    cy.get(tid(fieldName))
       .should('have.value', value);
   }
 
   shouldShowErrorToast(message: string) {
-    cy.getByTestId('toaster-message')
+    cy.get(tid('toaster-message'))
       .should('include.text', message)
       .should('have.css', 'background-color')
       .and('eq', errorColor());
   }
 
   shouldShowSuccessToast(message: string) {
-    cy.getByTestId('toaster-message')
+    cy.get(tid('toaster-message'))
       .should('include.text', message)
       .should('have.css', 'background-color')
       .and('eq', successColor());
