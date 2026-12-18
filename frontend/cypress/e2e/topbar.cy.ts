@@ -18,7 +18,7 @@ describe('Topbar', () => {
       .shadow()
       .find(tid('support-page-url'))
       .invoke('attr', 'href')
-      .then((href: string) => {
+      .then((href) => {
         cy.get('@getURL.1')
           .its('response.body.helpUrl')
           .should('eq', href);
