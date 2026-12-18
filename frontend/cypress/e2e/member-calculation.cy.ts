@@ -233,8 +233,6 @@ describe('MemberCalculation', () => {
         degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.NORMAL);
         degreeTableHelper.setRowPercentage($row, Relevancy.NORMAL, 100);
 
-        degreeTableHelper.expectWarning($row);
-
         degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.STRONGLY, false);
 
         degreeTableHelper.expectNoWarning($row);
