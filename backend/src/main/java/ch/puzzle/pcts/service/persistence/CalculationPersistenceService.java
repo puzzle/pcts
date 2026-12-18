@@ -9,6 +9,7 @@ import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.repository.CalculationRepository;
 import ch.puzzle.pcts.service.JwtService;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -67,7 +68,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
 
     private void setDateOfArchival(Calculation calculation) {
         if (calculation.getDateOfArchival() == null) {
-            calculation.setDateOfArchival(LocalDate.now());
+            calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
         }
     }
 
