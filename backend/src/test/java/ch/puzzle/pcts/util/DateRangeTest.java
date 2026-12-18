@@ -76,7 +76,9 @@ class DateRangeTest {
         DateRange first = new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 5));
         DateRange second = new DateRange(LocalDate.of(2026, 1, 6), LocalDate.of(2026, 1, 10));
 
-        assertEquals(Optional.empty(), first.intersection(second));
+        Optional<DateRange> result = first.intersection(second);
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -84,6 +86,8 @@ class DateRangeTest {
         DateRange first = new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 5));
         DateRange second = new DateRange(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10));
 
-        assertEquals(Optional.empty(), first.intersection(second));
+        Optional<DateRange> result = first.intersection(second);
+
+        assertTrue(result.isEmpty());
     }
 }
