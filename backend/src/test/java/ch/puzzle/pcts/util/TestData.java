@@ -94,8 +94,6 @@ public class TestData {
     public static final Long EXPERIENCE_1_ID = 1L;
     public static final Long EXPERIENCE_2_ID = 2L;
     public static final Long EXPERIENCE_3_ID = 3L;
-    public static final Long EXPERIENCE_4_ID = 4L;
-    public static final Long DELETED_EXPERIENCE_4_ID = 4L;
 
     public static final Long DEGREE_CALC_1_ID = 1L;
     public static final Long DEGREE_CALC_2_ID = 2L;
@@ -104,7 +102,6 @@ public class TestData {
     public static final Long EXPERIENCE_CALC_1_ID = 1L;
     public static final Long EXPERIENCE_CALC_2_ID = 2L;
     public static final Long EXPERIENCE_CALC_3_ID = 3L;
-    public static final Long EXPERIENCE_CALC_4_ID = 4L;
 
     public static final Long CERTIFICATE_CALC_1_ID = 1L;
     public static final Long CERTIFICATE_CALC_2_ID = 2L;
