@@ -8,7 +8,6 @@ import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.repository.CalculationRepository;
 import ch.puzzle.pcts.service.JwtService;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -18,14 +17,10 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
     private final JwtService jwtService;
     private final CalculationRepository calculationRepository;
 
-    private final Clock clock;
-
-    public CalculationPersistenceService(JwtService jwtService, CalculationRepository calculationRepository,
-                                         Clock clock) {
+    public CalculationPersistenceService(JwtService jwtService, CalculationRepository calculationRepository) {
         super(calculationRepository);
         this.jwtService = jwtService;
         this.calculationRepository = calculationRepository;
-        this.clock = clock;
     }
 
     @Override
@@ -53,7 +48,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
     }
 
     private void setPublicationFields(Calculation calculation) {
-        calculation.setPublicationDate(LocalDate.now(clock));
+        calculation.setPublicationDate(LocalDate.now());
         calculation.setPublicizedBy(this.jwtService.getDisplayName());
     }
 
@@ -72,7 +67,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
 
     private void setDateOfArchival(Calculation calculation) {
         if (calculation.getDateOfArchival() == null) {
-            calculation.setDateOfArchival(LocalDate.now(clock));
+            calculation.setDateOfArchival(LocalDate.now());
         }
     }
 

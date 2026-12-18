@@ -13,12 +13,9 @@ import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.repository.CalculationRepository;
 import ch.puzzle.pcts.service.JwtService;
 import jakarta.transaction.Transactional;
-import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,18 +31,6 @@ class CalculationPersistenceServiceIT
     @Autowired
     CalculationPersistenceServiceIT(CalculationPersistenceService service) {
         super(service);
-    }
-
-    @MockitoBean
-    private Clock clock;
-
-    private static final LocalDate FIXED_DATE = LocalDate.of(2026, 12, 18);
-
-    @BeforeEach
-    void setUpClock() {
-        Clock fixed = Clock.fixed(FIXED_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
-        when(clock.instant()).thenReturn(fixed.instant());
-        when(clock.getZone()).thenReturn(fixed.getZone());
     }
 
     @Override
@@ -177,7 +162,7 @@ class CalculationPersistenceServiceIT
         Calculation result = persistenceService.save(archivedCalculation);
 
         assertThat(result.getState()).isEqualTo(CalculationState.ARCHIVED);
-        assertThat(result.getDateOfArchival()).isEqualTo(FIXED_DATE);
+        assertThat(result.getDateOfArchival()).isEqualTo(LocalDate.now());
     }
 
     @DisplayName("Should keep existing dateOfArchival when saving an ARCHIVED calculation")
