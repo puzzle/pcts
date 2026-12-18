@@ -1,4 +1,5 @@
 import * as users from '../fixtures/users.json';
+import { tid } from '../support/helper/id-helper';
 
 describe('Topbar', () => {
   beforeEach(() => {
@@ -13,9 +14,9 @@ describe('Topbar', () => {
 
     cy.wait('@getURL');
 
-    cy.getByTestId('support-page-url')
+    cy.get(tid('support-page-url'))
       .shadow()
-      .findByTestId('support-page-url')
+      .find(tid('support-page-url'))
       .invoke('attr', 'href')
       .then((href: string) => {
         cy.get('@getURL.1')

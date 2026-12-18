@@ -1,5 +1,6 @@
 import { Page } from './page';
 import { EmploymentState } from '../../src/app/shared/enum/employment-state.enum';
+import { tid } from '../support/helper/id-helper';
 
 class OverviewPage extends Page {
   visit() {
@@ -7,52 +8,53 @@ class OverviewPage extends Page {
   }
 
   title() {
-    return cy.getByTestId('member-title');
+    return cy.get(tid('member-title'));
   }
 
   fillSearchInput(text: string) {
     cy
-      .getByTestId('search-input')
+      .get(tid('search-input'))
       .clear()
       .type(text);
   }
 
   memberTable() {
-    return cy.getByTestId('member-table');
+    return cy.get(tid('member-table'));
   }
 
   memberRows() {
-    return cy.getByTestId('member-row');
+    return cy.get(tid('member-row'));
   }
 
   firstMemberRows() {
-    return cy.getByTestId('member-row')
+    return cy.get(tid('member-row'))
       .first();
   }
 
   noResultsRow() {
-    return cy.getByTestId('no-results-row');
+    return cy.get(tid('no-results-row'));
   }
 
   resetEmploymentStateFilter() {
-    return cy.getByTestId('all');
+    return cy.get(tid('all'));
   }
 
   filterByState(state: EmploymentState) {
-    return cy.getByTestId(state);
+    return cy.get(tid(state));
   }
 
   createMemberButton() {
-    return cy.getByTestId('add-member-button');
+    return cy.get(tid('add-member-button'));
   }
 
   getMemberByFullName(firstName: string, lastName: string) {
     return this.memberTable()
-      .findByTestId('member-row', firstName + ' ' + lastName);
+      .find(tid('member-row'))
+      .contains(firstName + ' ' + lastName);
   }
 
   sortAttribute(sortAttribute: string) {
-    return cy.getByTestId(sortAttribute + '-sort')
+    return cy.get(tid(sortAttribute + '-sort'))
       .click();
   }
 }

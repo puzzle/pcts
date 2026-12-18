@@ -3,6 +3,7 @@ import translations from '../../public/i18n/de.json';
 import OverviewPage from '../pages/overviewPage';
 import { format } from 'date-fns';
 import * as users from '../fixtures/users.json';
+import { tid } from '../support/helper/id-helper';
 
 
 describe('MemberFormComponent', () => {
@@ -139,7 +140,7 @@ describe('MemberFormComponent', () => {
 
     it('should save changes to member', () => {
       FormPage.visitEdit(1, 'member');
-      cy.getByTestId('firstName')
+      cy.get(tid('firstName'))
         .should('not.have.value', '');
 
       FormPage.clearAndBlur('firstName');
@@ -223,7 +224,7 @@ describe('MemberFormComponent', () => {
     cases.forEach(({ input, field, expectedMessage, expectError }) => {
       it(`should show toaster with ${expectedMessage}`, () => {
         FormPage.visitEdit(2, 'member');
-        cy.getByTestId('firstName')
+        cy.get(tid('firstName'))
           .should('not.have.value', '');
         FormPage.clearAndBlur(field);
         FormPage.typeAndBlur(field, input);

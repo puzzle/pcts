@@ -3,6 +3,7 @@ import translations from '../../public/i18n/de.json';
 import { EmploymentState } from '../../src/app/shared/enum/employment-state.enum';
 import FormPage from '../pages/formPage';
 import OverviewPage from '../pages/overviewPage';
+import { tid } from '../support/helper/id-helper';
 
 describe('MemberOverviewComponent', () => {
   beforeEach(() => {
@@ -51,7 +52,7 @@ describe('MemberOverviewComponent', () => {
     OverviewPage.memberRows()
       .each(($row) => {
         cy.wrap($row)
-          .findByTestId('member-status')
+          .find(tid('member-status'))
           .should('include.text', translations.MEMBER.EMPLOYMENT_STATUS_VALUES.APPLICANT);
       });
     OverviewPage.memberRows()
@@ -141,7 +142,7 @@ describe('MemberOverviewComponent', () => {
     cy.get('app-info-icon mat-icon')
       .trigger('mouseover');
 
-    cy.getByTestId('filter-info')
+    cy.get(tid('filter-info'))
       .should('be.visible');
   });
 
@@ -149,7 +150,7 @@ describe('MemberOverviewComponent', () => {
     cy.get('app-info-icon mat-icon')
       .focus();
 
-    cy.getByTestId('filter-info')
+    cy.get(tid('filter-info'))
       .should('be.visible');
   });
 });

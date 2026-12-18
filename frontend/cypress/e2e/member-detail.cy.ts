@@ -5,6 +5,7 @@ import { Relevancy } from '../../src/app/features/calculations/relevancy.enum';
 import calculationDetailViewPage from '../pages/calculationDetailViewPage';
 import formPage from '../pages/formPage';
 import { memberCalculationTableData1 } from '../support/helper/table-data';
+import { tid } from '../support/helper/id-helper';
 
 const updateMemberRoles = (memberId: number, action: () => void) => {
   cy.intercept('PUT', `**/api/v1/members/${memberId}`)
@@ -12,7 +13,7 @@ const updateMemberRoles = (memberId: number, action: () => void) => {
 
   memberDetailPage.editMemberButton()
     .click();
-  cy.getByTestId('firstName')
+  cy.get(tid('firstName'))
     .should('not.have.value', '');
 
   action();
@@ -100,12 +101,12 @@ describe('MemberDetailView', () => {
       .as('copyRequest');
 
     memberDetailPage.switchTab('Intern');
-    cy.getByTestId('three-dot-menu')
+    cy.get(tid('three-dot-menu'))
       .first()
       .click();
-    cy.getByTestId('role-menu-trigger')
+    cy.get(tid('role-menu-trigger'))
       .click();
-    cy.getByTestId('role-button')
+    cy.get(tid('role-button'))
       .contains('Administrator')
       .click();
 

@@ -4,6 +4,7 @@ import MemberDetailPage from '../pages/memberDetailPage';
 import FormPage from '../pages/formPage';
 import memberDetailPage from '../pages/memberDetailPage';
 import CertificateTypeOverviewPage from '../pages/certificateTypeOverviewPage';
+import { tid } from '../support/helper/id-helper';
 
 const user = users.member;
 
@@ -64,7 +65,7 @@ describe('Non-Admin (Member) Permissions', () => {
       MemberDetailPage.visit(user.databaseId);
 
       memberDetailPage.memberCvTab()
-        .getByTestId('add-member-button')
+        .get(tid('add-member-button'))
         .should('not.exist');
     });
   });

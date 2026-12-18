@@ -1,4 +1,5 @@
 import { Page } from './page';
+import { tid } from '../support/helper/id-helper';
 
 class CertificateTypeOverviewPage extends Page {
   visit() {
@@ -6,17 +7,17 @@ class CertificateTypeOverviewPage extends Page {
   }
 
   visitViaButton() {
-    cy.getByTestId('certificate-overview')
+    cy.get(tid('certificate-overview'))
       .click();
     return this;
   }
 
   table() {
-    return cy.getByTestId('generic-table');
+    return cy.get(tid('generic-table'));
   }
 
   certificateRows() {
-    return cy.getByTestId('expand-row');
+    return cy.get(tid('expand-row'));
   }
 
   firstCertificateRow() {
@@ -30,11 +31,11 @@ class CertificateTypeOverviewPage extends Page {
   }
 
   tableRows() {
-    return cy.getByTestId('generic-table-row');
+    return cy.get(tid('generic-table-row'));
   }
 
   tagFilter() {
-    cy.getByTestId('tag-field')
+    cy.get(tid('tag-field'))
       .click();
   }
 

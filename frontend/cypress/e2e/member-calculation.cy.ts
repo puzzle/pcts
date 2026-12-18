@@ -13,6 +13,7 @@ import {
   createExperience,
   createLeadershipExperience
 } from '../support/helper/calculationHelper';
+import { tid } from '../support/helper/id-helper';
 
 
 describe('MemberCalculation', () => {
@@ -372,7 +373,7 @@ describe('MemberCalculation', () => {
       .click();
 
     ids.forEach((id) => {
-      cy.getByTestId(id)
+      cy.get(tid(id))
         .should('be.visible');
     });
   });

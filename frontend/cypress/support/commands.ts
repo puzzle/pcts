@@ -1,3 +1,5 @@
+import { tid } from './helper/id-helper';
+
 type QueryFn = (subject?: unknown) => JQuery<HTMLElement>;
 
 interface CypressWithNow {
@@ -50,12 +52,12 @@ Cypress.Commands.add('loginAsUser', (user: any) => {
 Cypress.Commands.add('logout', () => {
   cy.title()
     .should('equal', 'PCTS');
-  cy.getByTestId('user-options')
+  cy.get(tid('user-options'))
     .as('userOptions');
   cy.get('@userOptions')
     .click();
 
-  cy.getByTestId('logout')
+  cy.get(tid('logout'))
     .as('logoutButton');
   cy.get('@logoutButton')
     .click();
