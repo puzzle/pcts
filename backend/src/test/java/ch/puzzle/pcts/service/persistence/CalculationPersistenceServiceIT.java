@@ -93,7 +93,7 @@ class CalculationPersistenceServiceIT
                 .containsExactly(activeCalculation);
     }
 
-    @DisplayName("Should only have one active Calculation after save when member already has active Calculation for the same role.")
+    @DisplayName("Should only have one active Calculation after update when member already has active Calculation for the same role.")
     @Transactional
     @Test
     void shouldOnlyHaveOneActiveCalculationAfterUpdate() {
