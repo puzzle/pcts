@@ -14,6 +14,7 @@ import ch.puzzle.pcts.repository.CalculationRepository;
 import ch.puzzle.pcts.service.JwtService;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -149,5 +150,34 @@ class CalculationPersistenceServiceIT
                 .filter(c -> c.getState() == CalculationState.ACTIVE && c.getRole().equals(role)
                              && c.getMember().equals(member))
                 .toList();
+    }
+
+    @DisplayName("Should set dateOfArchival to today when saving an ARCHIVED calculation with null as dateOfArchival")
+    @Transactional
+    @Test
+    void shouldSetDateOfArchivalWhenArchivedAndNull() {
+        Calculation archivedCalculation = getModel();
+        archivedCalculation.setState(CalculationState.ARCHIVED);
+        archivedCalculation.setDateOfArchival(null);
+
+        Calculation result = persistenceService.save(archivedCalculation);
+
+        assertThat(result.getState()).isEqualTo(CalculationState.ARCHIVED);
+        assertThat(result.getDateOfArchival()).isEqualTo(LocalDate.now(ZoneId.systemDefault()));
+    }
+
+    @DisplayName("Should keep existing dateOfArchival when saving an ARCHIVED calculation")
+    @Transactional
+    @Test
+    void shouldKeepExistingDateOfArchivalWhenArchived() {
+        LocalDate existingDate = LocalDate.of(2009, 11, 12);
+        Calculation archivedCalculation = getModel();
+        archivedCalculation.setState(CalculationState.ARCHIVED);
+        archivedCalculation.setDateOfArchival(existingDate);
+
+        Calculation result = persistenceService.save(archivedCalculation);
+
+        assertThat(result.getState()).isEqualTo(CalculationState.ARCHIVED);
+        assertThat(result.getDateOfArchival()).isEqualTo(existingDate);
     }
 }
