@@ -40,9 +40,9 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
                 setPublicationFields(calculation);
                 setStateOfOldActiveCalculationsToArchived(calculation);
             }
-            case ARCHIVED -> updateDateOfArchival(calculation);
-            case DRAFT -> {
-                // There are no state rules for drafts.
+            case ARCHIVED -> setDateOfArchival(calculation);
+            default -> {
+                // Per default there is no special behavior.
             }
         }
     }
@@ -70,7 +70,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
         });
     }
 
-    private void updateDateOfArchival(Calculation calculation) {
+    private void setDateOfArchival(Calculation calculation) {
         if (calculation.getDateOfArchival() == null) {
             calculation.setDateOfArchival(LocalDate.now(clock));
         }
