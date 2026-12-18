@@ -517,7 +517,6 @@ public class TestDataModels {
             .withType(EXP_TYPE_1)
             .withComment("Comment test 3")
             .withStartDate(LocalDate.of(2023, 7, 16))
-            .withEndDate(LocalDate.of(2024, 7, 15))
             .build();
 
     public static final List<MemberOverview> MEMBER_1_OVERVIEWS = List
