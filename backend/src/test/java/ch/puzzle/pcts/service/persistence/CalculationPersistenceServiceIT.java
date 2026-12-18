@@ -18,11 +18,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -38,20 +36,16 @@ class CalculationPersistenceServiceIT
         super(service);
     }
 
-    @Mock
+    @MockitoBean
     private Clock clock;
 
-    private Clock fixedClock;
+    private static final LocalDate FIXED_DATE = LocalDate.of(2026, 12, 18);
 
-    private final static LocalDate LOCAL_DATE = LocalDate.of(1989, 01, 13);
-
-    @Before
-    public void initMocks() {
-        MockitoAnnotations.initMocks(this);
-
-        fixedClock = Clock.fixed(LOCAL_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
-        when(clock.instant()).thenReturn(fixedClock.instant());
-        when(clock.getZone()).thenReturn(fixedClock.getZone());
+    @BeforeEach
+    void setUpClock() {
+        Clock fixed = Clock.fixed(FIXED_DATE.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
+        when(clock.instant()).thenReturn(fixed.instant());
+        when(clock.getZone()).thenReturn(fixed.getZone());
     }
 
     @Override
@@ -183,7 +177,7 @@ class CalculationPersistenceServiceIT
         Calculation result = persistenceService.save(archivedCalculation);
 
         assertThat(result.getState()).isEqualTo(CalculationState.ARCHIVED);
-        assertThat(result.getDateOfArchival()).isEqualTo(LOCAL_DATE);
+        assertThat(result.getDateOfArchival()).isEqualTo(FIXED_DATE);
     }
 
     @DisplayName("Should keep existing dateOfArchival when saving an ARCHIVED calculation")
