@@ -1,7 +1,6 @@
 package ch.puzzle.pcts.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -64,10 +63,12 @@ class DateRangeTest {
     void shouldReturnIntersectionWhenRangesOverlap() {
         DateRange first = new DateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 10));
         DateRange second = new DateRange(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 15));
+        DateRange range = new DateRange(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10));
 
-        DateRange expected = new DateRange(LocalDate.of(2026, 1, 5), LocalDate.of(2026, 1, 10));
+        Optional<DateRange> result = first.intersection(second);
 
-        assertEquals(Optional.of(expected), first.intersection(second));
+        assertTrue(result.isPresent());
+        assertEquals(range, result.get());
     }
 
     @Test
