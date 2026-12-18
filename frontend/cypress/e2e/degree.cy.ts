@@ -2,6 +2,7 @@ import memberDetailPage from '../pages/memberDetailPage';
 import modalPage from '../pages/modalPage';
 import formPage from '../pages/formPage';
 import * as users from '../fixtures/users.json';
+import { tid } from '../support/helper/id-helper';
 
 describe('Degree Modal', () => {
   beforeEach(() => {
@@ -87,7 +88,7 @@ describe('Degree Modal', () => {
       it('validates degree type requirement and input', () => {
         formPage.submitButtonShouldBe('disabled');
         modalPage.selectAutoCompleteValue('degreeType', 'Bachelor\'s Degree');
-        cy.getByTestId('degreeType')
+        cy.get(tid('degreeType'))
           .clear()
           .blur();
         formPage.shouldShowValidationError('Muss ausgefüllt sein', 'degreeType');
@@ -123,7 +124,7 @@ describe('Degree Modal', () => {
       ['icon-button',
         'button'].forEach((buttonType: string) => {
         it(`closes via ${buttonType}`, () => {
-          cy.getByTestId(`close-modal-${buttonType}`)
+          cy.get(tid(`close-modal-${buttonType}`))
             .click();
           modalPage.checkModalIsClosed();
         });
@@ -133,9 +134,9 @@ describe('Degree Modal', () => {
 
   describe('Edit degree modal', () => {
     const openDegreeModal = () => {
-      cy.getByTestId('cv-table-degree')
+      cy.get(tid('cv-table-degree'))
         .within(() => {
-          cy.getByTestId('generic-table-cell')
+          cy.get(tid('generic-table-cell'))
             .eq(1)
             .click();
         });
@@ -173,7 +174,7 @@ describe('Degree Modal', () => {
 
       formPage.submitButtonShouldBe('enabled');
 
-      cy.getByTestId('submit-button')
+      cy.get(tid('submit-button'))
         .click();
 
       formPage.shouldShowSuccessToast('Ausbildung wurde erfolgreich aktualisiert.');
@@ -197,7 +198,7 @@ describe('Degree Modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-degree-button')
+      cy.get(tid('delete-degree-button'))
         .click();
       formPage.shouldShowSuccessToast('Ausbildung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

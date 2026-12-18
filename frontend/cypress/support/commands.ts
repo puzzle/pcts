@@ -1,4 +1,4 @@
-import Chainable = Cypress.Chainable;
+import { tid } from './helper/id-helper';
 
 Cypress.Commands.add('loginAsUser', (user: any) => {
   cy.session(user.username, () => {
@@ -15,40 +15,16 @@ Cypress.Commands.add('loginAsUser', (user: any) => {
 Cypress.Commands.add('logout', () => {
   cy.title()
     .should('equal', 'PCTS');
-  cy.getByTestId('user-options')
+  cy.get(tid('user-options'))
     .as('userOptions');
   cy.get('@userOptions')
     .click();
 
-  cy.getByTestId('logout')
+  cy.get(tid('logout'))
     .as('logoutButton');
   cy.get('@logoutButton')
     .click();
 });
-
-Cypress.Commands.add('getByTestId', (testId: string, text?: string): Chainable => {
-  const selector = `[data-testid="${testId}"]`;
-
-  if (text) {
-    return cy.get(selector)
-      .contains(text);
-  } else {
-    return cy.get(selector);
-  }
-});
-
-Cypress.Commands.add('findByTestId', { prevSubject: true }, (subject: JQuery<HTMLElement>, testId: string, text?: string): Chainable => {
-  const selector = `[data-testid="${testId}"]`;
-  if (text) {
-    return cy.wrap(subject)
-      .find(selector)
-      .contains(text);
-  } else {
-    return cy.wrap(subject)
-      .find(selector);
-  }
-});
-
 
 function loginWithCredentials(username: string, password: string) {
   cy.visit('/');

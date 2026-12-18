@@ -2,8 +2,9 @@ import { TableHelper } from '../support/helper/table-helper';
 import * as users from '../fixtures/users.json';
 import memberDetailPage from '../pages/memberDetailPage';
 import calculationDetailViewPage from '../pages/calculationDetailViewPage';
+import { tid } from '../support/helper/id-helper';
 
-describe('Member Calculation Overview', () => {
+describe('MemberCalculationOverview', () => {
   describe('Admin', () => {
     const calculationTableHelper = TableHelper.withTableTestId('member-calculation-table');
 
@@ -14,9 +15,9 @@ describe('Member Calculation Overview', () => {
     });
 
     it('should display table with all calculations', () => {
-      cy.getByTestId('generic-table')
+      cy.get(tid('generic-table'))
         .should('be.visible');
-      cy.getByTestId('add-calculation-button')
+      cy.get(tid('add-calculation-button'))
         .should('be.visible');
       calculationTableHelper.expectLengthOfTable(10);
     });

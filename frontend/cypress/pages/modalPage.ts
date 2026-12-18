@@ -1,9 +1,10 @@
 import { Page } from './page';
 import formPage from './formPage';
+import { tid } from '../support/helper/id-helper';
 
 class ModalPage extends Page {
   modalTitle() {
-    return cy.getByTestId('modal-title');
+    return cy.get(tid('modal-title'));
   }
 
   checkModalIsClosed() {
@@ -23,12 +24,12 @@ class ModalPage extends Page {
   };
 
   checkModalIconButtonVisible() {
-    cy.getByTestId('close-modal-icon-button')
+    cy.get(tid('close-modal-icon-button'))
       .should('be.visible');
   }
 
   checkModalIconButtonFocused() {
-    cy.getByTestId('close-modal-icon-button')
+    cy.get(tid('close-modal-icon-button'))
       .should('be.focused');
   }
 }

@@ -2,6 +2,7 @@ import memberDetailPage from '../pages/memberDetailPage';
 import modalPage from '../pages/modalPage';
 import formPage from '../pages/formPage';
 import * as users from '../fixtures/users.json';
+import { tid } from '../support/helper/id-helper';
 
 describe('LeadershipExperience modal', () => {
   beforeEach(() => {
@@ -43,13 +44,13 @@ describe('LeadershipExperience modal', () => {
 
       it('validates leadershipExperience type requirement and input', () => {
         formPage.submitButtonShouldBe('disabled');
-        cy.getByTestId('leadershipExperienceType')
+        cy.get(tid('leadershipExperienceType'))
           .focus()
           .blur();
         formPage.shouldShowValidationError('Muss ausgefüllt sein', 'leadershipExperienceType');
 
         formPage.type('leadershipExperienceType', 'invalid entry');
-        cy.getByTestId('leadershipExperienceType')
+        cy.get(tid('leadershipExperienceType'))
           .focus()
           .blur();
         formPage.shouldShowValidationError('Ungültige Eingabe', 'leadershipExperienceType');
@@ -64,7 +65,7 @@ describe('LeadershipExperience modal', () => {
       ['icon-button',
         'button'].forEach((buttonType: string) => {
         it(`closes via ${buttonType}`, () => {
-          cy.getByTestId(`close-modal-${buttonType}`)
+          cy.get(tid(`close-modal-${buttonType}`))
             .click();
           modalPage.checkModalIsClosed();
         });
@@ -73,9 +74,9 @@ describe('LeadershipExperience modal', () => {
   });
   describe('Edit leadershipExperience modal', () => {
     const openLeadershipExperienceModal = () => {
-      cy.getByTestId('cv-table-leadership-experience')
+      cy.get(tid('cv-table-leadership-experience'))
         .within(() => {
-          cy.getByTestId('generic-table-cell')
+          cy.get(tid('generic-table-cell'))
             .eq(1)
             .click();
         });
@@ -100,7 +101,7 @@ describe('LeadershipExperience modal', () => {
       formPage.clearAndBlur('comment');
       formPage.typeAndBlur('comment', 'This is a comment.');
 
-      cy.getByTestId('submit-button')
+      cy.get(tid('submit-button'))
         .click();
 
       formPage.shouldShowSuccessToast('Führungserfahrung wurde erfolgreich aktualisiert.');
@@ -119,7 +120,7 @@ describe('LeadershipExperience modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-leadership-experience-button')
+      cy.get(tid('delete-leadership-experience-button'))
         .click();
       formPage.shouldShowSuccessToast('Führungserfahrung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

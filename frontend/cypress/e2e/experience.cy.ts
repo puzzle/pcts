@@ -2,6 +2,7 @@ import memberDetailPage from '../pages/memberDetailPage';
 import modalPage from '../pages/modalPage';
 import * as users from '../fixtures/users.json';
 import formPage from '../pages/formPage';
+import { tid } from '../support/helper/id-helper';
 
 describe('Experience modal', () => {
   beforeEach(() => {
@@ -158,7 +159,7 @@ describe('Experience modal', () => {
       ['icon-button',
         'button'].forEach((buttonType: string) => {
         it(`closes via ${buttonType}`, () => {
-          cy.getByTestId(`close-modal-${buttonType}`)
+          cy.get(tid(`close-modal-${buttonType}`))
             .click();
 
           modalPage.checkModalIsClosed();
@@ -168,9 +169,9 @@ describe('Experience modal', () => {
   });
   describe('Edit experience modal', () => {
     const openExperienceModal = () => {
-      cy.getByTestId('cv-table-experience')
+      cy.get(tid('cv-table-experience'))
         .within(() => {
-          cy.getByTestId('generic-table-cell')
+          cy.get(tid('generic-table-cell'))
             .eq(1)
             .click();
         });
@@ -211,7 +212,7 @@ describe('Experience modal', () => {
       formPage.typeAndBlur('comment', 'Worked on backend APIs and DevOps tasks.');
 
 
-      cy.getByTestId('submit-button')
+      cy.get(tid('submit-button'))
         .click();
 
       formPage.shouldShowSuccessToast('Berufs- und Lebenserfahrung wurde erfolgreich aktualisiert.');
@@ -235,7 +236,7 @@ describe('Experience modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-experience-button')
+      cy.get(tid('delete-experience-button'))
         .click();
       formPage.shouldShowSuccessToast('Berufs- und Lebenserfahrung wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

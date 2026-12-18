@@ -2,8 +2,9 @@ import * as users from '../fixtures/users.json';
 import CertificateTypeOverviewPage from '../pages/certificateTypeOverviewPage';
 import OverviewPage from '../pages/overviewPage';
 import certificateTypeOverviewPage from '../pages/certificateTypeOverviewPage';
+import { tid } from '../support/helper/id-helper';
 
-describe('Certificate overview', () => {
+describe('CertificateOverview', () => {
   beforeEach(() => {
     cy.loginAsUser(users.gl);
     CertificateTypeOverviewPage.visit();
@@ -143,7 +144,7 @@ describe('Certificate overview', () => {
       it('should display the pills and select option in the dropdown when selected in dropdown', () => {
         certificateTypeOverviewPage.selectOptionFromTagFilter('AWSA01');
 
-        cy.getByTestId('chip-AWSA01')
+        cy.get(tid('chip-AWSA01'))
           .should('exist');
 
         certificateTypeOverviewPage.checkIfOptionFromTagFilterIsSelected('AWSA01');
@@ -156,13 +157,13 @@ describe('Certificate overview', () => {
         certificateTypeOverviewPage.selectOptionFromTagFilter('AWSA01');
         certificateTypeOverviewPage.tagFilter();
 
-        cy.getByTestId('chip-AWSA01')
+        cy.get(tid('chip-AWSA01'))
           .should('exist');
 
-        cy.getByTestId('chip-AWSA01-remove')
+        cy.get(tid('chip-AWSA01-remove'))
           .click();
 
-        cy.getByTestId('chip-AWSA01')
+        cy.get(tid('chip-AWSA01'))
           .should('not.exist');
 
         certificateTypeOverviewPage.tagFilter();
@@ -175,13 +176,13 @@ describe('Certificate overview', () => {
         certificateTypeOverviewPage.selectOptionFromTagFilter('AWSA01');
 
         certificateTypeOverviewPage.checkIfOptionFromTagFilterIsSelected('AWSA01');
-        cy.getByTestId('chip-AWSA01')
+        cy.get(tid('chip-AWSA01'))
           .should('exist');
 
         certificateTypeOverviewPage.selectOptionFromTagFilter('AWSA01');
 
         certificateTypeOverviewPage.checkIfOptionFromTagFilterIsNotSelected('AWSA01');
-        cy.getByTestId('chip-AWSA01')
+        cy.get(tid('chip-AWSA01'))
           .should('not.exist');
         cy.url()
           .should('not.include', 'tag=AWSA01');

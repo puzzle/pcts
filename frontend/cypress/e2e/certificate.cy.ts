@@ -2,6 +2,7 @@ import memberDetailPage from '../pages/memberDetailPage';
 import modalPage from '../pages/modalPage';
 import formPage from '../pages/formPage';
 import * as users from '../fixtures/users.json';
+import { tid } from '../support/helper/id-helper';
 
 describe('Certificate modal', () => {
   beforeEach(() => {
@@ -55,14 +56,14 @@ describe('Certificate modal', () => {
 
       it('validates certificate type requirement and input', () => {
         formPage.submitButtonShouldBe('disabled');
-        cy.getByTestId('certificateType')
+        cy.get(tid('certificateType'))
           .should('be.visible')
           .focus()
           .should('be.focused')
           .blur();
         formPage.shouldShowValidationError('Muss ausgefüllt sein', 'certificateType');
 
-        cy.getByTestId('certificateType')
+        cy.get(tid('certificateType'))
           .should('be.visible')
           .focus()
           .type('invalid entry')
@@ -102,7 +103,7 @@ describe('Certificate modal', () => {
       ['icon-button',
         'button'].forEach((buttonType: string) => {
         it(`closes via ${buttonType}`, () => {
-          cy.getByTestId(`close-modal-${buttonType}`)
+          cy.get(tid(`close-modal-${buttonType}`))
             .click();
           modalPage.checkModalIsClosed();
         });
@@ -111,9 +112,9 @@ describe('Certificate modal', () => {
   });
   describe('Edit certificate modal', () => {
     const openCertificateModal = () => {
-      cy.getByTestId('cv-table-certificate')
+      cy.get(tid('cv-table-certificate'))
         .within(() => {
-          cy.getByTestId('generic-table-cell')
+          cy.get(tid('generic-table-cell'))
             .eq(1)
             .click();
         });
@@ -144,7 +145,7 @@ describe('Certificate modal', () => {
       formPage.clearAndBlur('comment');
       formPage.typeAndBlur('comment', 'This is a comment.');
 
-      cy.getByTestId('submit-button')
+      cy.get(tid('submit-button'))
         .click();
 
       formPage.shouldShowSuccessToast('Zertifikat wurde erfolgreich aktualisiert.');
@@ -165,7 +166,7 @@ describe('Certificate modal', () => {
     });
 
     it('should open the edit modal and delete the modal', () => {
-      cy.getByTestId('delete-certificate-button')
+      cy.get(tid('delete-certificate-button'))
         .click();
       formPage.shouldShowSuccessToast('Zertifikat wurde erfolgreich gelöscht.');
       modalPage.checkModalIsClosed();

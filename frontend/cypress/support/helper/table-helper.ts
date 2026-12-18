@@ -1,5 +1,6 @@
 import { TableData } from './table-data';
 import { Relevancy } from '../../../src/app/features/calculations/relevancy.enum';
+import { tid } from './id-helper';
 
 export class TableHelper {
   private readonly tableTestId: string;
@@ -13,12 +14,12 @@ export class TableHelper {
   }
 
   getTableHTMLElement() {
-    return cy.getByTestId(this.tableTestId);
+    return cy.get(tid(this.tableTestId));
   }
 
   tableRows() {
     return this.getTableHTMLElement()
-      .findByTestId('generic-table-row');
+      .find(tid('generic-table-row'));
   }
 
   getTableRowBy(index: number, text: string) {
@@ -29,16 +30,16 @@ export class TableHelper {
 
   getShowAllButton() {
     return this.getTableHTMLElement()
-      .findByTestId('limit-list-button');
+      .find(tid('limit-list-button'));
   }
 
   expectTableContains(tableData: TableData) {
     tableData.rows.forEach((row, rowIndex) => {
       row.cells.forEach((cell, cellIndex) => {
         this.getTableHTMLElement()
-          .findByTestId('generic-table-row')
+          .find(tid('generic-table-row'))
           .eq(rowIndex)
-          .findByTestId('generic-table-cell')
+          .find(tid('generic-table-cell'))
           .eq(cellIndex)
           .should('include.text', cell);
       });
@@ -108,7 +109,7 @@ export class TableHelper {
 
   expandRow(row: JQuery<HTMLElement>) {
     cy.wrap(row)
-      .findByTestId('expand-row')
+      .find(tid('expand-row'))
       .click();
 
     return this;
@@ -184,7 +185,7 @@ export class TableHelper {
 
   expectTableNotFound() {
     cy.get('body')
-      .findByTestId(this.tableTestId)
+      .find(tid(this.tableTestId))
       .should('not.exist');
   }
 

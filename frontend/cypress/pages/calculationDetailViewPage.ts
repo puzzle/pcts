@@ -1,4 +1,5 @@
 import { Page } from './page';
+import { tid } from '../support/helper/id-helper';
 
 class CalculationDetailViewPage extends Page {
   pointsValue() {
@@ -10,27 +11,27 @@ class CalculationDetailViewPage extends Page {
   }
 
   experienceTable() {
-    return cy.getByTestId('experience-table');
+    return cy.get(tid('experience-table'));
   }
 
   degreeTable() {
-    return cy.getByTestId('degree-table');
+    return cy.get(tid('degree-table'));
   }
 
   certificateTable() {
-    return cy.getByTestId('certificate-table');
+    return cy.get(tid('certificate-table'));
   }
 
   leadershipExperienceTable() {
-    return cy.getByTestId('leadership-experience-table');
+    return cy.get(tid('leadership-experience-table'));
   }
 
   saveButton() {
-    return cy.getByTestId('calculation-save-button');
+    return cy.get(tid('calculation-save-button'));
   }
 
   cancelButton() {
-    return cy.getByTestId('calculation-cancel-button');
+    return cy.get(tid('calculation-cancel-button'));
   }
 
   setStatus(status: 'Entwurf' | 'Aktiv' | 'Archiviert') {
@@ -53,7 +54,7 @@ class CalculationDetailViewPage extends Page {
   }
 
   deleteButton() {
-    return cy.getByTestId('delete-calculation-button');
+    return cy.get(tid('delete-calculation-button'));
   }
 }
 
