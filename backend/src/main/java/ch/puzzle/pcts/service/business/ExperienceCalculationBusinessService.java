@@ -1,6 +1,7 @@
 package ch.puzzle.pcts.service.business;
 
 import ch.puzzle.pcts.model.calculation.Calculation;
+import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.experience.Experience;
@@ -103,13 +104,20 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .valueOf(experience.getPercent())
                 .divide(BigDecimal.valueOf(100), MathContext.DECIMAL128);
 
-        long days = experience
-                .getStartDate()
-                .until(getDateOrTodayIfDateIsNull(experience.getEndDate()), ChronoUnit.DAYS);
+        LocalDate endDate = decideEndDateByState(calculation.getCalculation(), experience);
+        long days = experience.getStartDate().until(endDate, ChronoUnit.DAYS);
 
         BigDecimal years = BigDecimal.valueOf(days).divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
 
         return basePoints.multiply(percentFactor).multiply(years);
+    }
+
+    private LocalDate decideEndDateByState(Calculation calculation, Experience experience) {
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            return calculation.getDateOfArchival();
+        }
+
+        return getDateOrTodayIfDateIsNull(experience.getEndDate());
     }
 
     private LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {

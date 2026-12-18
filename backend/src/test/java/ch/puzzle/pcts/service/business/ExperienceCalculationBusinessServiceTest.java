@@ -1,5 +1,6 @@
 package ch.puzzle.pcts.service.business;
 
+import static ch.puzzle.pcts.util.TestDataModels.CALCULATION_1;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -139,6 +140,7 @@ class ExperienceCalculationBusinessServiceTest
         ExperienceCalculation calculation = mock(ExperienceCalculation.class);
         when(calculation.getExperience()).thenReturn(exp);
         when(calculation.getRelevancy()).thenReturn(relevancy);
+        when(calculation.getCalculation()).thenReturn(CALCULATION_1);
 
         when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1)).thenReturn(List.of(calculation));
 

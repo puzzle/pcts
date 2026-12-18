@@ -9,6 +9,7 @@ import ch.puzzle.pcts.model.role.Role;
 import ch.puzzle.pcts.repository.CalculationRepository;
 import ch.puzzle.pcts.service.JwtService;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -25,11 +26,21 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
 
     @Override
     public Calculation save(Calculation calculation) {
-        if (calculation.getState() == CalculationState.ACTIVE) {
-            setPublicationFields(calculation);
-            setStateOfOldActiveCalculationsToArchived(calculation);
-        }
+        applyStateRules(calculation);
         return super.save(calculation);
+    }
+
+    private void applyStateRules(Calculation calculation) {
+        switch (calculation.getState()) {
+            case ACTIVE -> {
+                setPublicationFields(calculation);
+                setStateOfOldActiveCalculationsToArchived(calculation);
+            }
+            case ARCHIVED -> setDateOfArchival(calculation);
+            default -> {
+                // Per default there is no special behavior.
+            }
+        }
     }
 
     @Override
@@ -53,6 +64,12 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
                 calculationRepository.saveAndFlush(activeCalculation);
             }
         });
+    }
+
+    private void setDateOfArchival(Calculation calculation) {
+        if (calculation.getDateOfArchival() == null) {
+            calculation.setDateOfArchival(LocalDate.now(ZoneId.systemDefault()));
+        }
     }
 
     public List<Calculation> getAllByMember(Member member) {
