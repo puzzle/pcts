@@ -141,7 +141,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             return 0;
         }
 
-        var overlappingDegrees = filterIntersections(experienceRange, degreeRanges);
+        List<DateRange> overlappingDegrees = filterIntersections(experienceRange, degreeRanges);
 
         return experienceRange.days() - new DateRanges(overlappingDegrees).unionDays();
     }
