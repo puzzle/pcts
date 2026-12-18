@@ -11,7 +11,6 @@ import ch.puzzle.pcts.service.JwtService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,13 +18,14 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
     private final JwtService jwtService;
     private final CalculationRepository calculationRepository;
 
-    @Autowired
-    private Clock clock;
+    private final Clock clock;
 
-    public CalculationPersistenceService(JwtService jwtService, CalculationRepository calculationRepository) {
+    public CalculationPersistenceService(JwtService jwtService, CalculationRepository calculationRepository,
+                                         Clock clock) {
         super(calculationRepository);
         this.jwtService = jwtService;
         this.calculationRepository = calculationRepository;
+        this.clock = clock;
     }
 
     @Override
