@@ -162,6 +162,35 @@ class ExperienceCalculationBusinessServiceTest
                                                     .withStartDate(LocalDate.of(2021, 7, 2))
                                                     .withEndDate(LocalDate.of(2022, 7, 2))
                                                     .build())),
+                    Arguments
+                            .of(Relevancy.NORMAL,
+                                BigDecimal.valueOf(5),
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2022, 1, 1),
+                                BigDecimal.valueOf(5.50),
+                                List.of()),
+                    Arguments
+                            .of(Relevancy.POORLY,
+                                BigDecimal.ZERO,
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2022, 1, 1),
+                                BigDecimal.ZERO,
+                                List.of()),
+                    Arguments
+                            .of(Relevancy.NORMAL,
+                                BigDecimal.valueOf(5),
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(11.00),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2021, 1, 1))
+                                                .withEndDate(LocalDate.of(2022, 1, 1))
+                                                .build())),
                     // Nested degrees
                     Arguments
                             .of(Relevancy.STRONGLY,

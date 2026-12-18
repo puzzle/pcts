@@ -121,9 +121,10 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                                                   experienceRange.days());
 
         BigDecimal lifeExperiencePoints = BigDecimal.ONE; // Relevancy of life experience is always poorly
+        BigDecimal lifeExperienceFactor = BigDecimal.ONE.subtract(workPercentFactor).max(BigDecimal.ZERO);
         DateRanges degreeRanges = new DateRanges(degrees.stream().map(this::toDateRange).toList());
         BigDecimal lifeExperience = pointsForDays(lifeExperiencePoints,
-                                                  BigDecimal.ONE.subtract(workPercentFactor),
+                                                  lifeExperienceFactor,
                                                   getLifeExperienceApplicableDays(experienceRange, degreeRanges));
 
         return workExperience.add(lifeExperience);
