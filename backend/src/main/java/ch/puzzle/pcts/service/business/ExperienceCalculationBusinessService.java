@@ -104,9 +104,8 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .valueOf(experience.getPercent())
                 .divide(BigDecimal.valueOf(100), MathContext.DECIMAL128);
 
-        long days = experience
-                .getStartDate()
-                .until(decideEndDateByState(calculation.getCalculation(), experience), ChronoUnit.DAYS);
+        LocalDate endDate = decideEndDateByState(calculation.getCalculation(), experience);
+        long days = experience.getStartDate().until(endDate, ChronoUnit.DAYS);
 
         BigDecimal years = BigDecimal.valueOf(days).divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
 
