@@ -104,18 +104,21 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .valueOf(experience.getPercent())
                 .divide(BigDecimal.valueOf(100), MathContext.DECIMAL128);
 
-        long days;
-        if (calculation.getCalculation().getState() == CalculationState.ARCHIVED) {
-            days = experience.getStartDate().until(calculation.getCalculation().getDateOfArchival(), ChronoUnit.DAYS);
-        } else {
-            days = experience
-                    .getStartDate()
-                    .until(getDateOrTodayIfDateIsNull(experience.getEndDate()), ChronoUnit.DAYS);
+        LocalDate finishDate = resolveFinishDate(calculation.getCalculation(), experience);
 
-        }
+        long days = experience.getStartDate().until(finishDate, ChronoUnit.DAYS);
+
         BigDecimal years = BigDecimal.valueOf(days).divide(BigDecimal.valueOf(365), MathContext.DECIMAL128);
 
         return basePoints.multiply(percentFactor).multiply(years);
+    }
+
+    private LocalDate resolveFinishDate(Calculation calculation, Experience experience) {
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            return calculation.getDateOfArchival();
+        }
+
+        return getDateOrTodayIfDateIsNull(experience.getEndDate());
     }
 
     private LocalDate getDateOrTodayIfDateIsNull(LocalDate date) {
