@@ -53,8 +53,8 @@
     </mat-chip-grid>
   </search>
 
-  <app-generic-table [dataSource]="table" idAttr="id">
-    <ng-template [appTypedTemplate]="table.data"/>
+  <app-generic-table [data]="certificates()" [config]="tableConfig" idAttr="id">
+    <ng-template [appTypedTemplate]="certificates()"/>
 
     <ng-template
       appColumnTemplate="tags"
@@ -64,7 +64,7 @@
     </ng-template>
 
     <ng-template
-      [appExpandableRow]="table"
+      [appExpandableRow]="tableConfig"
       let-certificate
     >
       <app-certificate-detail-view [certificate]="certificate" />

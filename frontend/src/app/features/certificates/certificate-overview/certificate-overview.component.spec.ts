@@ -51,7 +51,7 @@ describe('CertificateOverviewComponent', () => {
       setInputs(mockCertificates, { textSearch: '',
         tags: [] });
 
-      expect(component.table.data)
+      expect(component.tableConfig.data)
         .toEqual(mockCertificates);
     });
 
@@ -144,40 +144,40 @@ describe('CertificateOverviewComponent', () => {
     it('should correctly filter certificates in GenericTableDataSource', () => {
       setInputs(undefined, { textSearch: 'aws',
         tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType1]);
 
       setInputs(undefined, { textSearch: 'ruby',
         tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType2]);
 
       setInputs(undefined, { textSearch: '10',
         tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType1]);
 
       setInputs(undefined, { textSearch: '15',
         tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType2]);
 
       setInputs(undefined, { textSearch: 'gitlab',
         tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType1,
           certificateType3]);
 
       setInputs(undefined, { textSearch: '',
         tags: ['GitLab',
           'AWS'] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType1,
           certificateType3]);
 
       setInputs(undefined, { textSearch: '',
         tags: ['GitLab'] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.filteredData)
         .toEqual([certificateType1,
           certificateType3]);
     });

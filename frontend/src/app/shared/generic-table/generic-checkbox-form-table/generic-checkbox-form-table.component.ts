@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, model, output, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, input, model, output, Signal, WritableSignal } from '@angular/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { GenericTableComponent } from '../generic-table.component';
 import { ScopedTranslationPipe } from '../../pipes/scoped-translation-pipe';
@@ -14,7 +14,6 @@ import {
   min,
   ValidationError
 } from '@angular/forms/signals';
-import { GenericTableDataSource } from '../generic-table-data-source';
 import { ColumnTemplateDirective } from '../column-template/column-template.directive';
 import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -24,6 +23,7 @@ import { RelevancyWeightsRow } from './RelevancyWeightsRow';
 import { DegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation.dto';
 import { MatIcon } from '@angular/material/icon';
 import { InvalidTotalError } from '../error/invalid-total-error';
+import { TableConfig } from '../table-config';
 
 @Component({
   imports: [
@@ -50,7 +50,7 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
 
   value = model<T[]>([]);
 
-  table = input.required<GenericTableDataSource<T>>();
+  config = input.required<TableConfig<T>>();
 
   errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
@@ -61,16 +61,6 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
   relevancyForm = new FormGroup({
     comment: new FormControl('')
   });
-
-  constructor() {
-    effect(() => {
-      const value = this.value();
-
-      if (value) {
-        this.table().data = value;
-      }
-    });
-  }
 
   shouldBeChecked(row: RelevancyWeightsRow, relevancy: Relevancy) {
     for (const entry of this.value()) {

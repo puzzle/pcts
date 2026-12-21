@@ -3,23 +3,25 @@
     <h3>{{ "MODEL_NAME" | scopedTranslation }}</h3>
     <ng-content *appShowIfAdmin select="[crud-button]"/>
   </div>
-    @if (table(); as ds) {
-          <app-generic-table [dataSource]="ds" [idAttr]="idAttr()" [crudBasePath]="crudBasePath()" (entrySelected)="setEntrySelected($event)">
-            <ng-template [appTypedTemplate]="ds.data"/>
 
-            <ng-template
-              appColumnTemplate="experienceTypeName"
-              let-experience
-            >
-              <app-experience-type-pill [experienceType]="experience.experienceTypeName" />
-            </ng-template>
+  <app-generic-table
+    [config]="config()"
+    [data]="data()"
+    [idAttr]="idAttr()"
+    [crudBasePath]="crudBasePath()"
+    (entrySelected)="setEntrySelected($event)"
+  >
+    <ng-template [appTypedTemplate]="data()"/>
 
-        <ng-template appColumnTemplate="workName" let-experience>
-          @if (experience.employer; as employer) {
-            <b>{{ employer }}</b><br/>
-          }
-          {{ experience.name }}
-        </ng-template>
-      </app-generic-table>
-  }
+    <ng-template appColumnTemplate="experienceTypeName" let-experience>
+      <app-experience-type-pill [experienceType]="experience.experienceTypeName" />
+    </ng-template>
+
+    <ng-template appColumnTemplate="workName" let-experience>
+      @if (experience.employer; as employer) {
+        <b>{{ employer }}</b><br/>
+      }
+      {{ experience.name }}
+    </ng-template>
+  </app-generic-table>
 </div>
