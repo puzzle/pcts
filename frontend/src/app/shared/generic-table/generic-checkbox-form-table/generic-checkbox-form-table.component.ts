@@ -16,7 +16,7 @@ import {
 } from '@angular/forms/signals';
 import { ColumnTemplateDirective } from '../column-template/column-template.directive';
 import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RowDetailTemplateDirective } from '../rowDetailTemplate.directive';
 import { TypedTemplateDirective } from '../type-template/typed-template.directive';
 import { RelevancyWeightsRow } from './RelevancyWeightsRow';
@@ -57,10 +57,6 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
   disabled = input<boolean>(false);
 
   readonly touch = output<void>();
-
-  relevancyForm = new FormGroup({
-    comment: new FormControl('')
-  });
 
   shouldBeChecked(row: RelevancyWeightsRow, relevancy: Relevancy) {
     for (const entry of this.value()) {
