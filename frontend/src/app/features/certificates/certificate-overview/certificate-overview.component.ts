@@ -7,7 +7,6 @@ import { debounceTime } from 'rxjs/operators';
 import { GenericTableComponent } from '../../../shared/generic-table/generic-table.component';
 import { TypedTemplateDirective } from '../../../shared/generic-table/type-template/typed-template.directive';
 import { RowDetailTemplateDirective } from '../../../shared/generic-table/rowDetailTemplate.directive';
-import { GenCol, GenericTableDataSource } from '../../../shared/generic-table/generic-table-data-source';
 import { ColumnTemplateDirective } from '../../../shared/generic-table/column-template/column-template.directive';
 import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-pipe';
 import { CertificateDetailViewComponent } from './certificate-detail-view/certificate-detail-view.component';
@@ -20,8 +19,9 @@ import { MatOption, MatSelect, MatSelectTrigger } from '@angular/material/select
 import { MatChipGrid, MatChipRemove, MatChipRow } from '@angular/material/chips';
 import { merge } from 'rxjs';
 import { InfoIconComponent } from '../../../shared/icon-tooltip/info-icon/info-icon.component';
+import { GenCol, TableConfig } from '../../../shared/generic-table/table-config';
 
-const getCertificateOverviewTable = () => new GenericTableDataSource<CertificateTypeModel, CertificateFilter>(getCertificateOverviewColumns())
+const getCertificateOverviewTable = () => new TableConfig<CertificateTypeModel, CertificateFilter>(getCertificateOverviewColumns())
   .withDetailViewLink()
   .addFilterPredicate((cert: CertificateTypeModel, filter: CertificateFilter) => {
     const textSearch = filter.textSearch;
@@ -79,11 +79,19 @@ export class CertificateOverviewComponent {
 
   filter = input.required<CertificateFilter>();
 
-  table = getCertificateOverviewTable();
+  tableConfig = getCertificateOverviewTable();
 
   filterFormGroup = new FormGroup({
     textSearch: new FormControl<string>(''),
     tags: new FormControl<string[] | null>([])
+  });
+
+  effectiveFilter = computed<CertificateFilter>(() => {
+    const currentSearch = this.filter();
+    return {
+      ...currentSearch,
+      tags: this.getIntersection(currentSearch.tags, this.tags())
+    };
   });
 
   tags = computed(() => {
@@ -94,37 +102,23 @@ export class CertificateOverviewComponent {
 
   constructor() {
     effect(() => {
-      this.table.data = this.certificates();
-    });
-
-    effect(() => {
-      const currentSearch = this.filter();
-
-      // Tags that are in the url, but they don't exist in the table should be ignored
-      currentSearch.tags = this.getIntersection(currentSearch.tags, this.tags());
+      const currentSearch = this.effectiveFilter();
 
       if (this.filterFormGroup.controls.textSearch.value !== currentSearch.textSearch) {
-        /*
-         * We use `emitEvent: false` here because otherwise `valueChanges` would be executed again even though it has already run before.
-         * This is for when you click on a link to the certificate overview but with query parameters—in that case,
-         * the URL is already set correctly, so we prevent the updateUrl from being executed again for no reason.
-         *
-         */
         this.filterFormGroup.setValue(currentSearch, { emitEvent: false });
       }
-
-      this.applyFilter(currentSearch);
     });
+
+    merge(this.filterFormGroup.controls.textSearch.valueChanges.pipe(debounceTime(300)), this.filterFormGroup.controls.tags.valueChanges)
+      .subscribe(() => {
+        this.updateUrl(this.filterFormGroup.getRawValue());
+      });
 
     // We only want to debounce time on the Search field. The tag filer should be instant
     merge(this.filterFormGroup.controls.textSearch.valueChanges.pipe(debounceTime(300)), this.filterFormGroup.controls.tags.valueChanges)
       .subscribe(() => {
         this.updateUrl(this.filterFormGroup.getRawValue());
       });
-  }
-
-  private applyFilter(filter: CertificateFilter): void {
-    this.table.setFilter(filter);
   }
 
   protected removeTag(tag: string): void {

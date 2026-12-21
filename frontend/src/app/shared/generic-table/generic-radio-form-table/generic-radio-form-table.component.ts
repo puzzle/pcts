@@ -2,14 +2,12 @@ import {
 
 
   Component, computed,
-  effect,
   input,
   model,
   output, Signal
 } from '@angular/core';
 import { ColumnTemplateDirective } from '../column-template/column-template.directive';
 import { GenericTableComponent } from '../generic-table.component';
-import { GenericTableDataSource } from '../generic-table-data-source';
 import { MatRadioButton } from '@angular/material/radio';
 import { Relevancy } from '../../../features/calculations/relevancy.enum';
 import { FormValueControl, ValidationError } from '@angular/forms/signals';
@@ -18,6 +16,7 @@ import {
   NoRelevancyError
 } from '../error/no-relevancy-error';
 import { MatIcon } from '@angular/material/icon';
+import { TableConfig } from '../table-config';
 
 @Component({
   imports: [
@@ -39,7 +38,7 @@ export class GenericRadioFormTableComponent<T extends RelevancyModel> implements
 
   value = model<T[]>([]);
 
-  table = input.required<GenericTableDataSource<T>>();
+  config = input.required<TableConfig<T>>();
 
   disabled = input<boolean>(false);
 
@@ -52,15 +51,6 @@ export class GenericRadioFormTableComponent<T extends RelevancyModel> implements
   readonly touch = output<void>();
 
   readonly touched = input(false);
-
-  constructor() {
-    effect(() => {
-      const value = this.value();
-      if (value) {
-        this.table().data = value;
-      }
-    });
-  }
 
   shouldBeChecked(row: T, relevancy: Relevancy): boolean {
     return row.relevancy === relevancy;

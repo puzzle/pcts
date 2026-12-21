@@ -1,9 +1,15 @@
 import {
   Component,
-  computed, contentChild,
+  computed,
+  contentChild,
   contentChildren,
-  effect, inject, Injector,
-  input, output, runInInjectionContext, signal,
+  effect,
+  inject,
+  Injector,
+  input,
+  output,
+  runInInjectionContext,
+  signal,
   TemplateRef,
   viewChild
 } from '@angular/core';
@@ -18,12 +24,13 @@ import {
   MatNoDataRow,
   MatRow,
   MatRowDef,
-  MatTable
+  MatTable,
+  MatTableDataSource
 } from '@angular/material/table';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { ScopedTranslationPipe } from '../pipes/scoped-translation-pipe';
 import { camelToSnake } from '../utils/case-formatter';
-import { GenCol, GenericTableDataSource } from './generic-table-data-source';
+import { GenCol, TableConfig } from './table-config';
 import { NgTemplateOutlet } from '@angular/common';
 import { ColumnTemplateDirective } from './column-template/column-template.directive';
 import { TranslationScopeDirective } from '../translation-scope/translation-scope.directive';
@@ -66,25 +73,52 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
 
   disableSorting = input(false);
 
-  dataSource = input.required<GenericTableDataSource<T, F>>();
+  config = input.required<TableConfig<T, F>>();
 
-  data = computed(() => this.dataSource().data);
+  data = input.required<T[]>();
+
+  filter = input<F | null>(null);
 
   isExpanded = signal(false);
 
-  areEntriesCut = computed(() => this.dataSource()
-    .hasMoreEntriesToDisplay());
+  private readonly filteredData = computed(() => {
+    const entries = this.data();
+    const currentFilter = this.filter();
+    const predicates = this.config().filterPredicates;
+
+    if (currentFilter == null || predicates.length === 0) {
+      return entries;
+    }
+
+    return entries.filter((item) => predicates.every((predicate) => predicate(item, currentFilter)));
+  });
+
+  areEntriesCut = computed(() => {
+    const limit = this.config().limit;
+    return limit !== undefined && this.filteredData().length > limit;
+  });
+
+  private readonly displayedData = computed(() => {
+    const entries = this.filteredData();
+    if (this.areEntriesCut() && !this.isExpanded()) {
+      return entries.slice(0, this.config().limit);
+    }
+    return entries;
+  });
+
+  protected readonly matDataSource = new MatTableDataSource<T>();
 
   entrySelected = output<T>();
 
   rowDetailTemplate = contentChild(RowDetailTemplateDirective);
 
-  isRowExpansionEnabled = computed(() => !!this.rowDetailTemplate() && this.idAttr());
+  isRowExpansionEnabled = computed(() => Boolean(this.rowDetailTemplate() && this.idAttr()));
 
-  columns = computed(() => this.dataSource().columnDefs);
+  columns = computed(() => this.config().columnDefs);
 
   columnNames = computed(() => {
-    let colNames = this.dataSource().columnDefs.map((e) => e.columnName);
+    let colNames = this.columns()
+      .map((e) => e.columnName);
     if (this.isRowExpansionEnabled()) {
       colNames = ['expand',
         ...colNames];
@@ -104,10 +138,6 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
 
   expandedElementIds: T[K][] = [];
 
-  /*
-   * 2. Create a Signal Map for O(1) lookup in the template
-   * This prevents looping through the array for every single cell
-   */
   templateMap = computed(() => {
     const map = new Map<string, TemplateRef<any>>();
     this.customTemplates()
@@ -117,20 +147,20 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
     return map;
   });
 
-
   constructor() {
     effect(() => {
-      this.dataSource().sortingDataAccessor = this.createSortingAccessor(this.columns());
-      this.dataSource().sort = this.sort();
+      this.matDataSource.data = this.displayedData();
+    });
+
+    effect(() => {
+      this.matDataSource.sortingDataAccessor = this.createSortingAccessor(this.columns());
+      this.matDataSource.sort = this.sort() ?? null;
     });
   }
 
   toggleButton() {
     this.isExpanded.update((currentValue) => !currentValue);
-    this.dataSource()
-      .toggleIgnoreLimit();
   }
-
 
   createSortingAccessor(columns: GenCol<T>[]) {
     return (data: T, sortHeaderId: string) => {
@@ -180,9 +210,8 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
     const idAttr = this.idAttr();
     if (idAttr) {
       return this.expandedElementIds.includes(entity[idAttr]);
-    } else {
-      return false;
     }
+    return false;
   }
 
   toggleRowExpansion(entity: T): void {
