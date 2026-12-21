@@ -64,8 +64,7 @@ const getCertificateOverviewColumns = (): GenCol<CertificateTypeModel>[] => [
     MatOption,
     MatChipGrid,
     MatChipRow,
-    MatChipRemove,
-    MatSelect
+    MatChipRemove
   ],
   selector: 'app-certificate',
   templateUrl: './certificate-overview.component.html'

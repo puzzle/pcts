@@ -16,7 +16,6 @@ import { TableConfig } from '../../../../shared/generic-table/table-config';
     ColumnTemplateDirective,
     TypedTemplateDirective,
     ExperienceTypePillComponent,
-    ExperienceTypePillComponent,
     ShowIfAdminDirective
   ],
   templateUrl: './generic-cv-content.component.html'
@@ -26,7 +25,6 @@ export class GenericCvContentComponent<T extends object> {
 
   data = input.required<T[]>();
 
-  // table = input.required<GenericTableDataSource<T>>();
   config = input.required<TableConfig<T>>();
 
   crudBasePath = input<string>('');
