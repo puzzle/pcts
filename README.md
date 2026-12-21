@@ -13,7 +13,7 @@ We use the PCTS points to track which employees have what
 training, certificates, experience, further education and adjust the salaries
 according to that.
 
-![PCTS UI Demo](frontend/public/ui-demo.gif)
+![PCTS UI Demo](ui-demo.gif)
 
 ## Documentation
 
