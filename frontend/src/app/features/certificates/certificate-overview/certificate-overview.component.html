@@ -53,7 +53,7 @@
     </mat-chip-grid>
   </search>
 
-  <app-generic-table [data]="certificates()" [config]="tableConfig" idAttr="id">
+  <app-generic-table [data]="certificates()" [config]="tableConfig" idAttr="id" [filter]="effectiveFilter()">
     <ng-template [appTypedTemplate]="certificates()"/>
 
     <ng-template

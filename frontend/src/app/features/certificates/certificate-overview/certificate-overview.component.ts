@@ -109,11 +109,6 @@ export class CertificateOverviewComponent {
       }
     });
 
-    merge(this.filterFormGroup.controls.textSearch.valueChanges.pipe(debounceTime(300)), this.filterFormGroup.controls.tags.valueChanges)
-      .subscribe(() => {
-        this.updateUrl(this.filterFormGroup.getRawValue());
-      });
-
     // We only want to debounce time on the Search field. The tag filer should be instant
     merge(this.filterFormGroup.controls.textSearch.valueChanges.pipe(debounceTime(300)), this.filterFormGroup.controls.tags.valueChanges)
       .subscribe(() => {
