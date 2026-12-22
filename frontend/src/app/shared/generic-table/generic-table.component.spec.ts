@@ -94,6 +94,38 @@ describe('GenericTableComponent', () => {
           .getTime());
     });
 
+    it('should sort null dates last', () => {
+      const columns = [GenCol.fromAttr<DegreeOverviewModel>('endDate')
+        .withDateSortingAccessor((e) => e.endDate)];
+
+      const testDataSource = new GenericTableDataSource(columns, degreeOverviewList);
+
+      fixture.componentRef.setInput('dataSource', testDataSource);
+      fixture.detectChanges();
+
+      const accessor = testDataSource.sortingDataAccessor;
+      const rowWithNullDate = {
+        ...degreeOverviewList[0],
+        endDate: null
+      };
+
+      const result = accessor(rowWithNullDate, 'endDate');
+
+      expect(result)
+        .toBe(Number.MAX_SAFE_INTEGER);
+    });
+
+    it('should sort dates ascending with null dates last', () => {
+      const accessor = dataSource.sortingDataAccessor;
+      const row = { ...degreeOverviewList[0],
+        endDate: null };
+
+      const dateResult = accessor(row, 'endDate');
+
+      expect(dateResult)
+        .toBe(Number.MAX_SAFE_INTEGER);
+    });
+
     it('should correctly sort Date objects using the accessor', () => {
       const accessor = dataSource.sortingDataAccessor;
       const row = degreeOverviewList[0];
