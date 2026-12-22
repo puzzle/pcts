@@ -27,6 +27,8 @@ describe('GenericTableComponent', () => {
       GenCol.fromAttr<DegreeOverviewModel>('name'),
       GenCol.fromAttr<DegreeOverviewModel>('degreeTypeName'),
       GenCol.fromAttr<DegreeOverviewModel>('startDate'),
+      GenCol.fromAttr<DegreeOverviewModel>('endDate')
+        .withDateSortingAccessor((e: DegreeOverviewModel) => e.endDate),
       GenCol.fromAttr<DegreeOverviewModel>('id')
     ];
 
@@ -43,7 +45,7 @@ describe('GenericTableComponent', () => {
 
   it('should initialize columns and columnNames from the provided data source', () => {
     expect(component.columns().length)
-      .toBe(4);
+      .toBe(5);
     expect(component.columnNames())
       .toContain('degreeTypeName');
     expect(component.dataSource().data.length)
@@ -56,6 +58,40 @@ describe('GenericTableComponent', () => {
         .toBeTruthy();
       expect(dataSource.sort)
         .toBeTruthy();
+    });
+
+    it('should correctly sort numeric strings numerically', () => {
+      const columns = [GenCol.fromCalculated<DegreeOverviewModel>('numericString', (e: DegreeOverviewModel) => String(e.id))];
+
+      const testDataSource = new GenericTableDataSource(columns, degreeOverviewList);
+
+      fixture.componentRef.setInput('dataSource', testDataSource);
+      fixture.detectChanges();
+
+      const accessor = testDataSource.sortingDataAccessor;
+      const row = degreeOverviewList[0];
+
+      const numericResult = accessor(row, 'numericString');
+
+      expect(typeof numericResult)
+        .toBe('number');
+
+      expect(numericResult)
+        .toBe(row.id);
+    });
+
+    it('should correctly sort Date objects by endDate', () => {
+      const accessor = dataSource.sortingDataAccessor;
+      const row = degreeOverviewList[0];
+
+      const dateResult = accessor(row, 'endDate');
+
+      expect(typeof dateResult)
+        .toBe('number');
+
+      expect(dateResult)
+        .toBe(new Date('2018-06-30')
+          .getTime());
     });
 
     it('should correctly sort Date objects using the accessor', () => {
@@ -193,3 +229,5 @@ describe('GenericTableComponent', () => {
     });
   });
 });
+
+
