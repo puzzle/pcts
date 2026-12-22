@@ -36,9 +36,18 @@ export class GenCol<T> {
     return this;
   }
 
-  public withDateSortingAccessor(getDate: (model: T) => Date | null | undefined) {
-    this.sortingAccessor = (model: T) => getDate(model)
-      ?.getTime() ?? Number.MAX_SAFE_INTEGER;
+  public withDateSortingAccessor(getDate: (model: T) => Date | string | null | undefined) {
+    this.sortingAccessor = (model: T) => {
+      const date = getDate(model);
+
+      if (!date) {
+        return Number.MAX_SAFE_INTEGER;
+      }
+
+      return new Date(date)
+        .getTime();
+    };
+
     return this;
   }
 }
