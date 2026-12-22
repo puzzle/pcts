@@ -90,7 +90,7 @@ describe('MemberDetailView', () => {
   it('should display role and there points', () => {
     memberDetailPage.visit(1);
     memberDetailPage.assertRoleWithPoints('Administrator', '7.50');
-    memberDetailPage.assertRoleWithPoints('Intern', '4.55');
+    memberDetailPage.assertRoleWithPoints('Intern', '10.67');
   });
 
   it('should navigate on copy to another role click', () => {

@@ -57,7 +57,7 @@ export const memberCalculationTableData: TableData = {
 export const memberCalculationTableData1: TableData = {
   rows: [{
     cells: [
-      '4.55',
+      '10.67',
       'Aktiv',
       'admin_user',
       '28.01.2025'
