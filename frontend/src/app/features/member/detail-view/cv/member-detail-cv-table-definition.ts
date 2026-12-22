@@ -37,21 +37,18 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withSortedBy('state');
 
 const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate))
-  .withCustomSortingAccessor((e: DegreeOverviewModel) => new Date(e.startDate)
-    .getTime()),
+  .withDateSortingAccessor((e: DegreeOverviewModel) => e.endDate),
 GenCol.fromAttr<DegreeOverviewModel>('name'),
 GenCol.fromAttr('degreeTypeName')];
 
 const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
   GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate))
-    .withCustomSortingAccessor((e: ExperienceOverviewModel) => new Date(e.startDate)
-      .getTime()),
+    .withDateSortingAccessor((e: ExperienceOverviewModel) => e.endDate),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),
   GenCol.fromAttr('comment'),
   GenCol.fromAttr<ExperienceOverviewModel>('percent', [(p: number) => `${p} %`]),
   GenCol.fromAttr('experienceTypeName')
 ];
-
 
 const getCertificateColumns = (): GenCol<CertificateOverviewModel>[] => [GenCol.fromAttr('completedAt', [(d: Date) => {
   return d ? formatDateLocale(d) : '';
