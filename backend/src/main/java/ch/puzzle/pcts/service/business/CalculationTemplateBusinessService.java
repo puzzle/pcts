@@ -21,7 +21,6 @@ public class CalculationTemplateBusinessService {
     private final LeadershipExperienceBusinessService leadershipExperienceBusinessService;
     private final ExperienceBusinessService experienceBusinessService;
     private final RoleBusinessService roleBusinessService;
-    private final CalculationBusinessService calculationBusinessService;
 
     public CalculationTemplateBusinessService(MemberBusinessService memberBusinessService,
                                               DegreeBusinessService degreeBusinessService,
@@ -36,18 +35,14 @@ public class CalculationTemplateBusinessService {
         this.leadershipExperienceBusinessService = leadershipExperienceBusinessService;
         this.experienceBusinessService = experienceBusinessService;
         this.roleBusinessService = roleBusinessService;
-        this.calculationBusinessService = calculationBusinessService;
     }
 
     public Calculation getCalculationTemplate(Long memberId, Long roleId) {
         Member member = memberBusinessService.getById(memberId);
         Role role = roleBusinessService.getById(roleId);
 
-        Calculation calculation = getCalculationTemplateForMemberAndRole(member, role);
-
-        return calculationBusinessService.sortCalculationsByEndDate(calculation);
+        return (getCalculationTemplateForMemberAndRole(member, role));
     }
-
     private Calculation getCalculationTemplateForMemberAndRole(Member member, Role role) {
         List<DegreeCalculation> degreeCalculations = degreeBusinessService
                 .findAllByMember(member)
