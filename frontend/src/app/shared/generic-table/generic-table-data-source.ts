@@ -15,12 +15,6 @@ export class GenCol<T> {
 
   protected constructor() {}
 
-  public withDateSortingAccessor(getDate: (model: T) => Date | null | undefined) {
-    this.sortingAccessor = (model: T) => getDate(model)
-      ?.getTime() ?? Number.MAX_SAFE_INTEGER;
-    return this;
-  }
-
   public static fromAttr<T>(field: keyof T, pipes: Formatter[] = []): GenCol<T> {
     const genCol = new GenCol<T>();
     genCol.getValue = (model: T) => model[field];
@@ -39,6 +33,12 @@ export class GenCol<T> {
 
   public withCustomSortingAccessor(sortValue: SortAccessor<T>) {
     this.sortingAccessor = sortValue;
+    return this;
+  }
+
+  public withDateSortingAccessor(getDate: (model: T) => Date | null | undefined) {
+    this.sortingAccessor = (model: T) => getDate(model)
+      ?.getTime() ?? Number.MAX_SAFE_INTEGER;
     return this;
   }
 }
