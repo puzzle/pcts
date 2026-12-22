@@ -8,13 +8,16 @@ import static org.mockito.Mockito.*;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
+import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
 import ch.puzzle.pcts.model.experiencetype.ExperienceType;
+import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.ExperienceCalculationValidationService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -36,12 +39,16 @@ class ExperienceCalculationBusinessServiceTest
     private static final Long EXPERIENCE_CALCULATION_ID_1 = 1L;
     private static final Long EXPERIENCE_CALCULATION_ID_2 = 2L;
     private static final Long EXPERIENCE_ID = 1L;
+    private static final ZoneId ZURICH_ZONE = ZoneId.of("Europe/Zurich");
 
     @Mock
     private ExperienceCalculationValidationService validationService;
 
     @Mock
     private ExperienceCalculationPersistenceService persistenceService;
+
+    @Mock
+    private DegreeBusinessService degreeBusinessService;
 
     @InjectMocks
     private ExperienceCalculationBusinessService businessService;
@@ -66,6 +73,10 @@ class ExperienceCalculationBusinessServiceTest
         return businessService;
     }
 
+    private static LocalDate today() {
+        return LocalDate.now(ZURICH_ZONE);
+    }
+
     static Stream<Arguments> experiencePointsProvider() {
         return Stream
                 .of(Arguments
@@ -74,28 +85,138 @@ class ExperienceCalculationBusinessServiceTest
                             50,
                             LocalDate.of(2020, 1, 1),
                             LocalDate.of(2024, 7, 1),
-                            BigDecimal.valueOf(22.51)),
+                            BigDecimal.valueOf(24.76),
+                            List.of()),
                     Arguments
                             .of(Relevancy.NORMAL,
                                 BigDecimal.valueOf(5),
                                 100,
                                 LocalDate.of(2021, 1, 1),
                                 LocalDate.of(2022, 1, 1),
-                                BigDecimal.valueOf(5.00)),
+                                BigDecimal.valueOf(5.00),
+                                List.of()),
                     Arguments
                             .of(Relevancy.POORLY,
                                 BigDecimal.valueOf(2),
                                 25,
                                 LocalDate.of(2020, 1, 1),
                                 LocalDate.of(2020, 7, 1),
-                                BigDecimal.valueOf(0.25)),
+                                BigDecimal.valueOf(0.62),
+                                List.of()),
                     Arguments
                             .of(Relevancy.STRONGLY,
                                 BigDecimal.TEN,
                                 0,
                                 LocalDate.of(2020, 1, 1),
                                 LocalDate.of(2024, 1, 1),
-                                BigDecimal.ZERO));
+                                BigDecimal.valueOf(4.00),
+                                List.of()),
+                    Arguments
+                            .of(Relevancy.STRONGLY,
+                                BigDecimal.TEN,
+                                50,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(10.50),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2021, 1, 1))
+                                                .withEndDate(LocalDate.of(2022, 1, 1))
+                                                .build())),
+                    Arguments
+                            .of(Relevancy.STRONGLY,
+                                BigDecimal.TEN,
+                                50,
+                                LocalDate.of(2020, 1, 1),
+                                LocalDate.of(2024, 7, 1),
+                                BigDecimal.valueOf(22.51),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2019, 1, 1))
+                                                .withEndDate(LocalDate.of(2025, 1, 1))
+                                                .build())),
+                    Arguments
+                            .of(Relevancy.STRONGLY,
+                                BigDecimal.TEN,
+                                50,
+                                LocalDate.of(2022, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(5.50),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2018, 1, 1))
+                                                .withEndDate(LocalDate.of(2020, 1, 1))
+                                                .build())),
+                    // Overlapping degrees
+                    Arguments
+                            .of(Relevancy.STRONGLY,
+                                BigDecimal.TEN,
+                                50,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(10.25),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2021, 1, 1))
+                                                .withEndDate(LocalDate.of(2022, 1, 1))
+                                                .build(),
+                                            Degree.Builder
+                                                    .builder()
+                                                    .withStartDate(LocalDate.of(2021, 7, 2))
+                                                    .withEndDate(LocalDate.of(2022, 7, 2))
+                                                    .build())),
+                    Arguments
+                            .of(Relevancy.NORMAL,
+                                BigDecimal.valueOf(5),
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2022, 1, 1),
+                                BigDecimal.valueOf(5.50),
+                                List.of()),
+                    Arguments
+                            .of(Relevancy.POORLY,
+                                BigDecimal.ZERO,
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2022, 1, 1),
+                                BigDecimal.ZERO,
+                                List.of()),
+                    Arguments
+                            .of(Relevancy.NORMAL,
+                                BigDecimal.valueOf(5),
+                                110,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(11.00),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2021, 1, 1))
+                                                .withEndDate(LocalDate.of(2022, 1, 1))
+                                                .build())),
+                    // Nested degrees
+                    Arguments
+                            .of(Relevancy.STRONGLY,
+                                BigDecimal.TEN,
+                                50,
+                                LocalDate.of(2021, 1, 1),
+                                LocalDate.of(2023, 1, 1),
+                                BigDecimal.valueOf(10.25),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(LocalDate.of(2021, 1, 1))
+                                                .withEndDate(LocalDate.of(2022, 7, 2))
+                                                .build(),
+                                            Degree.Builder
+                                                    .builder()
+                                                    .withStartDate(LocalDate.of(2021, 3, 1))
+                                                    .withEndDate(LocalDate.of(2021, 9, 1))
+                                                    .build())));
     }
 
     @Test
@@ -126,7 +247,10 @@ class ExperienceCalculationBusinessServiceTest
     @MethodSource("experiencePointsProvider")
     @DisplayName("Should calculate experience points correctly")
     void shouldCalculateExperiencePoints(Relevancy relevancy, BigDecimal basePoints, int percent, LocalDate startDate,
-                                         LocalDate endDate, BigDecimal expected) {
+                                         LocalDate endDate, BigDecimal expected, List<Degree> degrees) {
+        Member member = mock(Member.class);
+        when(member.getFifteenthBirthday()).thenReturn(today());
+        when(degreeBusinessService.findAllByMember(member)).thenReturn(degrees);
 
         ExperienceType type = mock(ExperienceType.class);
         when(type.getPointsByRelevancy(relevancy)).thenReturn(basePoints);
@@ -137,12 +261,16 @@ class ExperienceCalculationBusinessServiceTest
         when(exp.getStartDate()).thenReturn(startDate);
         when(exp.getEndDate()).thenReturn(endDate);
 
-        ExperienceCalculation calculation = mock(ExperienceCalculation.class);
-        when(calculation.getExperience()).thenReturn(exp);
-        when(calculation.getRelevancy()).thenReturn(relevancy);
-        when(calculation.getCalculation()).thenReturn(CALCULATION_1);
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
 
-        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1)).thenReturn(List.of(calculation));
+        ExperienceCalculation experienceCalculation = mock(ExperienceCalculation.class);
+        when(experienceCalculation.getExperience()).thenReturn(exp);
+        when(experienceCalculation.getRelevancy()).thenReturn(relevancy);
+        when(experienceCalculation.getCalculation()).thenReturn(calculation);
+
+        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
+                .thenReturn(List.of(experienceCalculation));
 
         BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
 
@@ -226,5 +354,198 @@ class ExperienceCalculationBusinessServiceTest
         assertEquals(BigDecimal.TEN, experienceType.getPointsByRelevancy(Relevancy.STRONGLY));
         assertEquals(BigDecimal.TWO, experienceType.getPointsByRelevancy(Relevancy.NORMAL));
         assertEquals(BigDecimal.ONE, experienceType.getPointsByRelevancy(Relevancy.POORLY));
+    }
+
+    static Stream<Arguments> lifeExperienceInGapProvider() {
+        LocalDate today = today();
+
+        return Stream
+                .of(Arguments
+                        .of(today.minusDays(730),
+                            BigDecimal.ZERO,
+                            today.minusDays(365),
+                            today,
+                            List.of(),
+                            BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.ZERO,
+                                today.minusDays(730),
+                                today.minusDays(365),
+                                List.of(),
+                                BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(1095),
+                                BigDecimal.ZERO,
+                                today.minusDays(1095),
+                                today.minusDays(730),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(today.minusDays(365))
+                                                .withEndDate(today)
+                                                .build()),
+                                BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.ZERO,
+                                today.minusDays(730),
+                                today.minusDays(365),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(today.minusDays(365))
+                                                .withEndDate(today)
+                                                .build()),
+                                BigDecimal.ZERO),
+                    Arguments
+                            .of(today.minusDays(1095),
+                                BigDecimal.ZERO,
+                                today.minusDays(1095),
+                                today.minusDays(365),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(today.minusDays(730))
+                                                .withEndDate(today.minusDays(365))
+                                                .build()),
+                                BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.ZERO,
+                                today.minusDays(1095),
+                                today.minusDays(365),
+                                List.of(),
+                                BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.ZERO,
+                                today.minusDays(365),
+                                null,
+                                List.of(),
+                                BigDecimal.valueOf(1.00)),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.ZERO,
+                                today.minusDays(730),
+                                today.minusDays(365),
+                                List
+                                        .of(Degree.Builder
+                                                .builder()
+                                                .withStartDate(today.minusDays(365))
+                                                .withEndDate(null)
+                                                .build()),
+                                BigDecimal.ZERO),
+                    Arguments.of(today, BigDecimal.ZERO, today.minusDays(365), today, List.of(), BigDecimal.ZERO),
+                    Arguments
+                            .of(today.minusDays(730),
+                                BigDecimal.TEN,
+                                today.minusDays(365),
+                                today,
+                                List.of(),
+                                BigDecimal.valueOf(11.00)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("lifeExperienceInGapProvider")
+    @DisplayName("Should calculate life experience points in gaps correctly")
+    void shouldCalculateLifeExperienceInGap(LocalDate fifteenthBirthday, BigDecimal basePoints, LocalDate expStartDate,
+                                            LocalDate expEndDate, List<Degree> degrees, BigDecimal expected) {
+        setupSingleExperienceCalculation(fifteenthBirthday, basePoints, expStartDate, expEndDate, degrees);
+
+        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+
+        assertEquals(0, expected.compareTo(result.setScale(2, RoundingMode.HALF_UP)));
+    }
+
+    @Test
+    @DisplayName("Should throw IllegalArgumentException when fifteenth birthday is in the future")
+    void shouldThrowExceptionWhenFifteenthBirthdayIsInFuture() {
+        LocalDate today = today();
+        setupSingleExperienceCalculation(today.plusDays(100), BigDecimal.ZERO, today.minusDays(365), today, List.of());
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1));
+    }
+
+    @Test
+    @DisplayName("Should throw NullPointerException when fifteenth birthday is null")
+    void shouldThrowExceptionWhenFifteenthBirthdayIsNull() {
+        LocalDate today = today();
+        setupSingleExperienceCalculation(null, BigDecimal.ZERO, today.minusDays(365), today, List.of());
+
+        assertThrows(NullPointerException.class,
+                     () -> businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1));
+    }
+
+    @Test
+    @DisplayName("Should calculate life experience in gap between multiple experiences")
+    void shouldCalculateLifeExperienceInGapBetweenMultipleExperiences() {
+        LocalDate today = today();
+
+        Member member = mock(Member.class);
+        when(member.getFifteenthBirthday()).thenReturn(today.minusDays(1095));
+        when(degreeBusinessService.findAllByMember(member)).thenReturn(List.of());
+
+        ExperienceType type = mock(ExperienceType.class);
+        when(type.getPointsByRelevancy(Relevancy.NORMAL)).thenReturn(BigDecimal.ZERO);
+
+        Experience firstExp = mock(Experience.class);
+        when(firstExp.getType()).thenReturn(type);
+        when(firstExp.getPercent()).thenReturn(100);
+        when(firstExp.getStartDate()).thenReturn(today.minusDays(1095));
+        when(firstExp.getEndDate()).thenReturn(today.minusDays(730));
+
+        Experience secondExp = mock(Experience.class);
+        when(secondExp.getType()).thenReturn(type);
+        when(secondExp.getPercent()).thenReturn(100);
+        when(secondExp.getStartDate()).thenReturn(today.minusDays(365));
+        when(secondExp.getEndDate()).thenReturn(today);
+
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
+
+        ExperienceCalculation firstCalc = mock(ExperienceCalculation.class);
+        when(firstCalc.getExperience()).thenReturn(firstExp);
+        when(firstCalc.getRelevancy()).thenReturn(Relevancy.NORMAL);
+        when(firstCalc.getCalculation()).thenReturn(calculation);
+
+        ExperienceCalculation secondCalc = mock(ExperienceCalculation.class);
+        when(secondCalc.getExperience()).thenReturn(secondExp);
+        when(secondCalc.getRelevancy()).thenReturn(Relevancy.NORMAL);
+
+        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
+                .thenReturn(List.of(firstCalc, secondCalc));
+
+        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+
+        assertEquals(0, BigDecimal.valueOf(1.00).compareTo(result.setScale(2, RoundingMode.HALF_UP)));
+    }
+
+    private void setupSingleExperienceCalculation(LocalDate fifteenthBirthday, BigDecimal basePoints,
+                                                  LocalDate expStartDate, LocalDate expEndDate, List<Degree> degrees) {
+        Member member = mock(Member.class);
+        when(member.getFifteenthBirthday()).thenReturn(fifteenthBirthday);
+        when(degreeBusinessService.findAllByMember(member)).thenReturn(degrees);
+
+        ExperienceType type = mock(ExperienceType.class);
+        when(type.getPointsByRelevancy(Relevancy.NORMAL)).thenReturn(basePoints);
+
+        Experience exp = mock(Experience.class);
+        when(exp.getType()).thenReturn(type);
+        when(exp.getPercent()).thenReturn(100);
+        when(exp.getStartDate()).thenReturn(expStartDate);
+        when(exp.getEndDate()).thenReturn(expEndDate);
+
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
+
+        ExperienceCalculation experienceCalculation = mock(ExperienceCalculation.class);
+        when(experienceCalculation.getExperience()).thenReturn(exp);
+        when(experienceCalculation.getRelevancy()).thenReturn(Relevancy.NORMAL);
+        when(experienceCalculation.getCalculation()).thenReturn(calculation);
+
+        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
+                .thenReturn(List.of(experienceCalculation));
     }
 }
