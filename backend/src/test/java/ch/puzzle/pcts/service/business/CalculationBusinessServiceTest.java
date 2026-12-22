@@ -77,7 +77,7 @@ class CalculationBusinessServiceTest
         calc.setId(CALCULATION_1_ID);
 
         when(persistenceService.getById(CALCULATION_1_ID)).thenReturn(calc);
-        when(experienceBusinessService.getExperiencePoints(CALCULATION_1_ID)).thenReturn(BigDecimal.ONE);
+        when(experienceBusinessService.getExperiencePoints(calc)).thenReturn(BigDecimal.ONE);
         when(degreeBusinessService.getDegreePoints(CALCULATION_1_ID)).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(CALCULATION_1_ID)).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(CALCULATION_1_ID))
@@ -88,7 +88,7 @@ class CalculationBusinessServiceTest
         assertEquals(calc, result);
         assertEquals(BigDecimal.valueOf(4), result.getPoints());
         verify(persistenceService).getById(CALCULATION_1_ID);
-        verify(experienceBusinessService).getExperiencePoints(CALCULATION_1_ID);
+        verify(experienceBusinessService).getExperiencePoints(calc);
         verify(degreeBusinessService).getDegreePoints(CALCULATION_1_ID);
         verify(certificateBusinessService).getCertificatePoints(CALCULATION_1_ID);
         verify(leadershipExperienceBusinessService).getLeadershipExperiencePoints(CALCULATION_1_ID);
@@ -120,7 +120,7 @@ class CalculationBusinessServiceTest
     @DisplayName("Should update calculation with experiences")
     @Test
     void shouldUpdate() {
-        when(experienceBusinessService.getExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
+        when(experienceBusinessService.getExperiencePoints(any())).thenReturn(BigDecimal.ONE);
         when(degreeBusinessService.getDegreePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
@@ -133,7 +133,7 @@ class CalculationBusinessServiceTest
         verify(degreeBusinessService).updateDegreeCalculations(calculation);
         verify(leadershipExperienceBusinessService).updateLeadershipExperienceCalculations(calculation);
 
-        verify(experienceBusinessService).getExperiencePoints(anyLong());
+        verify(experienceBusinessService).getExperiencePoints(any());
         verify(degreeBusinessService).getDegreePoints(anyLong());
         verify(certificateBusinessService).getCertificatePoints(anyLong());
         verify(leadershipExperienceBusinessService).getLeadershipExperiencePoints(anyLong());
@@ -152,13 +152,13 @@ class CalculationBusinessServiceTest
 
         when(persistenceService.getAllByMember(member)).thenReturn(calculations);
 
-        when(experienceBusinessService.getExperiencePoints(calc1.getId())).thenReturn(BigDecimal.ONE);
+        when(experienceBusinessService.getExperiencePoints(calc1)).thenReturn(BigDecimal.ONE);
         when(degreeBusinessService.getDegreePoints(calc1.getId())).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(calc1.getId())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(calc1.getId()))
                 .thenReturn(BigDecimal.ONE);
 
-        when(experienceBusinessService.getExperiencePoints(calc2.getId())).thenReturn(BigDecimal.TEN);
+        when(experienceBusinessService.getExperiencePoints(calc2)).thenReturn(BigDecimal.TEN);
         when(degreeBusinessService.getDegreePoints(calc2.getId())).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(calc2.getId())).thenReturn(BigDecimal.ZERO);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(calc2.getId()))
@@ -183,7 +183,7 @@ class CalculationBusinessServiceTest
         List<Calculation> calculations = List.of(calc1);
 
         when(persistenceService.getAllByMemberAndRole(member, role)).thenReturn(calculations);
-        when(experienceBusinessService.getExperiencePoints(calc1.getId())).thenReturn(BigDecimal.ONE);
+        when(experienceBusinessService.getExperiencePoints(calc1)).thenReturn(BigDecimal.ONE);
         when(degreeBusinessService.getDegreePoints(calc1.getId())).thenReturn(BigDecimal.ZERO);
         when(certificateBusinessService.getCertificatePoints(calc1.getId())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(calc1.getId()))

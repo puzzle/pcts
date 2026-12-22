@@ -1,11 +1,11 @@
 package ch.puzzle.pcts.service.business;
 
-import static ch.puzzle.pcts.util.TestDataModels.CALCULATION_1;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import ch.puzzle.pcts.model.calculation.Calculation;
+import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.Relevancy;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.degree.Degree;
@@ -261,18 +261,15 @@ class ExperienceCalculationBusinessServiceTest
         when(exp.getStartDate()).thenReturn(startDate);
         when(exp.getEndDate()).thenReturn(endDate);
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-
         ExperienceCalculation experienceCalculation = mock(ExperienceCalculation.class);
         when(experienceCalculation.getExperience()).thenReturn(exp);
         when(experienceCalculation.getRelevancy()).thenReturn(relevancy);
-        when(experienceCalculation.getCalculation()).thenReturn(calculation);
 
-        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
-                .thenReturn(List.of(experienceCalculation));
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
+        when(calculation.getExperienceCalculations()).thenReturn(List.of(experienceCalculation));
 
-        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+        BigDecimal result = businessService.getExperiencePoints(calculation);
 
         assertEquals(0, expected.compareTo(result.setScale(2, RoundingMode.HALF_UP)));
     }
@@ -280,9 +277,10 @@ class ExperienceCalculationBusinessServiceTest
     @Test
     @DisplayName("Should return zero points if calculation has no experiences")
     void shouldReturnZeroPoints() {
-        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1)).thenReturn(List.of());
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getExperienceCalculations()).thenReturn(List.of());
 
-        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+        BigDecimal result = businessService.getExperiencePoints(calculation);
 
         assertEquals(BigDecimal.ZERO, result);
     }
@@ -451,9 +449,13 @@ class ExperienceCalculationBusinessServiceTest
     @DisplayName("Should calculate life experience points in gaps correctly")
     void shouldCalculateLifeExperienceInGap(LocalDate fifteenthBirthday, BigDecimal basePoints, LocalDate expStartDate,
                                             LocalDate expEndDate, List<Degree> degrees, BigDecimal expected) {
-        setupSingleExperienceCalculation(fifteenthBirthday, basePoints, expStartDate, expEndDate, degrees);
+        Calculation calculation = setupSingleExperienceCalculation(fifteenthBirthday,
+                                                                   basePoints,
+                                                                   expStartDate,
+                                                                   expEndDate,
+                                                                   degrees);
 
-        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+        BigDecimal result = businessService.getExperiencePoints(calculation);
 
         assertEquals(0, expected.compareTo(result.setScale(2, RoundingMode.HALF_UP)));
     }
@@ -462,20 +464,23 @@ class ExperienceCalculationBusinessServiceTest
     @DisplayName("Should throw IllegalArgumentException when fifteenth birthday is in the future")
     void shouldThrowExceptionWhenFifteenthBirthdayIsInFuture() {
         LocalDate today = today();
-        setupSingleExperienceCalculation(today.plusDays(100), BigDecimal.ZERO, today.minusDays(365), today, List.of());
+        Calculation calculation = setupSingleExperienceCalculation(today
+                .plusDays(100), BigDecimal.ZERO, today.minusDays(365), today, List.of());
 
-        assertThrows(IllegalArgumentException.class,
-                     () -> businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1));
+        assertThrows(IllegalArgumentException.class, () -> businessService.getExperiencePoints(calculation));
     }
 
     @Test
     @DisplayName("Should throw NullPointerException when fifteenth birthday is null")
     void shouldThrowExceptionWhenFifteenthBirthdayIsNull() {
         LocalDate today = today();
-        setupSingleExperienceCalculation(null, BigDecimal.ZERO, today.minusDays(365), today, List.of());
+        Calculation calculation = setupSingleExperienceCalculation(null,
+                                                                   BigDecimal.ZERO,
+                                                                   today.minusDays(365),
+                                                                   today,
+                                                                   List.of());
 
-        assertThrows(NullPointerException.class,
-                     () -> businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1));
+        assertThrows(NullPointerException.class, () -> businessService.getExperiencePoints(calculation));
     }
 
     @Test
@@ -502,28 +507,60 @@ class ExperienceCalculationBusinessServiceTest
         when(secondExp.getStartDate()).thenReturn(today.minusDays(365));
         when(secondExp.getEndDate()).thenReturn(today);
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-
         ExperienceCalculation firstCalc = mock(ExperienceCalculation.class);
         when(firstCalc.getExperience()).thenReturn(firstExp);
         when(firstCalc.getRelevancy()).thenReturn(Relevancy.NORMAL);
-        when(firstCalc.getCalculation()).thenReturn(calculation);
 
         ExperienceCalculation secondCalc = mock(ExperienceCalculation.class);
         when(secondCalc.getExperience()).thenReturn(secondExp);
         when(secondCalc.getRelevancy()).thenReturn(Relevancy.NORMAL);
 
-        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
-                .thenReturn(List.of(firstCalc, secondCalc));
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
+        when(calculation.getExperienceCalculations()).thenReturn(List.of(firstCalc, secondCalc));
 
-        BigDecimal result = businessService.getExperiencePoints(EXPERIENCE_CALCULATION_ID_1);
+        BigDecimal result = businessService.getExperiencePoints(calculation);
 
         assertEquals(0, BigDecimal.valueOf(1.00).compareTo(result.setScale(2, RoundingMode.HALF_UP)));
     }
 
-    private void setupSingleExperienceCalculation(LocalDate fifteenthBirthday, BigDecimal basePoints,
-                                                  LocalDate expStartDate, LocalDate expEndDate, List<Degree> degrees) {
+    @Test
+    @DisplayName("Should use date of archival as end date when calculation is archived")
+    void shouldUseDateOfArchivalWhenCalculationIsArchived() {
+        LocalDate fifteenthBirthday = LocalDate.of(2022, 1, 1);
+        LocalDate archivalDate = LocalDate.of(2024, 1, 1);
+
+        Member member = mock(Member.class);
+        when(member.getFifteenthBirthday()).thenReturn(fifteenthBirthday);
+        when(degreeBusinessService.findAllByMember(member)).thenReturn(List.of());
+
+        ExperienceType type = mock(ExperienceType.class);
+        when(type.getPointsByRelevancy(Relevancy.NORMAL)).thenReturn(BigDecimal.TEN);
+
+        Experience exp = mock(Experience.class);
+        when(exp.getType()).thenReturn(type);
+        when(exp.getPercent()).thenReturn(100);
+        when(exp.getStartDate()).thenReturn(LocalDate.of(2023, 1, 1));
+
+        ExperienceCalculation experienceCalculation = mock(ExperienceCalculation.class);
+        when(experienceCalculation.getExperience()).thenReturn(exp);
+        when(experienceCalculation.getRelevancy()).thenReturn(Relevancy.NORMAL);
+
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getState()).thenReturn(CalculationState.ARCHIVED);
+        when(calculation.getDateOfArchival()).thenReturn(archivalDate);
+        when(calculation.getMember()).thenReturn(member);
+        when(calculation.getExperienceCalculations()).thenReturn(List.of(experienceCalculation));
+
+        BigDecimal result = businessService.getExperiencePoints(calculation);
+
+        // 1 Jahr Work Experience (10.00) + 1 Jahr Gap bis dateOfArchival (1.00)
+        assertEquals(0, BigDecimal.valueOf(11.00).compareTo(result.setScale(2, RoundingMode.HALF_UP)));
+    }
+
+    private Calculation setupSingleExperienceCalculation(LocalDate fifteenthBirthday, BigDecimal basePoints,
+                                                         LocalDate expStartDate, LocalDate expEndDate,
+                                                         List<Degree> degrees) {
         Member member = mock(Member.class);
         when(member.getFifteenthBirthday()).thenReturn(fifteenthBirthday);
         when(degreeBusinessService.findAllByMember(member)).thenReturn(degrees);
@@ -537,15 +574,14 @@ class ExperienceCalculationBusinessServiceTest
         when(exp.getStartDate()).thenReturn(expStartDate);
         when(exp.getEndDate()).thenReturn(expEndDate);
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-
         ExperienceCalculation experienceCalculation = mock(ExperienceCalculation.class);
         when(experienceCalculation.getExperience()).thenReturn(exp);
         when(experienceCalculation.getRelevancy()).thenReturn(Relevancy.NORMAL);
-        when(experienceCalculation.getCalculation()).thenReturn(calculation);
 
-        when(persistenceService.getByCalculationId(EXPERIENCE_CALCULATION_ID_1))
-                .thenReturn(List.of(experienceCalculation));
+        Calculation calculation = mock(Calculation.class);
+        when(calculation.getMember()).thenReturn(member);
+        when(calculation.getExperienceCalculations()).thenReturn(List.of(experienceCalculation));
+
+        return calculation;
     }
 }

@@ -160,7 +160,7 @@ public class CalculationBusinessService extends BusinessBase<Calculation> {
     private BigDecimal getPointsOfCalculation(Calculation calculation) {
         Long calculationId = calculation.getId();
         return BigDecimal.ZERO
-                .add(experienceCalculationBusinessService.getExperiencePoints(calculationId))
+                .add(experienceCalculationBusinessService.getExperiencePoints(calculation))
                 .add(degreeCalculationBusinessService.getDegreePoints(calculationId))
                 .add(certificateCalculationBusinessService.getCertificatePoints(calculationId))
                 .add(leadershipExperienceCalculationBusinessService.getLeadershipExperiencePoints(calculationId));
