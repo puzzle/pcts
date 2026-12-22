@@ -5,7 +5,6 @@ import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
-import ch.puzzle.pcts.model.member.Member;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
 import ch.puzzle.pcts.service.validation.ExperienceCalculationValidationService;
 import ch.puzzle.pcts.util.DateRange;
@@ -39,14 +38,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         this.degreeBusinessService = degreeBusinessService;
     }
 
-    public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
-        return experienceCalculationPersistenceService.getByCalculationId(calculationId);
-    }
-
-    public List<ExperienceCalculation> getByExperienceId(Long experienceId) {
-        return experienceCalculationPersistenceService.getByExperienceId(experienceId);
-    }
-
     public BigDecimal getExperiencePoints(Calculation calculation) {
         List<ExperienceCalculation> experienceCalculations = calculation.getExperienceCalculations();
 
@@ -54,20 +45,91 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
             return BigDecimal.ZERO;
         }
 
-        Member member = calculation.getMember();
-        DateRanges degreeRanges = toDegreeDateRanges(degreeBusinessService.findAllByMember(member));
+        List<Degree> degrees = degreeBusinessService.findAllByMember(calculation.getMember());
+        DateRanges degreeRanges = new DateRanges(degrees.stream().map(this::toDateRange).toList());
 
-        BigDecimal mostlyWorkExperience = experienceCalculations
+        BigDecimal experiencePoints = experienceCalculations
                 .stream()
-                .map(experienceCalculation -> calculatePoints(experienceCalculation, degreeRanges, calculation))
+                .map(ec -> calculateExperiencePoints(ec, degreeRanges, calculation))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal lifeExperienceInGap = calculatePointsInGap(experienceCalculations,
-                                                              degreeRanges,
-                                                              member.getFifteenthBirthday(),
-                                                              calculation);
+        BigDecimal gapPoints = calculateGapPoints(experienceCalculations, degreeRanges, calculation);
 
-        return mostlyWorkExperience.add(lifeExperienceInGap);
+        return experiencePoints.add(gapPoints);
+    }
+
+    private BigDecimal calculateExperiencePoints(ExperienceCalculation experienceCalculation, DateRanges degreeRanges,
+                                                 Calculation calculation) {
+        Experience experience = experienceCalculation.getExperience();
+        DateRange experienceRange = toDateRange(experience, calculation);
+
+        BigDecimal workPercentFactor = BigDecimal.valueOf(experience.getPercent(), 2);
+        BigDecimal relevancyPoints = experience.getType().getPointsByRelevancy(experienceCalculation.getRelevancy());
+        BigDecimal workPoints = pointsForDays(relevancyPoints, workPercentFactor, experienceRange.days());
+
+        BigDecimal lifeExperienceFactor = BigDecimal.ONE.subtract(workPercentFactor).max(BigDecimal.ZERO);
+        long lifeExperienceDays = getUncoveredDays(experienceRange, degreeRanges);
+        BigDecimal lifePoints = pointsForDays(LIFE_EXPERIENCE_POINTS, lifeExperienceFactor, lifeExperienceDays);
+
+        return workPoints.add(lifePoints);
+    }
+
+    private BigDecimal calculateGapPoints(List<ExperienceCalculation> experienceCalculations, DateRanges degreeRanges,
+                                          Calculation calculation) {
+        LocalDate startDate = calculation.getMember().getFifteenthBirthday();
+        LocalDate endDate = getCalculationEndDate(calculation);
+        DateRange calculationWindow = new DateRange(startDate, endDate);
+
+        List<DateRange> coveredRanges = Stream
+                .concat(experienceCalculations.stream().map(ec -> toDateRange(ec.getExperience(), calculation)),
+                        degreeRanges.dateRanges().stream())
+                .toList();
+
+        long daysInGap = getUncoveredDays(calculationWindow, new DateRanges(coveredRanges));
+        return pointsForDays(LIFE_EXPERIENCE_POINTS, BigDecimal.ONE, daysInGap);
+    }
+
+    private static long getUncoveredDays(DateRange window, DateRanges coveredRanges) {
+        List<DateRange> overlappingRanges = coveredRanges
+                .dateRanges()
+                .stream()
+                .map(window::intersection)
+                .flatMap(Optional::stream)
+                .toList();
+
+        return window.days() - new DateRanges(overlappingRanges).unionDays();
+    }
+
+    private static BigDecimal pointsForDays(BigDecimal basePoints, BigDecimal factor, long days) {
+        BigDecimal years = BigDecimal.valueOf(days).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
+        return basePoints.multiply(factor).multiply(years);
+    }
+
+    private DateRange toDateRange(Experience experience, Calculation calculation) {
+        LocalDate endDate = calculation.getState() == CalculationState.ARCHIVED ? calculation.getDateOfArchival()
+                : getOrToday(experience.getEndDate());
+        return new DateRange(experience.getStartDate(), endDate);
+    }
+
+    private DateRange toDateRange(Degree degree) {
+        return new DateRange(degree.getStartDate(), getOrToday(degree.getEndDate()));
+    }
+
+    private LocalDate getCalculationEndDate(Calculation calculation) {
+        return calculation.getState() == CalculationState.ARCHIVED ? calculation.getDateOfArchival()
+                : LocalDate.now(ZURICH_ZONE);
+    }
+
+    private LocalDate getOrToday(LocalDate date) {
+        return date != null ? date : LocalDate.now(ZURICH_ZONE);
+    }
+
+    public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
+        return experienceCalculationPersistenceService.getByCalculationId(calculationId);
+    }
+
+    public List<ExperienceCalculation> getByExperienceId(Long experienceId) {
+        return experienceCalculationPersistenceService.getByExperienceId(experienceId);
     }
 
     @Override
@@ -96,113 +158,23 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     public List<ExperienceCalculation> updateExperienceCalculations(Calculation calculation) {
         List<ExperienceCalculation> existing = this.getByCalculationId(calculation.getId());
 
-        List<ExperienceCalculation> experienceCalculations = calculation
-                .getExperienceCalculations()
-                .stream()
-                .map(exp -> {
-                    exp.setCalculation(calculation);
-                    return exp.getId() == null ? this.create(exp) : this.update(exp.getId(), exp);
-                })
-                .toList();
-        deleteUnusedExperienceCalculations(existing, experienceCalculations);
+        List<ExperienceCalculation> updated = calculation.getExperienceCalculations().stream().map(exp -> {
+            exp.setCalculation(calculation);
+            return exp.getId() == null ? this.create(exp) : this.update(exp.getId(), exp);
+        }).toList();
+        deleteUnusedExperienceCalculations(existing, updated);
 
-        return experienceCalculations;
+        return updated;
     }
 
     private void deleteUnusedExperienceCalculations(List<ExperienceCalculation> existing,
                                                     List<ExperienceCalculation> updated) {
-        // remove all created/updated experience calculations from the list
-        existing.removeAll(updated);
-
-        // delete the remaining, which are unused
-        experienceCalculationPersistenceService
-                .deleteAllById(existing.stream().map(ExperienceCalculation::getId).toList());
-    }
-
-    private BigDecimal calculatePoints(ExperienceCalculation experienceCalculation, DateRanges degreeRanges,
-                                       Calculation calculation) {
-        Experience experience = experienceCalculation.getExperience();
-        BigDecimal workPercentFactor = getWorkPercentFactor(experience);
-        BigDecimal relevancyPoints = experience.getType().getPointsByRelevancy(experienceCalculation.getRelevancy());
-
-        DateRange experienceRange = toDateRange(experience, calculation);
-        BigDecimal workExperience = pointsForDays(relevancyPoints, workPercentFactor, experienceRange.days());
-
-        BigDecimal lifeExperienceFactor = BigDecimal.ONE.subtract(workPercentFactor).max(BigDecimal.ZERO);
-        long lifeExperienceDays = getUncoveredDays(experienceRange, degreeRanges);
-        BigDecimal lifeExperience = pointsForDays(LIFE_EXPERIENCE_POINTS, lifeExperienceFactor, lifeExperienceDays);
-
-        return workExperience.add(lifeExperience);
-    }
-
-    private BigDecimal calculatePointsInGap(List<ExperienceCalculation> experienceCalculations, DateRanges degreeRanges,
-                                            LocalDate startDate, Calculation calculation) {
-        LocalDate windowEndDate = endDateOfCalculationWindow(calculation);
-
-        DateRange calculationWindow = toDateRange(startDate, windowEndDate);
-        DateRanges coveredRanges = combineCoveredRanges(experienceCalculations, degreeRanges, calculation);
-        long daysInGap = getUncoveredDays(calculationWindow, coveredRanges);
-
-        return pointsForDays(LIFE_EXPERIENCE_POINTS, BigDecimal.ONE, daysInGap);
-    }
-
-    private DateRanges combineCoveredRanges(List<ExperienceCalculation> experienceCalculations, DateRanges degreeRanges,
-                                            Calculation calculation) {
-        Stream<DateRange> experienceRanges = experienceCalculations
+        List<Long> unusedIds = existing
                 .stream()
-                .map(ExperienceCalculation::getExperience)
-                .map(experience -> toDateRange(experience, calculation));
+                .filter(ec -> !updated.contains(ec))
+                .map(ExperienceCalculation::getId)
+                .toList();
 
-        return new DateRanges(Stream.concat(experienceRanges, degreeRanges.dateRanges().stream()).toList());
-    }
-
-    private DateRanges toDegreeDateRanges(List<Degree> degrees) {
-        return new DateRanges(degrees.stream().map(this::toDateRange).toList());
-    }
-
-    private static long getUncoveredDays(DateRange range, DateRanges coveredRanges) {
-        List<DateRange> overlappingRanges = filterIntersections(range, coveredRanges);
-        return range.days() - new DateRanges(overlappingRanges).unionDays();
-    }
-
-    private static List<DateRange> filterIntersections(DateRange range, DateRanges ranges) {
-        return ranges.dateRanges().stream().map(range::intersection).flatMap(Optional::stream).toList();
-    }
-
-    private static BigDecimal pointsForDays(BigDecimal basePoints, BigDecimal factor, long days) {
-        BigDecimal years = BigDecimal.valueOf(days).divide(DAYS_PER_YEAR, MathContext.DECIMAL128);
-        return basePoints.multiply(factor).multiply(years);
-    }
-
-    private DateRange toDateRange(Experience experience, Calculation calculation) {
-        return toDateRange(experience.getStartDate(), decideEndDateByState(calculation, experience));
-    }
-
-    private DateRange toDateRange(Degree degree) {
-        return toDateRange(degree.getStartDate(), degree.getEndDate());
-    }
-
-    private DateRange toDateRange(LocalDate startDate, LocalDate endDate) {
-        return new DateRange(startDate, endDate != null ? endDate : today());
-    }
-
-    private static LocalDate endDateOfCalculationWindow(Calculation calculation) {
-        return calculation.getState() == CalculationState.ARCHIVED ? calculation.getDateOfArchival() : today();
-    }
-
-    private static LocalDate decideEndDateByState(Calculation calculation, Experience experience) {
-        if (calculation.getState() == CalculationState.ARCHIVED) {
-            return calculation.getDateOfArchival();
-        }
-
-        return experience.getEndDate() != null ? experience.getEndDate() : today();
-    }
-
-    private static LocalDate today() {
-        return LocalDate.now(ZURICH_ZONE);
-    }
-
-    private static BigDecimal getWorkPercentFactor(Experience experience) {
-        return BigDecimal.valueOf(experience.getPercent(), 2);
+        experienceCalculationPersistenceService.deleteAllById(unusedIds);
     }
 }
