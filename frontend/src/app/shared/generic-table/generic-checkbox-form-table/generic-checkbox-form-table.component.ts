@@ -81,14 +81,16 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     return false;
   }
 
-  updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy): void {
+  updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy) {
     const relevancies = this.getField(row).relevancies;
     relevancies[relevancy].checked().value.update((checked) => !checked);
 
     const fields = Object.values(Relevancy)
       .map((key) => relevancies[key]);
+
     const checkedCount = fields.filter((field) => field.checked()
       .value()).length;
+
     const autoWeight = checkedCount === 1 ? 100 : checkedCount === 2 ? 50 : 0;
 
     for (const field of fields) {
