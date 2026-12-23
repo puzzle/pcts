@@ -42,8 +42,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         this.degreeBusinessService = degreeBusinessService;
     }
 
-    // --- Punkteberechnung (Top-down Flow) ---
-
     public BigDecimal getExperiencePoints(Calculation calculation) {
         List<ExperienceCalculation> experienceCalculations = calculation.getExperienceCalculations();
 
@@ -63,12 +61,15 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private BigDecimal calculateSingleWorkPoints(ExperienceCalculation experienceCalculation, Calculation calculation) {
         Experience experience = experienceCalculation.getExperience();
-        DateRange experienceRange = toDateRange(experience, calculation);
+        Optional<DateRange> experienceRange = toDateRange(experience, calculation);
+        if (experienceRange.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
 
         BigDecimal workPercentFactor = BigDecimal.valueOf(experience.getPercent(), 2);
         BigDecimal relevancyPoints = experience.getType().getPointsByRelevancy(experienceCalculation.getRelevancy());
 
-        return pointsForDays(relevancyPoints, workPercentFactor, experienceRange.days());
+        return pointsForDays(relevancyPoints, workPercentFactor, experienceRange.get().days());
     }
 
     private BigDecimal calculateLifeExperiencePoints(List<ExperienceCalculation> experienceCalculations,
@@ -81,7 +82,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .stream()
                 .map(ExperienceCalculation::getExperience)
                 .map(exp -> toDateRange(exp, calculation)
-                        .intersection(calculationWindow)
+                        .flatMap(calculationWindow::intersection)
                         .map(clampedRange -> new ExperiencePeriod(clampedRange, exp.getPercent())))
                 .flatMap(Optional::stream)
                 .toList();
@@ -89,8 +90,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         List<DateRange> degreeRanges = degreeBusinessService
                 .findAllByMember(calculation.getMember())
                 .stream()
-                .map(this::toDateRange)
-                .map(calculationWindow::intersection)
+                .map(degree -> toDateRange(degree, calculation).flatMap(calculationWindow::intersection))
                 .flatMap(Optional::stream)
                 .toList();
 
@@ -156,14 +156,27 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return basePoints.multiply(factor).multiply(years);
     }
 
-    private DateRange toDateRange(Degree degree) {
-        return new DateRange(degree.getStartDate(), getOrToday(degree.getEndDate()));
+    private Optional<DateRange> toDateRange(Degree degree, Calculation calculation) {
+        return toDateRange(degree.getStartDate(), degree.getEndDate(), calculation);
     }
 
-    private DateRange toDateRange(Experience experience, Calculation calculation) {
-        LocalDate endDate = calculation.getState() == CalculationState.ARCHIVED ? calculation.getDateOfArchival()
-                : experience.getEndDate();
-        return new DateRange(experience.getStartDate(), getOrToday(endDate));
+    private Optional<DateRange> toDateRange(Experience experience, Calculation calculation) {
+        return toDateRange(experience.getStartDate(), experience.getEndDate(), calculation);
+    }
+
+    private Optional<DateRange> toDateRange(LocalDate startDate, LocalDate endDate, Calculation calculation) {
+        LocalDate effectiveEnd;
+        if (calculation.getState() == CalculationState.ARCHIVED) {
+            LocalDate archivalDate = getOrToday(calculation.getDateOfArchival());
+            effectiveEnd = (endDate == null || endDate.isAfter(archivalDate)) ? archivalDate : endDate;
+        } else {
+            effectiveEnd = getOrToday(endDate);
+        }
+
+        if (!startDate.isBefore(effectiveEnd)) {
+            return Optional.empty();
+        }
+        return Optional.of(new DateRange(startDate, effectiveEnd));
     }
 
     private LocalDate getCalculationEndDate(Calculation calculation) {
@@ -175,8 +188,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private LocalDate getOrToday(LocalDate date) {
         return date == null ? LocalDate.now(ZURICH_ZONE) : date;
     }
-
-    // --- CRUD & Persistence ---
 
     public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
         return experienceCalculationPersistenceService.getByCalculationId(calculationId);
