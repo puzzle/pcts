@@ -20,7 +20,7 @@ import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RowDetailTemplateDirective } from '../rowDetailTemplate.directive';
 import { TypedTemplateDirective } from '../type-template/typed-template.directive';
-import { RelevancyWeightsRow } from './RelevancyWeightsRow';
+import { RelevancyType, RelevancyWeightsRow } from './RelevancyWeightsRow';
 import { DegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation.dto';
 import { MatIcon } from '@angular/material/icon';
 import { InvalidTotalError } from '../error/invalid-total-error';
@@ -83,8 +83,16 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
 
   updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy) {
     const relevancies = this.getField(row).relevancies;
-    relevancies[relevancy].checked().value.update((checked) => !checked);
 
+    this.updateChecked(relevancies, relevancy);
+    this.updateWeight(relevancies);
+  }
+
+  private updateChecked(relevancies: FieldTree<Record<Relevancy, RelevancyType>, string, 'writable'>, relevancy: Relevancy) {
+    relevancies[relevancy].checked().value.update((checked) => !checked);
+  }
+
+  private updateWeight(relevancies: FieldTree<Record<Relevancy, RelevancyType>, string, 'writable'>) {
     const fields = Object.values(Relevancy)
       .map((key) => relevancies[key]);
 
