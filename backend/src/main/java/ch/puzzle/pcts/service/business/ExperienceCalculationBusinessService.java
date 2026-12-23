@@ -11,7 +11,6 @@ import ch.puzzle.pcts.util.DateRange;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +23,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private static final BigDecimal LIFE_EXPERIENCE_POINTS_PER_YEAR = BigDecimal.ONE; // Relevancy of life experience is
                                                                                       // always poorly
     private static final int FULL_WORKLOAD_PERCENT = 100;
-    private static final ZoneId ZURICH_ZONE = ZoneId.of("Europe/Zurich");
 
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
@@ -210,7 +208,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private static LocalDate today() {
-        return LocalDate.now(ZURICH_ZONE);
+        return LocalDate.now();
     }
 
     public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
