@@ -20,8 +20,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class ExperienceCalculationBusinessService extends BusinessBase<ExperienceCalculation> {
     private static final BigDecimal DAYS_PER_YEAR = BigDecimal.valueOf(365);
-    private static final BigDecimal LIFE_EXPERIENCE_POINTS_PER_YEAR = BigDecimal.ONE; // Relevancy of life experience is
-                                                                                      // always poorly
+
+    // Relevancy of life experience is always poorly
+    private static final BigDecimal LIFE_EXPERIENCE_POINTS_PER_YEAR = BigDecimal.ONE;
     private static final int FULL_WORKLOAD_PERCENT = 100;
 
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
