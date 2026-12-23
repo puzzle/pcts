@@ -143,7 +143,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         allRanges.addAll(degreePeriods);
         workPeriods.forEach(workPeriod -> allRanges.add(workPeriod.dateRange()));
 
-        List<LocalDate> sortedDates = allRanges
+        List<LocalDate> sortedUniqueDates = allRanges
                 .stream()
                 .flatMap(range -> Stream.of(range.start(), range.end()))
                 .distinct()
@@ -151,8 +151,8 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .toList();
 
         List<DateRange> segments = new ArrayList<>();
-        for (int i = 0; i < sortedDates.size() - 1; i++) {
-            segments.add(new DateRange(sortedDates.get(i), sortedDates.get(i + 1)));
+        for (int i = 0; i < sortedUniqueDates.size() - 1; i++) {
+            segments.add(new DateRange(sortedUniqueDates.get(i), sortedUniqueDates.get(i + 1)));
         }
         return segments;
     }
