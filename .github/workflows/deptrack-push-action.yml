@@ -10,7 +10,7 @@ on:
 
   push:
     branches:
-      - bug/118-dependency-track-pipeline-always-fails
+      - fix/1118-dependency-track-pipeline-always-fails
 
 jobs:
   generate-and-push-sbom:
