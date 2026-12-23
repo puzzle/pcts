@@ -1,5 +1,6 @@
 package ch.puzzle.pcts.service.business;
 
+import ch.puzzle.pcts.dto.calculation.experiencecalculation.WorkPeriod;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,9 +29,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
     private final DegreeBusinessService degreeBusinessService;
-
-    private record WorkPeriod(DateRange dateRange, int percent) {
-    }
 
     protected ExperienceCalculationBusinessService(ExperienceCalculationValidationService validationService,
                                                    ExperienceCalculationPersistenceService persistenceService,
