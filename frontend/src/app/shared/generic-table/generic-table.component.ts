@@ -145,13 +145,6 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
       if (typeof raw === 'number') {
         return raw;
       }
-
-      if (typeof raw === 'string') {
-        if (raw.trim() !== '' && !Number.isNaN(Number(raw))) {
-          return Number(raw);
-        }
-      }
-
       return String(raw ?? '')
         .toLowerCase();
     };
