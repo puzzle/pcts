@@ -99,7 +99,9 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     const checkedCount = fields.filter((field) => field.checked()
       .value()).length;
 
-    const autoWeight = checkedCount === 1 ? 100 : checkedCount === 2 ? 50 : 0;
+    const autoWeights: Record<number, number> = { 1: 100,
+      2: 50 };
+    const autoWeight = autoWeights[checkedCount] ?? 0;
 
     for (const field of fields) {
       field.weight().value.set(field.checked()
