@@ -13,7 +13,6 @@ import { RelevancyModel } from '../../../shared/generic-table/generic-radio-form
 import { CalculationModel } from '../calculationDto';
 import { ExperienceCalculationModel } from '../experience-calculation/experience-calculation.model';
 import { DegreeCalculationModel } from '../degree-calculation/degree-calculation.dto';
-import { CertificateTypeModel } from '../../certificates/certificate-type/certificate-type.model';
 import { LeadershipExperienceTypeModel } from '../../leadership-experiences/leadership-experiences-type/leadership-experience-type.model';
 import { Relevancy } from '../relevancy.enum';
 import { CalculationState } from '../calculation-state.enum';
@@ -23,6 +22,7 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/autocomplete';
 import { InvalidTotalError } from '../../../shared/generic-table/error/invalid-total-error';
 import { HintBoxComponent } from '../../../shared/hint-box/hint-box.component';
+import { CertificateCalculationModel } from '../certificate-calculation/certificate-calculation.model';
 
 export interface NoRelevancyError<T extends RelevancyModel> extends ValidationError { kind: 'noRelevancy';
   row: T; }
@@ -48,15 +48,16 @@ export function validateRelevancySelected<T extends RelevancyModel>(path: Schema
     .map((row): NoRelevancyError<T> => ({ kind: 'noRelevancy',
       row })));
 }
+const getCertificateColumns = (): GenCol<CertificateCalculationModel>[] => [GenCol.fromCalculated<CertificateCalculationModel>('name', (e) => e.certificate.certificateType.name)
+  .withDateSortingAccessor((e) => e.certificate.completedAt),
 
-const getCertificateColumns = (): GenCol<CertificateTypeModel>[] => [GenCol.fromAttr('name'),
-  GenCol.fromAttr('points')];
-
+GenCol.fromCalculated<CertificateCalculationModel>('points', (e) => e.certificate.certificateType.points)];
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>[] => [GenCol.fromAttr('name'),
   GenCol.fromAttr('points')];
 
 const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('name', (e: ExperienceCalculationModel) => e.experience.name),
+  GenCol.fromCalculated<ExperienceCalculationModel>('name', (e) => e.experience.name)
+    .withDateSortingAccessor((e) => e.experience.endDate),
   GenCol.fromCalculated('highlyRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.highlyRelevantPoints),
   GenCol.fromCalculated('limitedRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.limitedRelevantPoints),
   GenCol.fromCalculated('littleRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.littleRelevantPoints),
@@ -72,7 +73,8 @@ const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
 ];
 
 const getDegreeColumns = (): GenCol<DegreeCalculationModel>[] => [
-  GenCol.fromCalculated('name', (d: DegreeCalculationModel) => d.degree.name),
+  GenCol.fromCalculated<DegreeCalculationModel>('name', (d) => d.degree.name)
+    .withDateSortingAccessor((d) => d.degree.endDate),
   GenCol.fromCalculated('highlyRelevant', () => {}),
   GenCol.fromCalculated('limitedRelevant', () => {}),
   GenCol.fromCalculated('littleRelevant', () => {}),
@@ -127,14 +129,17 @@ export class CalculationFormComponent {
     validateWeightsAddingUpTo100(calc.degreeCalculations);
   });
 
-  certificateTableDataSource = new GenericTableDataSource(getCertificateColumns());
+  certificateTableDataSource = new GenericTableDataSource(getCertificateColumns())
+    .withAutoSortedBy('name');
 
   leadershipExperienceTableDataSource = new GenericTableDataSource(getLeadershipExperienceColumns());
 
-  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns());
+  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns())
+    .withAutoSortedBy('name');
 
   degreeTableDataSource = new GenericTableDataSource(getDegreeColumns())
-    .withDetailViewLink();
+    .withDetailViewLink()
+    .withAutoSortedBy('name');
 
   calculationState = [CalculationState.DRAFT,
     CalculationState.ACTIVE,
@@ -142,7 +147,7 @@ export class CalculationFormComponent {
 
   constructor() {
     effect(() => {
-      this.certificateTableDataSource.data = this.calculation().certificateCalculations.map((c) => c.certificate.certificateType);
+      this.certificateTableDataSource.data = this.calculation().certificateCalculations;
       this.leadershipExperienceTableDataSource.data = this.calculation().leadershipExperienceCalculations.map((l) => l.leadershipExperience.leadershipExperienceType);
     });
   }
