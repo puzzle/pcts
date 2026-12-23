@@ -125,6 +125,32 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
       filteredEntries = data.filter((obj: T) => this.filterCustomPredicates(obj, currentFilter));
     }
 
+    if (this.autoSortedBy) {
+      const sortColumn = this.columnDefs.find((column) => column.columnName === this.autoSortedBy);
+
+      if (sortColumn) {
+        filteredEntries = [...filteredEntries].sort((a, b) => {
+          const aValue = sortColumn.sortingAccessor(a);
+          const bValue = sortColumn.sortingAccessor(b);
+
+          if (aValue == null) {
+            return bValue == null ? 0 : 1;
+          }
+
+          if (bValue == null) {
+            return -1;
+          }
+
+          if (typeof aValue === 'number' && typeof bValue === 'number') {
+            return aValue - bValue;
+          }
+
+          return String(aValue)
+            .localeCompare(String(bValue));
+        });
+      }
+    }
+
     const hasMoreEntriesToDisplay = this._limit !== undefined && filteredEntries.length > this._limit;
 
     /*
