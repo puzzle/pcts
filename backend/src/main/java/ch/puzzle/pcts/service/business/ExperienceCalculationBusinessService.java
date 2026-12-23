@@ -2,6 +2,7 @@ package ch.puzzle.pcts.service.business;
 
 import ch.puzzle.pcts.dto.calculation.experiencecalculation.WorkPeriod;
 import ch.puzzle.pcts.model.calculation.Calculation;
+import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.experience.Experience;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
@@ -74,7 +75,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                                                      Calculation calculation) {
         DateRange calculationWindow = resolveCalculationWindow(calculation);
         List<WorkPeriod> workPeriods = extractWorkPeriods(experienceCalculations, calculation, calculationWindow);
-        List<DateRange> degreePeriods = loadDegreePeriods(calculation, calculationWindow);
+        List<DateRange> degreePeriods = extractDegreePeriods(calculation, calculationWindow);
         List<DateRange> timelineSegments = splitIntoTimelineSegments(calculationWindow, workPeriods, degreePeriods);
 
         return timelineSegments
@@ -99,14 +100,15 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     /**
-     * Loads all degrees for the member and maps them to {@link DateRange}s clamped
-     * to the calculation window, excluding any degrees that fall completely outside
-     * the window or start after the calculation end date.
+     * Maps each degree in the calculation to a {@link DateRange} clamped to the
+     * calculation window, excluding any degrees that fall completely outside the
+     * window or start after the calculation end date.
      */
-    private List<DateRange> loadDegreePeriods(Calculation calculation, DateRange calculationWindow) {
-        return degreeBusinessService
-                .findAllByMember(calculation.getMember())
+    private static List<DateRange> extractDegreePeriods(Calculation calculation, DateRange calculationWindow) {
+        return calculation
+                .getDegreeCalculations()
                 .stream()
+                .map(DegreeCalculation::getDegree)
                 .map(degree -> clampToCalculationWindow(degree.getStartDate(),
                                                         degree.getEndDate(),
                                                         calculation,
