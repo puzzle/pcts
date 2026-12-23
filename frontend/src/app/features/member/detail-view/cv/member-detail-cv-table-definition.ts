@@ -17,15 +17,18 @@ const formatRange = (start: Date, end: Date | null): string => {
 
 export const getDegreeTable = () => new GenericTableDataSource(getDegreeColumns())
   .withLimit(10)
-  .withDetailViewLink();
+  .withDetailViewLink()
+  .withAutoSortedBy('dateRange');
 
 export const getExperienceTable = () => new GenericTableDataSource(getExperienceColumns())
   .withLimit(10)
-  .withDetailViewLink();
+  .withDetailViewLink()
+  .withAutoSortedBy('dateRange');
 
 export const getCertificateTable = () => new GenericTableDataSource(getCertificateColumns())
   .withLimit(10)
-  .withDetailViewLink();
+  .withDetailViewLink()
+  .withAutoSortedBy('completedAt');
 
 export const getLeadershipExperienceTable = () => new GenericTableDataSource(getLeadershipExperienceColumns())
   .withLimit(10)
@@ -36,14 +39,12 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate))
-  .withDateSortingAccessor((e: DegreeOverviewModel) => e.endDate),
-GenCol.fromAttr<DegreeOverviewModel>('name'),
-GenCol.fromAttr('degreeTypeName')];
+const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate)),
+  GenCol.fromAttr<DegreeOverviewModel>('name'),
+  GenCol.fromAttr('degreeTypeName')];
 
 const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate))
-    .withDateSortingAccessor((e: ExperienceOverviewModel) => e.endDate),
+  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate)),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),
   GenCol.fromAttr('comment'),
   GenCol.fromAttr<ExperienceOverviewModel>('percent', [(p: number) => `${p} %`]),
@@ -55,6 +56,10 @@ const getCertificateColumns = (): GenCol<CertificateOverviewModel>[] => [GenCol.
 }]),
 GenCol.fromAttr('certificateTypeName'),
 GenCol.fromAttr('comment')];
+GenCol.fromAttr<CertificateOverviewModel>('completedAt', [(d: Date) => {
+  return d ? formatDateLocale(d) : '';
+}])
+  .withDateSortingAccessor((e: CertificateOverviewModel) => e.completedAt);
 
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceOverviewModel>[] => [GenCol.fromCalculated('leadershipExperienceType', (e: LeadershipExperienceOverviewModel) => {
   return e.leadershipExperienceType ? e.leadershipExperienceType.name : '';
