@@ -1,5 +1,5 @@
-  <app-generic-table [dataSource]="table()" idAttr="id">
-    <ng-template appColumnTemplate="highlyRelevant" let-row>
+<app-generic-table [dataSource]="table()" [disableSorting]="true" idAttr="id">
+   <ng-template appColumnTemplate="highlyRelevant" let-row>
       <mat-checkbox [disabled]="disabled()" [checked]="shouldBeChecked(row, Relevancy.STRONGLY)" (change)="updateInputFields(row, Relevancy.STRONGLY)" (click)="$event.stopPropagation()" id="highly" [name]=row.id (keydown)="$event.stopPropagation()"/>
     </ng-template>
     <ng-template appColumnTemplate="limitedRelevant" let-row>
