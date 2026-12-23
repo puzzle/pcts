@@ -85,15 +85,44 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     const indexOfRow = this.rows()
       .value()
       .indexOf(row);
-    this.rows[indexOfRow].relevancies().value.update((currentValue) => {
-      const target = currentValue[relevancy];
 
-      return { ...currentValue,
+    if (indexOfRow === -1) {
+      return;
+    }
+
+    this.rows[indexOfRow].relevancies().value.update((currentValue) => {
+      const updated = {
+        ...currentValue,
         [relevancy]: {
-          ...target,
-          checked: !target.checked
-        } };
+          ...currentValue[relevancy],
+          checked: !currentValue[relevancy].checked
+        }
+      };
+
+      const relevancies = Object.values(Relevancy);
+      const checkedCount = relevancies.filter((key) => updated[key].checked).length;
+      const autoWeight = this.getAutoWeight(checkedCount);
+
+      for (const key of relevancies) {
+        updated[key] = {
+          ...updated[key],
+          weight: updated[key].checked ? autoWeight : 0
+        };
+      }
+
+      return updated;
     });
+  }
+
+  private getAutoWeight(checkedCount: number): number {
+    switch (checkedCount) {
+      case 1:
+        return 100;
+      case 2:
+        return 50;
+      default:
+        return 0;
+    }
   }
 
   readonly rows: FieldTree<RelevancyWeightsRow[]> = form(this.value as unknown as WritableSignal<DegreeCalculationModel[]>, (rows) => applyEach(rows, (row) => {
