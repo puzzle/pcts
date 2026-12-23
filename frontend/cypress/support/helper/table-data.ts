@@ -46,7 +46,7 @@ export const leadershipExperienceTableData: TableData = {
 export const memberCalculationTableData: TableData = {
   rows: [{
     cells: [
-      '0.00',
+      '10.99',
       'Aktiv',
       'system',
       '02.02.2025'
@@ -57,7 +57,7 @@ export const memberCalculationTableData: TableData = {
 export const memberCalculationTableData1: TableData = {
   rows: [{
     cells: [
-      '10.67',
+      '10.68',
       'Aktiv',
       'admin_user',
       '28.01.2025'
