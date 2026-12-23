@@ -69,6 +69,8 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
 
   sortedBy: string;
 
+  autoSortedBy?: string;
+
   constructor(columnDefs: GenCol<T>[], initialData?: T[]) {
     super(initialData);
     this.columnDefs = columnDefs;
@@ -100,6 +102,11 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
 
   public withSortedBy(sortedBy: string) {
     this.sortedBy = sortedBy;
+    return this;
+  }
+
+  public withAutoSortedBy(autoSortedBy: string) {
+    this.autoSortedBy = autoSortedBy;
     return this;
   }
 
