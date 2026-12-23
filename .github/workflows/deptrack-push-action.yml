@@ -2,11 +2,15 @@
 name: 'Dependency Track Deployment'
 
 on:
-  pull_request:
-    types:
-      - closed
+#  pull_request:
+#    types:
+#      - closed
+#    branches:
+#      - main
+
+  push:
     branches:
-      - main
+      - bug/118-dependency-track-pipeline-always-fails
 
 jobs:
   generate-and-push-sbom:
@@ -19,7 +23,8 @@ jobs:
 
       - name: Install cdxgen
         working-directory: frontend
-        run: npm install -g @cyclonedx/cdxgen@11.6.0
+        # run: npm install -g @cyclonedx/cdxgen@11.6.0
+        run: npm install -g @cyclonedx/cdxgen
 
       - name: 'Generate SBOM for maven dependencies'
         working-directory: backend
