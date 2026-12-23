@@ -204,4 +204,99 @@ describe('GenericTableDataSource', () => {
     expect(ds.shouldLink)
       .toBe(true);
   });
+
+  it('should configure automatic sorting via withAutoSortedBy', () => {
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('name');
+
+    expect(ds.autoSortedBy)
+      .toBe('name');
+  });
+
+  it('should automatically sort degrees by endDate ascending with null dates last', () => {
+    interface DegreeTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<DegreeTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: DegreeTestModel[] = [
+      { endDate: new Date('2030-06-01') },
+      { endDate: null },
+      { endDate: new Date('2028-03-01') },
+      { endDate: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('endDate');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.endDate))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
+
+  it('should automatically sort experiences by endDate ascending with null dates last', () => {
+    interface ExperienceTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<ExperienceTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: ExperienceTestModel[] = [
+      { endDate: new Date('2030-06-01') },
+      { endDate: null },
+      { endDate: new Date('2028-03-01') },
+      { endDate: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('endDate');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.endDate))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
+
+  it('should automatically sort certificates by completedAt ascending with null dates last', () => {
+    interface CertificateTestModel {
+      completedAt: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<CertificateTestModel>('completedAt')
+      .withDateSortingAccessor((e) => e.completedAt)];
+
+    const data: CertificateTestModel[] = [
+      { completedAt: new Date('2030-06-01') },
+      { completedAt: null },
+      { completedAt: new Date('2028-03-01') },
+      { completedAt: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('completedAt');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.completedAt))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
 });
