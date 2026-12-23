@@ -372,7 +372,7 @@ class ExperienceCalculationBusinessServiceTest
                                 BigDecimal.valueOf(5.50)));
     }
 
-    @ParameterizedTest(name = "{argumentSetName} -> expected {4} pts")
+    @ParameterizedTest(name = "{argumentSetName} -> expected {4} PCTS")
     @MethodSource("experiencePointsScenarios")
     @DisplayName("Should calculate experience points correctly")
     void shouldCalculateExperiencePoints(LocalDate fifteenthBirthday, LocalDate archivalDate,
