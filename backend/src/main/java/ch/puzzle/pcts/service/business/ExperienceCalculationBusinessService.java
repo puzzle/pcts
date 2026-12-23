@@ -82,6 +82,12 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .map(segment -> calculateLifeExperiencePointsFor(segment, workPeriods, degreePeriods))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+    /**
+     * Maps each experience to a{@link WorkPeriod} clamped to the calculation
+     * window, excluding any experiences that fall completely outside the window or
+     * start after the calculation end date.
+     */
     private static List<WorkPeriod> extractWorkPeriods(List<ExperienceCalculation> experienceCalculations,
                                                        Calculation calculation, DateRange calculationWindow) {
         return experienceCalculations
@@ -92,6 +98,11 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .toList();
     }
 
+    /**
+     * Loads all degrees for the member and maps them to {@link DateRange}s clamped
+     * to the calculation window, excluding any degrees that fall completely outside
+     * the window or start after the calculation end date.
+     */
     private List<DateRange> loadDegreePeriods(Calculation calculation, DateRange calculationWindow) {
         return degreeBusinessService
                 .findAllByMember(calculation.getMember())
@@ -118,6 +129,12 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return resolveEffectiveDateRange(startDate, endDate, calculation).flatMap(calculationWindow::intersection);
     }
 
+    /**
+     * Splits the calculation window into consecutive, non-overlapping
+     * {@link DateRange} segments at every unique start and end date of the window,
+     * work periods, and degree periods. Within each resulting segment, the active
+     * workload and degree coverage remain constant.
+     */
     private static List<DateRange> splitIntoTimelineSegments(DateRange calculationWindow, List<WorkPeriod> workPeriods,
                                                              List<DateRange> degreePeriods) {
         List<DateRange> allRanges = new ArrayList<>();
