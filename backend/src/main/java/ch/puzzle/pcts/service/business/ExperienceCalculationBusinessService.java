@@ -82,17 +82,12 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .map(segment -> calculateLifeExperiencePointsFor(segment, workPeriods, degreePeriods))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
-
     private static List<WorkPeriod> extractWorkPeriods(List<ExperienceCalculation> experienceCalculations,
                                                        Calculation calculation, DateRange calculationWindow) {
         return experienceCalculations
                 .stream()
                 .map(ExperienceCalculation::getExperience)
-                .map(experience -> resolveEffectiveDateRange(experience.getStartDate(),
-                                                             experience.getEndDate(),
-                                                             calculation)
-                        .flatMap(calculationWindow::intersection)
-                        .map(clampedRange -> new WorkPeriod(clampedRange, experience.getPercent())))
+                .map(experience -> toWorkPeriod(experience, calculation, calculationWindow))
                 .flatMap(Optional::stream)
                 .toList();
     }
@@ -101,10 +96,26 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return degreeBusinessService
                 .findAllByMember(calculation.getMember())
                 .stream()
-                .map(degree -> resolveEffectiveDateRange(degree.getStartDate(), degree.getEndDate(), calculation)
-                        .flatMap(calculationWindow::intersection))
+                .map(degree -> clampToCalculationWindow(degree.getStartDate(),
+                                                        degree.getEndDate(),
+                                                        calculation,
+                                                        calculationWindow))
                 .flatMap(Optional::stream)
                 .toList();
+    }
+
+    private static Optional<WorkPeriod> toWorkPeriod(Experience experience, Calculation calculation,
+                                                     DateRange calculationWindow) {
+        return clampToCalculationWindow(experience.getStartDate(),
+                                        experience.getEndDate(),
+                                        calculation,
+                                        calculationWindow)
+                .map(clampedRange -> new WorkPeriod(clampedRange, experience.getPercent()));
+    }
+
+    private static Optional<DateRange> clampToCalculationWindow(LocalDate startDate, LocalDate endDate,
+                                                                Calculation calculation, DateRange calculationWindow) {
+        return resolveEffectiveDateRange(startDate, endDate, calculation).flatMap(calculationWindow::intersection);
     }
 
     private static List<DateRange> splitIntoTimelineSegments(DateRange calculationWindow, List<WorkPeriod> workPeriods,
