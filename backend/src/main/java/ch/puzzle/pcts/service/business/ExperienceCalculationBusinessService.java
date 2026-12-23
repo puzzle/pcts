@@ -159,6 +159,10 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private static BigDecimal calculateLifeExperiencePointsFor(DateRange segment, List<WorkPeriod> workPeriods,
                                                                List<DateRange> degreePeriods) {
+        // Partial overlaps are impossible here: splitIntoTimelineSegments cuts at every
+        // degree's start
+        // and end date, so each segment is either completely covered by a degree or
+        // completely uncovered.
         if (isCoveredByDegree(segment, degreePeriods)) {
             return BigDecimal.ZERO;
         }
