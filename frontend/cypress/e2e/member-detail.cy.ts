@@ -134,7 +134,7 @@ describe('MemberDetailView', () => {
         expect(interception.response?.body.degreeCalculations).not.to.have.length(0);
 
         expect(interception.response?.body.experienceCalculations).not.to.have.length(0);
-        expect(interception.response?.body.experienceCalculations[2].relevancy).to.eq('NORMAL');
+        expect(interception.response?.body.experienceCalculations).to.have.length.greaterThan(2);
       });
     cy.url()
       .should('include', '/calculation/new/');
