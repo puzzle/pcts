@@ -81,47 +81,19 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     return false;
   }
 
-  updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy) {
-    const indexOfRow = this.rows()
-      .value()
-      .indexOf(row);
+  updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy): void {
+    const relevancies = this.getField(row).relevancies;
+    relevancies[relevancy].checked().value.update((checked) => !checked);
 
-    if (indexOfRow === -1) {
-      return;
-    }
+    const fields = Object.values(Relevancy)
+      .map((key) => relevancies[key]);
+    const checkedCount = fields.filter((field) => field.checked()
+      .value()).length;
+    const autoWeight = checkedCount === 1 ? 100 : checkedCount === 2 ? 50 : 0;
 
-    this.rows[indexOfRow].relevancies().value.update((currentValue) => {
-      const updated = {
-        ...currentValue,
-        [relevancy]: {
-          ...currentValue[relevancy],
-          checked: !currentValue[relevancy].checked
-        }
-      };
-
-      const relevancies = Object.values(Relevancy);
-      const checkedCount = relevancies.filter((key) => updated[key].checked).length;
-      const autoWeight = this.getAutoWeight(checkedCount);
-
-      for (const key of relevancies) {
-        updated[key] = {
-          ...updated[key],
-          weight: updated[key].checked ? autoWeight : 0
-        };
-      }
-
-      return updated;
-    });
-  }
-
-  private getAutoWeight(checkedCount: number): number {
-    switch (checkedCount) {
-      case 1:
-        return 100;
-      case 2:
-        return 50;
-      default:
-        return 0;
+    for (const field of fields) {
+      field.weight().value.set(field.checked()
+        .value() ? autoWeight : 0);
     }
   }
 
