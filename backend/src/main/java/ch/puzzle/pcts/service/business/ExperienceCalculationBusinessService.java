@@ -160,28 +160,19 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private static DateRange resolveCalculationWindow(Calculation calculation) {
-        LocalDate startDate = calculation.getMember().getFifteenthBirthday();
-        LocalDate endDate = calculation.isArchived() ? defaultToToday(calculation.getDateOfArchival()) : today();
-        return new DateRange(startDate, endDate);
+        return new DateRange(calculation.getMember().getFifteenthBirthday(), calculation.getEndDate());
     }
 
     private static Optional<DateRange> resolveEffectiveDateRange(LocalDate startDate, LocalDate endDate,
                                                                  Calculation calculation) {
-        LocalDate effectiveEndDate = resolveEffectiveEndDate(endDate, calculation);
-        if (!startDate.isBefore(effectiveEndDate)) {
-            return Optional.empty();
-        }
+        LocalDate effectiveEndDate = resolveEffectiveEndDate(endDate, calculation.getEndDate());
+
         return Optional.of(new DateRange(startDate, effectiveEndDate));
     }
 
-    private static LocalDate resolveEffectiveEndDate(LocalDate endDate, Calculation calculation) {
-        if (!calculation.isArchived()) {
-            return defaultToToday(endDate);
-        }
-
-        LocalDate archivalDate = defaultToToday(calculation.getDateOfArchival());
-        if (endDate == null || endDate.isAfter(archivalDate)) {
-            return archivalDate;
+    private static LocalDate resolveEffectiveEndDate(LocalDate endDate, LocalDate maxEndDate) {
+        if (endDate == null || endDate.isAfter(maxEndDate)) {
+            return maxEndDate;
         }
         return endDate;
     }
@@ -197,14 +188,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private static BigDecimal percentToFactor(int percent) {
         return BigDecimal.valueOf(percent, 2);
-    }
-
-    private static LocalDate defaultToToday(LocalDate date) {
-        return date != null ? date : today();
-    }
-
-    private static LocalDate today() {
-        return LocalDate.now();
     }
 
     public List<ExperienceCalculation> getByCalculationId(Long calculationId) {

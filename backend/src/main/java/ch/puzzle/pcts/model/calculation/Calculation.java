@@ -122,6 +122,14 @@ public class Calculation implements Model {
         return this.state == CalculationState.ARCHIVED;
     }
 
+    public LocalDate getEndDate() {
+        if (isArchived()) {
+            return dateOfArchival;
+        } else {
+            return LocalDate.now();
+        }
+    }
+
     public Long getId() {
         return id;
     }
