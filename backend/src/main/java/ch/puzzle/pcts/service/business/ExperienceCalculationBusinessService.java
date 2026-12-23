@@ -2,7 +2,6 @@ package ch.puzzle.pcts.service.business;
 
 import ch.puzzle.pcts.dto.calculation.experiencecalculation.WorkPeriod;
 import ch.puzzle.pcts.model.calculation.Calculation;
-import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.experience.Experience;
 import ch.puzzle.pcts.service.persistence.ExperienceCalculationPersistenceService;
@@ -162,7 +161,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private static DateRange resolveCalculationWindow(Calculation calculation) {
         LocalDate startDate = calculation.getMember().getFifteenthBirthday();
-        LocalDate endDate = isArchived(calculation) ? defaultToToday(calculation.getDateOfArchival()) : today();
+        LocalDate endDate = calculation.isArchived() ? defaultToToday(calculation.getDateOfArchival()) : today();
         return new DateRange(startDate, endDate);
     }
 
@@ -176,7 +175,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     private static LocalDate resolveEffectiveEndDate(LocalDate endDate, Calculation calculation) {
-        if (!isArchived(calculation)) {
+        if (!calculation.isArchived()) {
             return defaultToToday(endDate);
         }
 
@@ -198,10 +197,6 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private static BigDecimal percentToFactor(int percent) {
         return BigDecimal.valueOf(percent, 2);
-    }
-
-    private static boolean isArchived(Calculation calculation) {
-        return calculation.getState() == CalculationState.ARCHIVED;
     }
 
     private static LocalDate defaultToToday(LocalDate date) {

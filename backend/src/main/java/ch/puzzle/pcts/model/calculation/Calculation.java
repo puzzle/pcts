@@ -118,6 +118,10 @@ public class Calculation implements Model {
                       getDateOfArchival());
     }
 
+    public boolean isArchived() {
+        return this.state == CalculationState.ARCHIVED;
+    }
+
     public Long getId() {
         return id;
     }
