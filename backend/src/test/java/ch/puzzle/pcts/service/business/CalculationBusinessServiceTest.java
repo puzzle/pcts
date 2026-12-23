@@ -120,7 +120,7 @@ class CalculationBusinessServiceTest
     @DisplayName("Should update calculation with experiences")
     @Test
     void shouldUpdate() {
-        when(experienceBusinessService.getExperiencePoints(any())).thenReturn(BigDecimal.ONE);
+        when(experienceBusinessService.getExperiencePoints(any(Calculation.class))).thenReturn(BigDecimal.ONE);
         when(degreeBusinessService.getDegreePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(certificateBusinessService.getCertificatePoints(anyLong())).thenReturn(BigDecimal.ONE);
         when(leadershipExperienceBusinessService.getLeadershipExperiencePoints(anyLong())).thenReturn(BigDecimal.ONE);
