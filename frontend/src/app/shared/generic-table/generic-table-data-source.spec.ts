@@ -299,4 +299,24 @@ describe('GenericTableDataSource', () => {
         null
       ]);
   });
+
+  it('should not sort when configured sort column does not exist', () => {
+    interface CalculationViewTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<CalculationViewTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: CalculationViewTestModel[] = [{ endDate: new Date('2030-06-01') },
+      { endDate: new Date('2028-03-01') }];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('missingColumn');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData)
+      .toEqual(data);
+  });
 });
