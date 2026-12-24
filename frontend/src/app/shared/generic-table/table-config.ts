@@ -66,4 +66,12 @@ export class TableConfig<T, F = unknown> {
     this.sortedBy = sortedBy;
     return this;
   }
+
+  public applyFilter(data: T[], filter: F | null): T[] {
+    if (filter == null || this.filterPredicates.length === 0) {
+      return data;
+    }
+
+    return data.filter((item) => this.filterPredicates.every((predicate) => predicate(item, filter)));
+  }
 }
