@@ -87,7 +87,7 @@ describe('MemberDetailView', () => {
       .should('include.text', 'Intern');
   });
 
-  it('should display role and there points', () => {
+  it('should display role', () => {
     memberDetailPage.visit(1);
     memberDetailPage.assertRole('Administrator');
     memberDetailPage.assertRole('Intern');
