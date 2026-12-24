@@ -175,6 +175,8 @@
       "LIMITED_RELEVANT": "Bedingt relevant",
       "LITTLE_RELEVANT": "Wenig relevant",
       "ERROR_COL": "",
+      "WORK_NAME": "Position",
+      "DATE_RANGE": "Zeitraum",
       "HINT_BOX": {
         "HINT": "Hinweis",
         "WARNING": "Warnung"
