@@ -1,11 +1,7 @@
-import { removeTimeZone } from './DateHandler';
+import { formatRange, removeTimeZone } from './DateHandler';
 
 describe('DateHandler', () => {
   describe('removeTimeZone', () => {
-    it('should not set ', () => {
-
-    });
-
     it('should remove timezone offset by converting to UTC midnight', () => {
       const date = new Date('2024-05-10T15:23:00Z');
       const result = removeTimeZone(date);
@@ -62,6 +58,26 @@ describe('DateHandler', () => {
       expect(result).not.toBe(input);
       expect(result)
         .toBeInstanceOf(Date);
+    });
+  });
+
+  describe('formatRange', () => {
+    it('should format a closed range with both start and end dates', () => {
+      const start = new Date('2024-01-01T00:00:00Z');
+      const end = new Date('2024-06-30T00:00:00Z');
+
+      const result = formatRange(start, end);
+
+      expect(result)
+        .toBe('01.01.2024 - 30.06.2024');
+    });
+
+    it('should format an open-ended range with "heute" when end is null', () => {
+      const start = new Date('2024-06-01T00:00:00Z');
+      const result = formatRange(start, null);
+
+      expect(result)
+        .toBe('01.06.2024 - heute');
     });
   });
 });

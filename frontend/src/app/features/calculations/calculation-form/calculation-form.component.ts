@@ -23,9 +23,7 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/autocomplete';
 import { InvalidTotalError } from '../../../shared/generic-table/error/invalid-total-error';
 import { HintBoxComponent } from '../../../shared/hint-box/hint-box.component';
-import { formatDateLocale } from '../../../shared/format/date-format';
-import { ColumnTemplateDirective } from '../../../shared/generic-table/column-template/column-template.directive';
-import { TypedTemplateDirective } from '../../../shared/generic-table/type-template/typed-template.directive';
+import { formatRange } from '../../../shared/utils/DateHandler';
 
 export interface NoRelevancyError<T extends RelevancyModel> extends ValidationError { kind: 'noRelevancy';
   row: T; }
@@ -91,12 +89,6 @@ const getDegreeColumns = (): GenCol<DegreeCalculationModel>[] => [
   GenCol.fromCalculated('errorCol', () => {})
 ];
 
-const formatRange = (start: Date, end: Date | null): string => {
-  const s = formatDateLocale(start);
-  const e = end ? formatDateLocale(end) : 'heute';
-  return `${s} - ${e}`;
-};
-
 @Component({
   selector: 'app-calculation-form',
   standalone: true,
@@ -110,9 +102,7 @@ const formatRange = (start: Date, end: Date | null): string => {
     MatFormField,
     MatSelect,
     MatOption,
-    HintBoxComponent,
-    ColumnTemplateDirective,
-    TypedTemplateDirective
+    HintBoxComponent
   ],
   templateUrl: './calculation-form.component.html',
   styleUrl: 'calculation-form.component.scss'
