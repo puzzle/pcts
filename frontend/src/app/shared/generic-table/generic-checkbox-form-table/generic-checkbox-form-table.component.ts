@@ -16,7 +16,6 @@ import {
 } from '@angular/forms/signals';
 import { ColumnTemplateDirective } from '../column-template/column-template.directive';
 import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RowDetailTemplateDirective } from '../rowDetailTemplate.directive';
 import { TypedTemplateDirective } from '../type-template/typed-template.directive';
 import { RelevancyWeightsRow } from './RelevancyWeightsRow';
@@ -32,8 +31,6 @@ import { TableConfig } from '../table-config';
     ScopedTranslationPipe,
     ColumnTemplateDirective,
     MatInput,
-    FormsModule,
-    ReactiveFormsModule,
     RowDetailTemplateDirective,
     TypedTemplateDirective,
     MatFormField,
