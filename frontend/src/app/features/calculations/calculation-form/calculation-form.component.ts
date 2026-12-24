@@ -127,13 +127,13 @@ export class CalculationFormComponent {
     validateWeightsAddingUpTo100(calc.degreeCalculations);
   });
 
-  certificateTableDataSource = new TableConfig(getCertificateColumns());
+  certificateTableConfig = new TableConfig(getCertificateColumns());
 
-  leadershipExperienceTableDataSource = new TableConfig(getLeadershipExperienceColumns());
+  leadershipExperienceTableConfig = new TableConfig(getLeadershipExperienceColumns());
 
-  experienceTableDataSource = new TableConfig(getExperienceColumns());
+  experienceTableConfig = new TableConfig(getExperienceColumns());
 
-  degreeTableDataSource = new TableConfig(getDegreeColumns())
+  degreeTableConfig = new TableConfig(getDegreeColumns())
     .withDetailViewLink();
 
   certificateData = computed(() => this.calculation().certificateCalculations.map((c) => c.certificate.certificateType));
