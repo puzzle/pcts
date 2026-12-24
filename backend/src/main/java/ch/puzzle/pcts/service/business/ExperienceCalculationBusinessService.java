@@ -27,19 +27,18 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private final ExperienceCalculationPersistenceService experienceCalculationPersistenceService;
     private final ExperienceCalculationValidationService experienceCalculationValidationService;
-    private final DegreeBusinessService degreeBusinessService;
 
     protected ExperienceCalculationBusinessService(ExperienceCalculationValidationService validationService,
-                                                   ExperienceCalculationPersistenceService persistenceService,
-                                                   DegreeBusinessService degreeBusinessService) {
+                                                   ExperienceCalculationPersistenceService persistenceService) {
         super(validationService, persistenceService);
         this.experienceCalculationPersistenceService = persistenceService;
         this.experienceCalculationValidationService = validationService;
-        this.degreeBusinessService = degreeBusinessService;
     }
 
     public BigDecimal getExperiencePoints(Calculation calculation) {
-        List<ExperienceCalculation> experienceCalculations = calculation.getExperienceCalculations();
+        List<ExperienceCalculation> experienceCalculations = Optional
+                .ofNullable(calculation.getExperienceCalculations())
+                .orElse(List.of());
 
         BigDecimal workExperiencePoints = calculateWorkExperiencePoints(experienceCalculations, calculation);
         BigDecimal lifeExperiencePoints = calculateLifeExperiencePoints(experienceCalculations, calculation);
@@ -71,8 +70,8 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return calculatePointsForDays(annualPoints, workloadFactor, effectiveDateRange.get().days());
     }
 
-    private BigDecimal calculateLifeExperiencePoints(List<ExperienceCalculation> experienceCalculations,
-                                                     Calculation calculation) {
+    private static BigDecimal calculateLifeExperiencePoints(List<ExperienceCalculation> experienceCalculations,
+                                                            Calculation calculation) {
         DateRange calculationWindow = resolveCalculationWindow(calculation);
         List<WorkPeriod> workPeriods = extractWorkPeriods(experienceCalculations, calculation, calculationWindow);
         List<DateRange> degreePeriods = extractDegreePeriods(calculation, calculationWindow);
@@ -85,7 +84,7 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     /**
-     * Maps each experience to a{@link WorkPeriod} clamped to the calculation
+     * Maps each experience to a {@link WorkPeriod} clamped to the calculation
      * window, excluding any experiences that fall completely outside the window or
      * start after the calculation end date.
      */
@@ -105,8 +104,9 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
      * window or start after the calculation end date.
      */
     private static List<DateRange> extractDegreePeriods(Calculation calculation, DateRange calculationWindow) {
-        return calculation
-                .getDegreeCalculations()
+        return Optional
+                .ofNullable(calculation.getDegreeCalculations())
+                .orElse(List.of())
                 .stream()
                 .map(DegreeCalculation::getDegree)
                 .map(degree -> clampToCalculationWindow(degree.getStartDate(),
@@ -200,7 +200,9 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     private static Optional<DateRange> resolveEffectiveDateRange(LocalDate startDate, LocalDate endDate,
                                                                  Calculation calculation) {
         LocalDate effectiveEndDate = resolveEffectiveEndDate(endDate, calculation.getEndDate());
-
+        if (!startDate.isBefore(effectiveEndDate)) {
+            return Optional.empty();
+        }
         return Optional.of(new DateRange(startDate, effectiveEndDate));
     }
 

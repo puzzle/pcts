@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 import ch.puzzle.pcts.model.calculation.Calculation;
 import ch.puzzle.pcts.model.calculation.CalculationState;
 import ch.puzzle.pcts.model.calculation.Relevancy;
+import ch.puzzle.pcts.model.calculation.degreecalculation.DegreeCalculation;
 import ch.puzzle.pcts.model.calculation.experiencecalculation.ExperienceCalculation;
 import ch.puzzle.pcts.model.degree.Degree;
 import ch.puzzle.pcts.model.experience.Experience;
@@ -45,9 +46,6 @@ class ExperienceCalculationBusinessServiceTest
 
     @Mock
     private ExperienceCalculationPersistenceService persistenceService;
-
-    @Mock
-    private DegreeBusinessService degreeBusinessService;
 
     @InjectMocks
     private ExperienceCalculationBusinessService businessService;
@@ -380,18 +378,23 @@ class ExperienceCalculationBusinessServiceTest
                                          BigDecimal expected) {
         Member member = mock(Member.class);
         when(member.getFifteenthBirthday()).thenReturn(fifteenthBirthday);
-        when(degreeBusinessService.findAllByMember(member)).thenReturn(degrees);
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-        when(calculation.getExperienceCalculations()).thenReturn(experiences);
+        List<DegreeCalculation> degreeCalculations = degrees
+                .stream()
+                .map(ExperienceCalculationBusinessServiceTest::toDegreeCalculation)
+                .toList();
+
+        Calculation.Builder calculationBuilder = Calculation.Builder
+                .builder()
+                .withMember(member)
+                .withExperienceCalculations(experiences)
+                .withDegreeCalculations(degreeCalculations);
 
         if (archivalDate != null) {
-            when(calculation.getState()).thenReturn(CalculationState.ARCHIVED);
-            when(calculation.getDateOfArchival()).thenReturn(archivalDate);
+            calculationBuilder.withState(CalculationState.ARCHIVED).withDateOfArchival(archivalDate);
         }
 
-        BigDecimal result = businessService.getExperiencePoints(calculation);
+        BigDecimal result = businessService.getExperiencePoints(calculationBuilder.build());
 
         assertEquals(0, expected.compareTo(result.setScale(2, RoundingMode.HALF_UP)));
     }
@@ -402,9 +405,11 @@ class ExperienceCalculationBusinessServiceTest
         Member member = mock(Member.class);
         when(member.getFifteenthBirthday()).thenReturn(today().plusDays(100));
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-        when(calculation.getExperienceCalculations()).thenReturn(List.of());
+        Calculation calculation = Calculation.Builder
+                .builder()
+                .withMember(member)
+                .withExperienceCalculations(List.of())
+                .build();
 
         assertThrows(IllegalArgumentException.class, () -> businessService.getExperiencePoints(calculation));
     }
@@ -415,9 +420,11 @@ class ExperienceCalculationBusinessServiceTest
         Member member = mock(Member.class);
         when(member.getFifteenthBirthday()).thenReturn(null);
 
-        Calculation calculation = mock(Calculation.class);
-        when(calculation.getMember()).thenReturn(member);
-        when(calculation.getExperienceCalculations()).thenReturn(List.of());
+        Calculation calculation = Calculation.Builder
+                .builder()
+                .withMember(member)
+                .withExperienceCalculations(List.of())
+                .build();
 
         assertThrows(NullPointerException.class, () -> businessService.getExperiencePoints(calculation));
     }
@@ -581,5 +588,11 @@ class ExperienceCalculationBusinessServiceTest
 
     private static Degree createDegree(LocalDate startDate, LocalDate endDate) {
         return Degree.Builder.builder().withStartDate(startDate).withEndDate(endDate).build();
+    }
+
+    private static DegreeCalculation toDegreeCalculation(Degree degree) {
+        DegreeCalculation degreeCalculation = mock(DegreeCalculation.class);
+        when(degreeCalculation.getDegree()).thenReturn(degree);
+        return degreeCalculation;
     }
 }
