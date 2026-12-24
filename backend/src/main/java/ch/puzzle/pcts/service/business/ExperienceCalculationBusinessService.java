@@ -36,30 +36,36 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
     }
 
     public BigDecimal getExperiencePoints(Calculation calculation) {
-        List<ExperienceCalculation> experienceCalculations = Optional
-                .ofNullable(calculation.getExperienceCalculations())
-                .orElse(List.of());
+        DateRange calculationWindow = new DateRange(calculation.getMember().getFifteenthBirthday(),
+                                                    calculation.getEndDate());
 
-        BigDecimal workExperiencePoints = calculateWorkExperiencePoints(experienceCalculations, calculation);
-        BigDecimal lifeExperiencePoints = calculateLifeExperiencePoints(experienceCalculations, calculation);
+        List<ExperienceCalculation> experienceCalculations = toList(calculation.getExperienceCalculations());
+        List<DegreeCalculation> degreeCalculations = toList(calculation.getDegreeCalculations());
+
+        BigDecimal workExperiencePoints = calculateWorkExperiencePoints(experienceCalculations,
+                                                                        calculationWindow.end());
+        BigDecimal lifeExperiencePoints = calculateLifeExperiencePoints(calculationWindow,
+                                                                        experienceCalculations,
+                                                                        degreeCalculations);
 
         return workExperiencePoints.add(lifeExperiencePoints);
     }
 
     private static BigDecimal calculateWorkExperiencePoints(List<ExperienceCalculation> experienceCalculations,
-                                                            Calculation calculation) {
+                                                            LocalDate calculationEndDate) {
         return experienceCalculations
                 .stream()
-                .map(experienceCalculation -> calculateWorkExperiencePointsFor(experienceCalculation, calculation))
+                .map(experienceCalculation -> calculateWorkExperiencePointsFor(experienceCalculation,
+                                                                               calculationEndDate))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static BigDecimal calculateWorkExperiencePointsFor(ExperienceCalculation experienceCalculation,
-                                                               Calculation calculation) {
+                                                               LocalDate calculationEndDate) {
         Experience experience = experienceCalculation.getExperience();
         Optional<DateRange> effectiveDateRange = resolveEffectiveDateRange(experience.getStartDate(),
                                                                            experience.getEndDate(),
-                                                                           calculation);
+                                                                           calculationEndDate);
         if (effectiveDateRange.isEmpty()) {
             return BigDecimal.ZERO;
         }
@@ -70,11 +76,11 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
         return calculatePointsForDays(annualPoints, workloadFactor, effectiveDateRange.get().days());
     }
 
-    private static BigDecimal calculateLifeExperiencePoints(List<ExperienceCalculation> experienceCalculations,
-                                                            Calculation calculation) {
-        DateRange calculationWindow = resolveCalculationWindow(calculation);
-        List<WorkPeriod> workPeriods = extractWorkPeriods(experienceCalculations, calculation, calculationWindow);
-        List<DateRange> degreePeriods = extractDegreePeriods(calculation, calculationWindow);
+    private static BigDecimal calculateLifeExperiencePoints(DateRange calculationWindow,
+                                                            List<ExperienceCalculation> experienceCalculations,
+                                                            List<DegreeCalculation> degreeCalculations) {
+        List<WorkPeriod> workPeriods = extractWorkPeriods(experienceCalculations, calculationWindow);
+        List<DateRange> degreePeriods = extractDegreePeriods(degreeCalculations, calculationWindow);
         List<DateRange> timelineSegments = splitIntoTimelineSegments(calculationWindow, workPeriods, degreePeriods);
 
         return timelineSegments
@@ -89,11 +95,11 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
      * start after the calculation end date.
      */
     private static List<WorkPeriod> extractWorkPeriods(List<ExperienceCalculation> experienceCalculations,
-                                                       Calculation calculation, DateRange calculationWindow) {
+                                                       DateRange calculationWindow) {
         return experienceCalculations
                 .stream()
                 .map(ExperienceCalculation::getExperience)
-                .map(experience -> toWorkPeriod(experience, calculation, calculationWindow))
+                .map(experience -> toWorkPeriod(experience, calculationWindow))
                 .flatMap(Optional::stream)
                 .toList();
     }
@@ -103,32 +109,25 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
      * calculation window, excluding any degrees that fall completely outside the
      * window or start after the calculation end date.
      */
-    private static List<DateRange> extractDegreePeriods(Calculation calculation, DateRange calculationWindow) {
-        return Optional
-                .ofNullable(calculation.getDegreeCalculations())
-                .orElse(List.of())
+    private static List<DateRange> extractDegreePeriods(List<DegreeCalculation> degreeCalculations,
+                                                        DateRange calculationWindow) {
+        return degreeCalculations
                 .stream()
                 .map(DegreeCalculation::getDegree)
-                .map(degree -> clampToCalculationWindow(degree.getStartDate(),
-                                                        degree.getEndDate(),
-                                                        calculation,
-                                                        calculationWindow))
+                .map(degree -> clampToCalculationWindow(degree.getStartDate(), degree.getEndDate(), calculationWindow))
                 .flatMap(Optional::stream)
                 .toList();
     }
 
-    private static Optional<WorkPeriod> toWorkPeriod(Experience experience, Calculation calculation,
-                                                     DateRange calculationWindow) {
-        return clampToCalculationWindow(experience.getStartDate(),
-                                        experience.getEndDate(),
-                                        calculation,
-                                        calculationWindow)
+    private static Optional<WorkPeriod> toWorkPeriod(Experience experience, DateRange calculationWindow) {
+        return clampToCalculationWindow(experience.getStartDate(), experience.getEndDate(), calculationWindow)
                 .map(clampedRange -> new WorkPeriod(clampedRange, experience.getPercent()));
     }
 
     private static Optional<DateRange> clampToCalculationWindow(LocalDate startDate, LocalDate endDate,
-                                                                Calculation calculation, DateRange calculationWindow) {
-        return resolveEffectiveDateRange(startDate, endDate, calculation).flatMap(calculationWindow::intersection);
+                                                                DateRange calculationWindow) {
+        return resolveEffectiveDateRange(startDate, endDate, calculationWindow.end())
+                .flatMap(calculationWindow::intersection);
     }
 
     /**
@@ -193,24 +192,13 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
                 .sum();
     }
 
-    private static DateRange resolveCalculationWindow(Calculation calculation) {
-        return new DateRange(calculation.getMember().getFifteenthBirthday(), calculation.getEndDate());
-    }
-
     private static Optional<DateRange> resolveEffectiveDateRange(LocalDate startDate, LocalDate endDate,
-                                                                 Calculation calculation) {
-        LocalDate effectiveEndDate = resolveEffectiveEndDate(endDate, calculation.getEndDate());
+                                                                 LocalDate maxEndDate) {
+        LocalDate effectiveEndDate = endDate == null || endDate.isAfter(maxEndDate) ? maxEndDate : endDate;
         if (!startDate.isBefore(effectiveEndDate)) {
             return Optional.empty();
         }
         return Optional.of(new DateRange(startDate, effectiveEndDate));
-    }
-
-    private static LocalDate resolveEffectiveEndDate(LocalDate endDate, LocalDate maxEndDate) {
-        if (endDate == null || endDate.isAfter(maxEndDate)) {
-            return maxEndDate;
-        }
-        return endDate;
     }
 
     private static boolean overlaps(DateRange first, DateRange second) {
@@ -224,6 +212,10 @@ public class ExperienceCalculationBusinessService extends BusinessBase<Experienc
 
     private static BigDecimal percentToFactor(int percent) {
         return BigDecimal.valueOf(percent, 2);
+    }
+
+    private static <T> List<T> toList(List<T> list) {
+        return list != null ? list : List.of();
     }
 
     public List<ExperienceCalculation> getByCalculationId(Long calculationId) {
