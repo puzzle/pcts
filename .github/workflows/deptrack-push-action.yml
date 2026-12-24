@@ -32,7 +32,9 @@ jobs:
 
       - name: 'Generate SBOM for npm dependencies'
         working-directory: frontend
-        run: cdxgen -o ../sbom-npm.json -t npm .
+        run: | 
+          cdxgen -o ../sbom-npm.json -t npm .
+          ls -la frontend/
 
       - name: 'Merge frontend and backend SBOMs'
         run: |
