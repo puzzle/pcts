@@ -513,6 +513,10 @@ class ExperienceCalculationBusinessServiceTest
         assertEquals(BigDecimal.ONE, experienceType.getPointsByRelevancy(Relevancy.POORLY));
     }
 
+    /**
+     * Builds an 11-year sample timeline of full-time, part-time, gapped, and
+     * parallel experiences in 365-day increments starting from {@code t0}.
+     */
     private static List<ExperienceCalculation> buildSketchExperiences(LocalDate t0, BigDecimal annualPoints) {
         LocalDate t1 = t0.plusDays(365);
         LocalDate t3 = t0.plusDays(3 * 365L);
@@ -533,6 +537,11 @@ class ExperienceCalculationBusinessServiceTest
                     experienceCalculation(t10, t11, 20, annualPoints));
     }
 
+    /**
+     * Builds four 1-year degrees along the same 11-year timeline (years 2–3, 5–6,
+     * 8–9, and 10–11) that suppress life experience across part-time work, gaps,
+     * and parallel experiences.
+     */
     private static List<Degree> buildSketchDegrees(LocalDate t0) {
         LocalDate t2 = t0.plusDays(2 * 365L);
         LocalDate t3 = t0.plusDays(3 * 365L);
