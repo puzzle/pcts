@@ -133,7 +133,7 @@ class CalculationBusinessServiceTest
         verify(degreeBusinessService).updateDegreeCalculations(calculation);
         verify(leadershipExperienceBusinessService).updateLeadershipExperienceCalculations(calculation);
 
-        verify(experienceBusinessService).getExperiencePoints(any());
+        verify(experienceBusinessService).getExperiencePoints(any(Calculation.class));
         verify(degreeBusinessService).getDegreePoints(anyLong());
         verify(certificateBusinessService).getCertificatePoints(anyLong());
         verify(leadershipExperienceBusinessService).getLeadershipExperiencePoints(anyLong());
