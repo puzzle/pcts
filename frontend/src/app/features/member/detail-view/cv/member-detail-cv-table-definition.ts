@@ -8,12 +8,7 @@ import { CalculationState, calculationStateSortingPriority } from '../../../calc
 import { inject } from '@angular/core';
 import { ScopedTranslationService } from '../../../../shared/i18n-prefix.provider';
 import { CalculationModel } from '../../../calculations/calculationDto';
-
-const formatRange = (start: Date, end: Date | null): string => {
-  const s = formatDateLocale(start);
-  const e = end ? formatDateLocale(end) : 'heute';
-  return `${s} - ${e}`;
-};
+import { formatRange } from '../../../../shared/utils/DateHandler';
 
 export const getDegreeTable = () => new GenericTableDataSource(getDegreeColumns())
   .withLimit(10)

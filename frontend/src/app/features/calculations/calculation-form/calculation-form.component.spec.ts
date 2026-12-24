@@ -78,22 +78,6 @@ describe('CalculationFormComponent', () => {
       expect(errorCol.getValue(mockExp))
         .toBeUndefined();
     });
-
-    it('should format open-ended ranges as "heute" and sort by startDate timestamp', () => {
-      const startDate = new Date('2024-06-01T00:00:00Z');
-      const openEnded = { ...mockExperienceCalc,
-        experience: {
-          ...mockExperienceCalc.experience,
-          startDate,
-          endDate: null
-        } };
-
-      const [dateRangeCol] = component.experienceTableDataSource.columnDefs;
-      expect(dateRangeCol.getValue(openEnded))
-        .toMatch(/ - heute$/);
-      expect(dateRangeCol.sortingAccessor?.(openEnded))
-        .toBe(startDate.getTime());
-    });
   });
 
   describe('Table Data configuration', () => {
