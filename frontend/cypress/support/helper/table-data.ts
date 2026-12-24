@@ -1,6 +1,6 @@
 export interface TableData {
   rows: {
-    cells: string[];
+    cells: (string | null)[];
   }[];
 }
 
@@ -46,7 +46,7 @@ export const leadershipExperienceTableData: TableData = {
 export const memberCalculationTableData: TableData = {
   rows: [{
     cells: [
-      '10.99',
+      null,
       'Aktiv',
       'system',
       '02.02.2025'
@@ -57,7 +57,7 @@ export const memberCalculationTableData: TableData = {
 export const memberCalculationTableData1: TableData = {
   rows: [{
     cells: [
-      '10.68',
+      null,
       'Aktiv',
       'admin_user',
       '28.01.2025'

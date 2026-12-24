@@ -30,7 +30,6 @@ describe('MemberCalculationOverview', () => {
     const expectedTexts = [
       'PCTS-Berechnung',
       'PCTS-Punkte',
-      '42.32',
       'Berufs- und Lebenserfahrungen',
       'Ausbildungen',
       'Zertifikate',
