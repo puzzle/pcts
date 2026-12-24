@@ -34,6 +34,10 @@ jobs:
         working-directory: frontend
         run: cdxgen -o ../sbom-npm.json -t npm .
 
+      - name: 'Check if components show up in frontend file'
+        run: ls -lh data/backend/target/bom.xml data/sbom-npm.json
+            grep -n '"bomFormat"\|"components"' data/sbom-npm.json || true
+
       - name: 'Merge frontend and backend SBOMs'
         run: |
           docker run --rm -v $(pwd):/data cyclonedx/cyclonedx-cli merge \
