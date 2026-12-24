@@ -31,14 +31,14 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate))
+const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate, 'TODAY'))
   .withCustomSortingAccessor((e: DegreeOverviewModel) => new Date(e.startDate)
     .getTime()),
 GenCol.fromAttr<DegreeOverviewModel>('name'),
 GenCol.fromAttr('degreeTypeName')];
 
 const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate))
+  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate, 'TODAY'))
     .withCustomSortingAccessor((e: ExperienceOverviewModel) => new Date(e.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),

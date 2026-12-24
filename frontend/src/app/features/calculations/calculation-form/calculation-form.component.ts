@@ -57,7 +57,7 @@ const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>
   GenCol.fromAttr('points')];
 
 const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate))
+  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate, 'TODAY'))
     .withCustomSortingAccessor((e: ExperienceCalculationModel) => new Date(e.experience.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceCalculationModel) => `${e.experience.employer}\n${e.experience.name}`),
