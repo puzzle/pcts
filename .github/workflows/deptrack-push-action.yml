@@ -14,7 +14,7 @@ on:
 
 jobs:
   generate-and-push-sbom:
-    #    if: github.event.pull_request.merged == true
+#    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     environment: STAGING
     steps:
@@ -23,8 +23,7 @@ jobs:
 
       - name: Install cdxgen
         working-directory: frontend
-        # run: npm install -g @cyclonedx/cdxgen@11.6.0
-        run: npm install -g @cyclonedx/cdxgen
+        run: npm install -g @cyclonedx/cdxgen@11.6.0
 
       - name: 'Generate SBOM for maven dependencies'
         working-directory: backend
@@ -32,13 +31,7 @@ jobs:
 
       - name: 'Generate SBOM for npm dependencies'
         working-directory: frontend
-        run: |
-          npm install --frozen-lockfile
-          cdxgen -o ../sbom-npm.json -t npm .
-          ls -la
-          cd ..
-          ls -la
-          cat sbom-npm.json
+        run: cdxgen -o ../sbom-npm.json -t npm .
 
       - name: 'Merge frontend and backend SBOMs'
         run: |
@@ -46,7 +39,7 @@ jobs:
           --hierarchical \
           --name PCTS --version latest \
           --output-version v1_6 \
-          --input-files data/backend/target/bom.xml data/frontend/sbom-npm.json  \
+          --input-files data/backend/target/bom.xml data/sbom-npm.json  \
           --output-format json --output-file data/sbom.json
 
       - name: 'Validate SBOM'
