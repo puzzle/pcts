@@ -1,4 +1,9 @@
 import { GenericTableDataSource, GenCol } from './generic-table-data-source';
+import {
+  getCertificateTable,
+  getDegreeTable,
+  getExperienceTable
+} from '../../features/member/detail-view/cv/member-detail-cv-table-definition';
 
 interface TestModel {
   id: number;
@@ -318,5 +323,16 @@ describe('GenericTableDataSource', () => {
 
     expect(ds.filteredData)
       .toEqual(data);
+  });
+
+  it('should configure date sorting accessors for calculation view tables', () => {
+    const tables = [getDegreeTable(),
+      getExperienceTable(),
+      getCertificateTable()];
+
+    tables.forEach((table) => {
+      expect(table.columnDefs[0].sortingAccessor)
+        .toBeDefined();
+    });
   });
 });
