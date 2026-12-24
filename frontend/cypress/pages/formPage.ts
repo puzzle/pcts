@@ -100,6 +100,7 @@ class FormPage {
 
   removeRole(roleName: string) {
     cy.contains('mat-chip-row', roleName)
+      .should('exist')
       .click()
       .type('{backspace}');
   }

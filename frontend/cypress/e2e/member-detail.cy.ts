@@ -188,10 +188,10 @@ describe('MemberDetailView', () => {
     });
 
     it('should hide role tabs when removing roles in member form', () => {
-      updateMemberRoles(1, () => formPage.removeRole('Developer'));
+      updateMemberRoles(1, () => formPage.removeRole('Intern'));
 
       memberDetailPage.memberCvTab()
-        .should('not.include.text', 'Developer');
+        .should('not.include.text', 'Intern');
     });
 
     it('should restore active calculation of role after temporarily removing the role', () => {
