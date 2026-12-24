@@ -34,6 +34,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
             case ACTIVE -> {
                 setPublicationFields(calculation);
                 setStateOfOldActiveCalculationsToArchived(calculation);
+                setDateOfArchival(calculation);
             }
             case ARCHIVED -> setDateOfArchival(calculation);
             default -> {
@@ -60,6 +61,7 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
         activeCalculations.forEach(activeCalculation -> {
             if (!activeCalculation.getId().equals(calculation.getId())) {
                 activeCalculation.setState(CalculationState.ARCHIVED);
+                activeCalculation.setDateOfArchival(LocalDate.now());
                 calculationRepository.saveAndFlush(activeCalculation);
             }
         });
