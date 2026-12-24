@@ -4,6 +4,8 @@ import {
   getDegreeTable,
   getExperienceTable
 } from '../../features/member/detail-view/cv/member-detail-cv-table-definition';
+import { DegreeOverviewModel } from '../../features/member/detail-view/cv/degree-overview.model';
+import { ExperienceOverviewModel } from '../../features/member/detail-view/cv/experience-overview.model';
 
 interface TestModel {
   id: number;
@@ -334,5 +336,43 @@ describe('GenericTableDataSource', () => {
       expect(table.columnDefs[0].sortingAccessor)
         .toBeDefined();
     });
+  });
+
+  it('should use endDate as sorting accessor for degree table', () => {
+    const table = getDegreeTable();
+
+    const degree: DegreeOverviewModel = {
+      id: 1,
+      name: '',
+      degreeTypeName: '',
+      startDate: new Date('2020-01-01'),
+      endDate: new Date('2025-06-01')
+    };
+
+    expect(table.columnDefs[0].sortingAccessor(degree))
+      .toBe(new Date('2025-06-01')
+        .getTime());
+  });
+
+  it('should calculate workName for experience table', () => {
+    const table = getExperienceTable();
+
+    const experience: ExperienceOverviewModel = {
+      id: 1,
+      name: 'Developer',
+      employer: 'Example Company',
+      experienceTypeName: '',
+      comment: null,
+      startDate: new Date('2020-01-01'),
+      endDate: null,
+      percent: 100
+    };
+
+    const workNameColumn = table.columnDefs.find((column) => column.columnName === 'workName');
+
+    expect(workNameColumn)
+      .toBeDefined();
+    expect(workNameColumn!.getValue(experience))
+      .toBe('Example Company\nDeveloper');
   });
 });
