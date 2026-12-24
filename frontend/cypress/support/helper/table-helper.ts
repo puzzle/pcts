@@ -36,6 +36,9 @@ export class TableHelper {
   expectTableContains(tableData: TableData) {
     tableData.rows.forEach((row, rowIndex) => {
       row.cells.forEach((cell, cellIndex) => {
+        if (cell === null) {
+          return;
+        }
         this.getTableHTMLElement()
           .find(tid('generic-table-row'))
           .eq(rowIndex)

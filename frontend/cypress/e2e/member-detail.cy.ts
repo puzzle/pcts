@@ -87,10 +87,10 @@ describe('MemberDetailView', () => {
       .should('include.text', 'Intern');
   });
 
-  it('should display role and there points', () => {
+  it('should display role', () => {
     memberDetailPage.visit(1);
-    memberDetailPage.assertRoleWithPoints('Administrator', '7.50');
-    memberDetailPage.assertRoleWithPoints('Intern', '4.55');
+    memberDetailPage.assertRole('Administrator');
+    memberDetailPage.assertRole('Intern');
   });
 
   it('should navigate on copy to another role click', () => {

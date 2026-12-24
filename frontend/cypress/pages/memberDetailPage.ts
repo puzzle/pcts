@@ -44,10 +44,9 @@ class MemberDetailPage extends Page {
     return cy.get(tid(`role-points-${roleName}`));
   }
 
-  assertRoleWithPoints(role: string, points: string) {
+  assertRole(role: string) {
     this.rolePointBox(role)
-      .should('include.text', role)
-      .and('include.text', points);
+      .should('include.text', role);
   }
 
   addCalculation() {

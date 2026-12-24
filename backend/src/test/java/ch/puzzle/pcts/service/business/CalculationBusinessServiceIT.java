@@ -24,7 +24,7 @@ class CalculationBusinessServiceIT {
             "/db/test-data-migration/db-scripts/insert__john_doe.sql" })
     void shouldCalculateSimpleMemberCorrectly() {
         assertThat(calcBusinessService.getById(1000L).getPoints().setScale(2, RoundingMode.CEILING))
-                .isEqualByComparingTo(BigDecimal.valueOf(15.80));
+                .isEqualByComparingTo(BigDecimal.valueOf(30.90));
     }
 
     @Transactional
@@ -34,7 +34,7 @@ class CalculationBusinessServiceIT {
             "/db/test-data-migration/db-scripts/insert__hermine_sidney.sql" })
     void shouldCalculateComplexMemberCorrectly() {
         assertThat(calcBusinessService.getById(1000L).getPoints().setScale(2, RoundingMode.CEILING))
-                .isEqualTo(BigDecimal.valueOf(95.76));
+                .isEqualTo(BigDecimal.valueOf(99.88));
     }
 
     @Transactional
@@ -44,9 +44,9 @@ class CalculationBusinessServiceIT {
             "/db/test-data-migration/db-scripts/insert__devon_ricky.sql" })
     void shouldCalculateComplexMultiRoleMemberCorrectly() {
         assertThat(calcBusinessService.getById(1000L).getPoints().setScale(2, RoundingMode.CEILING))
-                .isEqualTo(BigDecimal.valueOf(87.51));
+                .isEqualTo(BigDecimal.valueOf(93.18));
 
         assertThat(calcBusinessService.getById(1001L).getPoints().setScale(2, RoundingMode.CEILING))
-                .isEqualTo(BigDecimal.valueOf(84.48));
+                .isEqualTo(BigDecimal.valueOf(90.16));
     }
 }

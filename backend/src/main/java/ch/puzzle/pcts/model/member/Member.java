@@ -254,6 +254,10 @@ public class Member implements Model {
                       getLdapName());
     }
 
+    public LocalDate getFifteenthBirthday() {
+        return birthDate.plusYears(15);
+    }
+
     public static final class Builder {
         private Long id;
         private String firstName;
