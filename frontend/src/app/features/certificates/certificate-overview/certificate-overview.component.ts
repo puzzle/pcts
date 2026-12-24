@@ -30,11 +30,10 @@ const getCertificateOverviewTable = () => new TableConfig<CertificateTypeModel, 
       'points']);
   })
   .addFilterPredicate((cert: CertificateTypeModel, filter: CertificateFilter) => {
-    if (filter.tags?.length === 0) {
+    if (!filter.tags?.length) {
       return true;
     }
-
-    return filter.tags?.some((tag) => cert.tags.includes(tag)) ?? false;
+    return filter.tags.some((tag) => cert.tags.includes(tag));
   });
 
 const getCertificateOverviewColumns = (): GenCol<CertificateTypeModel>[] => [

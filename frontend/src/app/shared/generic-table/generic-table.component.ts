@@ -81,17 +81,8 @@ export class GenericTableComponent<T extends object, K extends keyof T = keyof T
 
   isExpanded = signal(false);
 
-  private readonly filteredData = computed(() => {
-    const entries = this.data();
-    const currentFilter = this.filter();
-    const predicates = this.config().filterPredicates;
-
-    if (currentFilter == null || predicates.length === 0) {
-      return entries;
-    }
-
-    return entries.filter((item) => predicates.every((predicate) => predicate(item, currentFilter)));
-  });
+  private readonly filteredData = computed(() => this.config()
+    .applyFilter(this.data(), this.filter()));
 
   areEntriesCut = computed(() => {
     const limit = this.config().limit;
