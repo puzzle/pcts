@@ -33,7 +33,8 @@ jobs:
       - name: 'Generate SBOM for npm dependencies'
         working-directory: frontend
         run: |
-          cdxgen -o ../sbom-npm.json -t npm .
+          pnpm install --frozen-lockfile
+          cdxgen -o ../sbom-npm.json -t pnpm .
           ls -la
           cd ..
           ls -la
