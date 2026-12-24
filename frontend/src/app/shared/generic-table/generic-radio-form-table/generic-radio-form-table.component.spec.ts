@@ -3,7 +3,7 @@ import { GenericRadioFormTableComponent } from './generic-radio-form-table.compo
 import {
   ExperienceCalculationModel
 } from '../../../features/calculations/experience-calculation/experience-calculation.model';
-import { GenCol, GenericTableDataSource } from '../generic-table-data-source';
+import { GenCol, TableConfig } from '../table-config';
 import { experienceCalculation1, experienceCalculation2 } from '../../test/test-data';
 import { Relevancy } from '../../../features/calculations/relevancy.enum';
 
@@ -18,7 +18,7 @@ describe('GenericRadioFormTableComponent', () => {
     id: 2,
     relevancy: Relevancy.POORLY }] as ExperienceCalculationModel[];
 
-  const getTableData = () => new GenericTableDataSource(getColumns())
+  const getTableConfig = () => new TableConfig(getColumns())
     .withLimit(10)
     .withDetailViewLink();
 
@@ -39,7 +39,7 @@ describe('GenericRadioFormTableComponent', () => {
     fixture = TestBed.createComponent(GenericRadioFormTableComponent);
 
     fixture.componentRef.setInput('value', experienceCalculations);
-    fixture.componentRef.setInput('table', getTableData());
+    fixture.componentRef.setInput('config', getTableConfig());
 
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -48,15 +48,6 @@ describe('GenericRadioFormTableComponent', () => {
   it('should create', () => {
     expect(component)
       .toBeTruthy();
-  });
-
-  describe('Effect: sync value to table data', () => {
-    it('should update table data when value changes', () => {
-      fixture.detectChanges();
-
-      expect(component.table().data)
-        .toEqual(experienceCalculations);
-    });
   });
 
   describe('shouldBeChecked()', () => {
