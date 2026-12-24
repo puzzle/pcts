@@ -5,8 +5,7 @@
     <h3>{{ "MODEL_NAME" | scopedTranslation }}</h3>
     <app-crud-button mode="add" data-testid="add-calculation-button" [customOnClick]="createCalculation"/>
   </div>
-  @if (calculationTable(); as c){
-    <app-generic-table crudBasePath="calculation" idAttr="id" [dataSource]="c" (entrySelected)="openCalculation($event)" >
+    <app-generic-table crudBasePath="calculation" idAttr="id" [data]="calculationsResource.value()" [config]="calculationTable" (entrySelected)="openCalculation($event)" >
       <ng-template appColumnTemplate="three_dot_menu_column" let-row>
         <button matIconButton (click)="$event.stopPropagation()" [matMenuTriggerFor]="calculationMenu" data-testid="three-dot-menu">
           <mat-icon>more_vert</mat-icon>
@@ -21,7 +20,7 @@
             </mat-menu>
       </ng-template>
     </app-generic-table>
-  }
+
 </div>
 } @else if (calculations?.length) {
   <h3 class="p-3">{{ "MODEL_NAME" | scopedTranslation }}

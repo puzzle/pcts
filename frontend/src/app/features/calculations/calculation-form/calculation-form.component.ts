@@ -1,4 +1,4 @@
-import { Component, effect, input, linkedSignal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { disabled, form, FormField, SchemaPath, validate, ValidationError } from '@angular/forms/signals';
 
@@ -6,7 +6,7 @@ import { GenericRadioFormTableComponent } from '../../../shared/generic-table/ge
 import { GenericCheckboxFormTableComponent } from '../../../shared/generic-table/generic-checkbox-form-table/generic-checkbox-form-table.component';
 import { GenericTableComponent } from '../../../shared/generic-table/generic-table.component';
 import { ScopedTranslationPipe } from '../../../shared/pipes/scoped-translation-pipe';
-import { GenCol, GenericTableDataSource } from '../../../shared/generic-table/generic-table-data-source';
+import { GenCol, TableConfig } from '../../../shared/generic-table/table-config';
 
 import { RelevancyWeightsRow } from '../../../shared/generic-table/generic-checkbox-form-table/RelevancyWeightsRow';
 import { RelevancyModel } from '../../../shared/generic-table/generic-radio-form-table/RelevancyModel';
@@ -127,23 +127,20 @@ export class CalculationFormComponent {
     validateWeightsAddingUpTo100(calc.degreeCalculations);
   });
 
-  certificateTableDataSource = new GenericTableDataSource(getCertificateColumns());
+  certificateTableConfig = new TableConfig(getCertificateColumns());
 
-  leadershipExperienceTableDataSource = new GenericTableDataSource(getLeadershipExperienceColumns());
+  leadershipExperienceTableConfig = new TableConfig(getLeadershipExperienceColumns());
 
-  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns());
+  experienceTableConfig = new TableConfig(getExperienceColumns());
 
-  degreeTableDataSource = new GenericTableDataSource(getDegreeColumns())
+  degreeTableConfig = new TableConfig(getDegreeColumns())
     .withDetailViewLink();
+
+  certificateData = computed(() => this.calculation().certificateCalculations.map((c) => c.certificate.certificateType));
+
+  leadershipExperienceData = computed(() => this.calculation().leadershipExperienceCalculations.map((l) => l.leadershipExperience.leadershipExperienceType));
 
   calculationState = [CalculationState.DRAFT,
     CalculationState.ACTIVE,
     CalculationState.ARCHIVED];
-
-  constructor() {
-    effect(() => {
-      this.certificateTableDataSource.data = this.calculation().certificateCalculations.map((c) => c.certificate.certificateType);
-      this.leadershipExperienceTableDataSource.data = this.calculation().leadershipExperienceCalculations.map((l) => l.leadershipExperience.leadershipExperienceType);
-    });
-  }
 }

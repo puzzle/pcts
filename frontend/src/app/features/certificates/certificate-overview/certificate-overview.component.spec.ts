@@ -11,9 +11,6 @@ describe('CertificateOverviewComponent', () => {
   let router: Router;
   let route: ActivatedRoute;
 
-  const mockCertificates: CertificateTypeModel[] = [certificateType1,
-    certificateType1];
-
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [CertificateOverviewComponent],
@@ -47,14 +44,6 @@ describe('CertificateOverviewComponent', () => {
   });
 
   describe('Effects', () => {
-    it('should update table data when certificates input changes', () => {
-      setInputs(mockCertificates, { textSearch: '',
-        tags: [] });
-
-      expect(component.table.data)
-        .toEqual(mockCertificates);
-    });
-
     it('should not emit event on filterFormGroup when filter is equals to input', () => {
       setInputs([], { textSearch: 'aws',
         tags: [] });
@@ -141,43 +130,40 @@ describe('CertificateOverviewComponent', () => {
     });
   });
   describe('Table Custom Filter Predicate', () => {
-    it('should correctly filter certificates in GenericTableDataSource', () => {
-      setInputs(undefined, { textSearch: 'aws',
-        tags: [] });
-      expect(component.table.filteredData)
+    const allCerts = [certificateType1,
+      certificateType2,
+      certificateType3];
+
+    it('should correctly filter certificates', () => {
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: 'aws',
+        tags: [] }))
         .toEqual([certificateType1]);
 
-      setInputs(undefined, { textSearch: 'ruby',
-        tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: 'ruby',
+        tags: [] }))
         .toEqual([certificateType2]);
 
-      setInputs(undefined, { textSearch: '10',
-        tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: '10',
+        tags: [] }))
         .toEqual([certificateType1]);
 
-      setInputs(undefined, { textSearch: '15',
-        tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: '15',
+        tags: [] }))
         .toEqual([certificateType2]);
 
-      setInputs(undefined, { textSearch: 'gitlab',
-        tags: [] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: 'gitlab',
+        tags: [] }))
         .toEqual([certificateType1,
           certificateType3]);
 
-      setInputs(undefined, { textSearch: '',
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: '',
         tags: ['GitLab',
-          'AWS'] });
-      expect(component.table.filteredData)
+          'AWS'] }))
         .toEqual([certificateType1,
           certificateType3]);
 
-      setInputs(undefined, { textSearch: '',
-        tags: ['GitLab'] });
-      expect(component.table.filteredData)
+      expect(component.tableConfig.applyFilter(allCerts, { textSearch: '',
+        tags: ['GitLab'] }))
         .toEqual([certificateType1,
           certificateType3]);
     });

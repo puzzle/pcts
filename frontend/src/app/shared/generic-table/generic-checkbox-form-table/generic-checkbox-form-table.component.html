@@ -1,4 +1,4 @@
-  <app-generic-table [dataSource]="table()" idAttr="id">
+  <app-generic-table [config]="config()" [data]="value()" idAttr="id">
     <ng-template appColumnTemplate="highlyRelevant" let-row>
       <mat-checkbox [disabled]="disabled()" [checked]="shouldBeChecked(row, Relevancy.STRONGLY)" (change)="updateInputFields(row, Relevancy.STRONGLY)" (click)="$event.stopPropagation()" id="highly" [name]=row.id (keydown)="$event.stopPropagation()"/>
     </ng-template>
@@ -14,9 +14,9 @@
       }
     </ng-template>
 
-    <ng-template [appTypedTemplate]="table().data"/>
+    <ng-template [appTypedTemplate]="value()"/>
 
-    <ng-template [appExpandableRow]="table()" let-row>
+    <ng-template [appExpandableRow]="config()" let-row>
       <div class="d-flex w-100 py-3 align-items-start text-start">
 
         <div class="pe-4 flex-2 comment-indent">

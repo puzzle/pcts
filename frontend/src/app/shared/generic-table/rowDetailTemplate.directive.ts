@@ -1,16 +1,16 @@
 import { Directive, inject, input, TemplateRef } from '@angular/core';
-import { GenericTableDataSource } from './generic-table-data-source';
+import { TableConfig } from './table-config';
 
 @Directive({
   selector: '[appExpandableRow]',
   standalone: true
 })
 export class RowDetailTemplateDirective<T, F = unknown> {
-  appExpandableRow = input.required<GenericTableDataSource<T, F>>();
+  appExpandableRow = input.required<TableConfig<T, F>>();
 
   template = inject(TemplateRef);
 
-  static ngTemplateContextGuard<TContext>(dir: RowDetailTemplateDirective<TContext>,
+  static ngTemplateContextGuard<TContext, TFilter>(dir: RowDetailTemplateDirective<TContext, TFilter>,
     ctx: unknown): ctx is { $implicit: TContext } {
     return true;
   }

@@ -4,7 +4,7 @@ import { calculationModel1 } from '../../../shared/test/test-data';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ExperienceCalculationModel } from '../experience-calculation/experience-calculation.model';
 import { Relevancy } from '../relevancy.enum';
-import { GenericTableDataSource } from '../../../shared/generic-table/generic-table-data-source';
+import { TableConfig } from '../../../shared/generic-table/table-config';
 import { DegreeCalculationModel } from '../degree-calculation/degree-calculation.dto';
 
 describe('CalculationFormComponent', () => {
@@ -30,7 +30,7 @@ describe('CalculationFormComponent', () => {
   });
 
   it('should have correct amount of columns in table', () => {
-    expect(component.degreeTableDataSource.columnDefs.length)
+    expect(component.degreeTableConfig.columnDefs.length)
       .toEqual(6);
   });
 
@@ -57,7 +57,7 @@ describe('CalculationFormComponent', () => {
         highlyCol,
         limitedCol,
         littleCol
-      ] = component.experienceTableDataSource.columnDefs;
+      ] = component.experienceTableConfig.columnDefs;
 
       expect(nameCol.getValue(mockExperienceCalc))
         .toBe('Test Experience');
@@ -83,7 +83,7 @@ describe('CalculationFormComponent', () => {
     relevancyCases.forEach(({ relevancy, expected }) => {
       it(`should calculate points correctly for ${relevancy} relevancy`, () => {
         mockExperienceCalc.relevancy = relevancy;
-        const pointsCol = component.experienceTableDataSource.columnDefs[4];
+        const pointsCol = component.experienceTableConfig.columnDefs[4];
         expect(pointsCol.getValue(mockExperienceCalc))
           .toEqual(expected);
       });
@@ -91,11 +91,35 @@ describe('CalculationFormComponent', () => {
   });
 
   describe('Table Data configuration', () => {
-    it('should configure GenericTableDataSource with columns', () => {
-      expect(component.experienceTableDataSource)
-        .toBeInstanceOf(GenericTableDataSource);
-      expect(component.experienceTableDataSource.columnDefs)
-        .toEqual(component.experienceTableDataSource.columnDefs);
+    it('should configure TableConfig instances with expected columns', () => {
+      expect(component.experienceTableConfig)
+        .toBeInstanceOf(TableConfig);
+      expect(component.experienceTableConfig.columnDefs.map((c) => c.columnName))
+        .toEqual([
+          'name',
+          'highlyRelevant',
+          'limitedRelevant',
+          'littleRelevant',
+          'points',
+          'errorCol'
+        ]);
+
+      expect(component.degreeTableConfig)
+        .toBeInstanceOf(TableConfig);
+      expect(component.certificateTableConfig)
+        .toBeInstanceOf(TableConfig);
+      expect(component.leadershipExperienceTableConfig)
+        .toBeInstanceOf(TableConfig);
+    });
+
+    it('should map certificateData and leadershipExperienceData from calculation', () => {
+      const expectedCertificates = calculationModel1.certificateCalculations.map((c) => c.certificate.certificateType);
+      const expectedLeadership = calculationModel1.leadershipExperienceCalculations.map((l) => l.leadershipExperience.leadershipExperienceType);
+
+      expect(component.certificateData())
+        .toEqual(expectedCertificates);
+      expect(component.leadershipExperienceData())
+        .toEqual(expectedLeadership);
     });
   });
 
@@ -126,7 +150,7 @@ describe('CalculationFormComponent', () => {
         highlyCol,
         limitedCol,
         littleCol
-      ] = component.degreeTableDataSource.columnDefs;
+      ] = component.degreeTableConfig.columnDefs;
 
       expect(nameCol.getValue(mockDegreeCalc))
         .toBe('Master of Science');
@@ -145,7 +169,7 @@ describe('CalculationFormComponent', () => {
         [Relevancy.POORLY]: { weight: 20 }
       } as any;
 
-      expect(component.degreeTableDataSource.columnDefs[4].getValue(mockDegreeCalc))
+      expect(component.degreeTableConfig.columnDefs[4].getValue(mockDegreeCalc))
         .toEqual('69.00');
     });
 
@@ -156,7 +180,7 @@ describe('CalculationFormComponent', () => {
         [Relevancy.POORLY]: { weight: 0 }
       } as any;
 
-      expect(component.degreeTableDataSource.columnDefs[4].getValue(mockDegreeCalc))
+      expect(component.degreeTableConfig.columnDefs[4].getValue(mockDegreeCalc))
         .toEqual('50.00');
     });
 
@@ -168,13 +192,13 @@ describe('CalculationFormComponent', () => {
         [Relevancy.POORLY]: { weight: 0 }
       } as any;
 
-      expect(component.degreeTableDataSource.columnDefs[4].getValue(mockDegreeCalc))
+      expect(component.degreeTableConfig.columnDefs[4].getValue(mockDegreeCalc))
         .toEqual('0.00');
     });
 
     it('should handle missing relevancies gracefully and return 0.00', () => {
       mockDegreeCalc.relevancies = undefined as any;
-      expect(component.degreeTableDataSource.columnDefs[4].getValue(mockDegreeCalc))
+      expect(component.degreeTableConfig.columnDefs[4].getValue(mockDegreeCalc))
         .toEqual('0.00');
     });
   });

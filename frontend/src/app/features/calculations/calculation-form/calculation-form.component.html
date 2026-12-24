@@ -18,24 +18,24 @@
 <div class="d-flex flex-column mb-5">
   <section class="mt-5 pb-5 border-bottom p-3">
     <h3>{{"DEGREE.MODEL_NAME_PLURAL" | scopedTranslation}}</h3>
-    <app-generic-checkbox-form-table [formField]="calculationForm.degreeCalculations" [table]="degreeTableDataSource" data-testid="degree-table"/>
+    <app-generic-checkbox-form-table [formField]="calculationForm.degreeCalculations" [config]="degreeTableConfig" data-testid="degree-table"/>
   </section>
 
   <section class="mt-5 pb-5 border-bottom p-3">
     <h3>{{"EXPERIENCE.MODEL_NAME_PLURAL" | scopedTranslation}}</h3>
     <app-hint-box [text]="'HINT.LIFE_EXPERIENCE_IS_ALSO_INCLUDED_IN_CALCULATION' | scopedTranslation" [variant]="'hint'" data-testid="experience-hint-box"/>
-    <app-generic-radio-form-table [formField]="calculationForm.experienceCalculations" [table]="experienceTableDataSource" data-testid="experience-table"/>
+    <app-generic-radio-form-table [formField]="calculationForm.experienceCalculations" [config]="experienceTableConfig" data-testid="experience-table"/>
   </section>
 
   <section class="mt-5 pb-5 border-bottom p-3">
     <h3>{{"CERTIFICATE.MODEL_NAME_PLURAL" | scopedTranslation}}</h3>
-    <app-generic-table [dataSource]="certificateTableDataSource" [disableSorting]="true" data-testid="certificate-table"/>
+    <app-generic-table [data]="certificateData()" [config]="certificateTableConfig" [disableSorting]="true" data-testid="certificate-table"/>
   </section>
 
   <section class="mt-5 pb-5 border-bottom p-3">
     <h3>{{"LEADERSHIP_EXPERIENCE.MODEL_NAME_PLURAL" | scopedTranslation}}</h3>
     @if (calculation().role.isManagement) {
-      <app-generic-table [dataSource]="leadershipExperienceTableDataSource" [disableSorting]="true" data-testid="leadership-experience-table"/>
+      <app-generic-table [data]="leadershipExperienceData()" [config]="leadershipExperienceTableConfig" [disableSorting]="true" data-testid="leadership-experience-table"/>
 
   } @else {
     <app-hint-box [text]="'HINT.LEADERSHIP' | scopedTranslation" [variant]="'hint'" data-testid="leadership-hint-box"/>

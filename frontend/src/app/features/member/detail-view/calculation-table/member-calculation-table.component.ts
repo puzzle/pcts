@@ -1,10 +1,9 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { GenericTableComponent } from '../../../../shared/generic-table/generic-table.component';
 import { MemberService } from '../../member.service';
 import { CrudButtonComponent } from '../../../../shared/button/crud-button/crud-button.component';
 import { ScopedTranslationPipe } from '../../../../shared/pipes/scoped-translation-pipe';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { getCalculationTable } from '../cv/member-detail-cv-table-definition';
 import { Router } from '@angular/router';
 import { MatIconButton } from '@angular/material/button';
 import { CalculationModel } from '../../../calculations/calculationDto';
@@ -16,6 +15,7 @@ import { ColumnTemplateDirective } from '../../../../shared/generic-table/column
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { RoleModel } from '../../../roles/role.model';
+import { getCalculationTable } from '../cv/member-detail-cv-table-definition';
 
 @Component({
   selector: 'app-member-calculation-table',
@@ -42,6 +42,8 @@ export class MemberCalculationTableComponent {
 
   protected readonly authService = inject(AuthService);
 
+  readonly calculationTable = getCalculationTable();
+
   memberId = input.required<number>();
 
   roleId = input<number>();
@@ -55,12 +57,6 @@ export class MemberCalculationTableComponent {
     stream: ({ params }) => this.memberService.getCalculationsByMemberIdAndOptionalRoleId(params.memberId, params.roleId),
 
     defaultValue: []
-  });
-
-  calculationTable = computed(() => {
-    const table = getCalculationTable();
-    table.data = this.calculationsResource.value();
-    return table;
   });
 
   openCalculation(model: CalculationModel) {
