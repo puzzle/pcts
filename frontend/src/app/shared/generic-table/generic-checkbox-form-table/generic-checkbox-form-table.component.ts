@@ -23,7 +23,6 @@ import { TypedTemplateDirective } from '../type-template/typed-template.directiv
 import { RelevancyType, RelevancyWeightsRow } from './RelevancyWeightsRow';
 import { MatIcon } from '@angular/material/icon';
 import { InvalidTotalError } from '../error/invalid-total-error';
-import { DegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation.dto';
 
 @Component({
   imports: [
@@ -109,7 +108,7 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     }
   }
 
-  readonly rows: FieldTree<DegreeCalculationModel[]> = form(this.value as unknown as WritableSignal<DegreeCalculationModel[]>, (rows) => applyEach(rows, (row) => {
+  readonly rows: FieldTree<RelevancyWeightsRow[]> = form(this.value as unknown as WritableSignal<RelevancyWeightsRow[]>, (rows) => applyEach(rows, (row) => {
     disableField(row, {
       when: () => this.disabled()
     });
@@ -138,7 +137,7 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
     throw new Error('Field does not exist');
   }
 
-  getField(rowId: RelevancyWeightsRow): FieldTree<DegreeCalculationModel, number, 'writable'> {
+  getField(rowId: RelevancyWeightsRow): FieldTree<RelevancyWeightsRow, number, 'writable'> {
     const rows = this.rows;
     for (const entry of rows) {
       if (entry()
