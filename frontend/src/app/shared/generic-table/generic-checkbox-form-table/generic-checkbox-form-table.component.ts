@@ -20,8 +20,7 @@ import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RowDetailTemplateDirective } from '../rowDetailTemplate.directive';
 import { TypedTemplateDirective } from '../type-template/typed-template.directive';
-import { RelevancyWeightsRow } from './RelevancyWeightsRow';
-import { DegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation.dto';
+import { RelevancyType, RelevancyWeightsRow } from './RelevancyWeightsRow';
 import { MatIcon } from '@angular/material/icon';
 import { InvalidTotalError } from '../error/invalid-total-error';
 
@@ -82,21 +81,34 @@ export class GenericCheckboxFormTableComponent<T extends RelevancyWeightsRow> im
   }
 
   updateInputFields(row: RelevancyWeightsRow, relevancy: Relevancy) {
-    const indexOfRow = this.rows()
-      .value()
-      .indexOf(row);
-    this.rows[indexOfRow].relevancies().value.update((currentValue) => {
-      const target = currentValue[relevancy];
+    const relevancies = this.getField(row).relevancies;
 
-      return { ...currentValue,
-        [relevancy]: {
-          ...target,
-          checked: !target.checked
-        } };
-    });
+    this.updateChecked(relevancies, relevancy);
+    this.updateWeight(relevancies);
   }
 
-  readonly rows: FieldTree<RelevancyWeightsRow[]> = form(this.value as unknown as WritableSignal<DegreeCalculationModel[]>, (rows) => applyEach(rows, (row) => {
+  private updateChecked(relevancies: FieldTree<Record<Relevancy, RelevancyType>, string, 'writable'>, relevancy: Relevancy) {
+    relevancies[relevancy].checked().value.update((checked) => !checked);
+  }
+
+  private updateWeight(relevancies: FieldTree<Record<Relevancy, RelevancyType>, string, 'writable'>) {
+    const fields = Object.values(Relevancy)
+      .map((key) => relevancies[key]);
+
+    const checkedCount = fields.filter((field) => field.checked()
+      .value()).length;
+
+    const autoWeights: Record<number, number> = { 1: 100,
+      2: 50 };
+    const autoWeight = autoWeights[checkedCount] ?? 0;
+
+    for (const field of fields) {
+      field.weight().value.set(field.checked()
+        .value() ? autoWeight : 0);
+    }
+  }
+
+  readonly rows: FieldTree<RelevancyWeightsRow[]> = form(this.value as unknown as WritableSignal<RelevancyWeightsRow[]>, (rows) => applyEach(rows, (row) => {
     disableField(row, {
       when: () => this.disabled()
     });

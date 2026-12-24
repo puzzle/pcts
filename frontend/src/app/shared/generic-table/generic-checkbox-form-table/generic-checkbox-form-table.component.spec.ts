@@ -115,4 +115,123 @@ describe('GenericCheckboxFormTableComponent', () => {
 
     expect(component.value()[0].relevancies[Relevancy.POORLY].checked).not.toEqual(row1.relevancies[Relevancy.POORLY].checked);
   });
+
+  describe('autofill weights on checkbox change', () => {
+    const createUncheckedRow = (): DegreeCalculationModel => {
+      const row = toDegreeCalculationModel(degreeCalculation1);
+      Object.values(Relevancy)
+        .forEach((relevancy) => {
+          row.relevancies[relevancy] = { checked: false,
+            weight: 0 };
+        });
+      return row;
+    };
+
+    const setSingleRow = (row: DegreeCalculationModel): void => {
+      component.value.set([row]);
+      fixture.detectChanges();
+    };
+
+    const expectRelevancies = (expected: Partial<DegreeCalculationModel['relevancies']>): void => {
+      const { relevancies } = component.value()[0];
+      Object.values(Relevancy)
+        .forEach((relevancy) => {
+          expect(relevancies[relevancy])
+            .toEqual(expected[relevancy] ?? { checked: false,
+              weight: 0 });
+        });
+    };
+
+    it('should autofill weight to 100 when 1 checkbox is checked', () => {
+      const row = createUncheckedRow();
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
+
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 100 }
+      });
+    });
+
+    it('should autofill weights to 50/50 when 2 checkboxes are checked', () => {
+      const row = createUncheckedRow();
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
+      component.updateInputFields(component.value()[0], Relevancy.POORLY);
+
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 50 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 50 }
+      });
+    });
+
+    it('should set all weights to 0 when all 3 checkboxes are checked', () => {
+      const row = createUncheckedRow();
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
+      component.updateInputFields(component.value()[0], Relevancy.NORMAL);
+      component.updateInputFields(component.value()[0], Relevancy.POORLY);
+
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 0 },
+        [Relevancy.NORMAL]: { checked: true,
+          weight: 0 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 0 }
+      });
+    });
+
+    it('should recalculate weights to 50/50 when unchecking from 3 to 2 checkboxes', () => {
+      const row = createUncheckedRow();
+      row.relevancies[Relevancy.STRONGLY] = { checked: true,
+        weight: 20 };
+      row.relevancies[Relevancy.NORMAL] = { checked: true,
+        weight: 30 };
+      row.relevancies[Relevancy.POORLY] = { checked: true,
+        weight: 50 };
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.NORMAL);
+
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 50 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 50 }
+      });
+    });
+
+    it('should recalculate weight to 100 when unchecking from 2 to 1 checkbox', () => {
+      const row = createUncheckedRow();
+      row.relevancies[Relevancy.STRONGLY] = { checked: true,
+        weight: 50 };
+      row.relevancies[Relevancy.POORLY] = { checked: true,
+        weight: 50 };
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.POORLY);
+
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 100 }
+      });
+    });
+
+    it('should reset all weights to 0 when unchecking the last checkbox', () => {
+      const row = createUncheckedRow();
+      row.relevancies[Relevancy.STRONGLY] = { checked: true,
+        weight: 100 };
+      setSingleRow(row);
+
+      component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
+
+      expectRelevancies({});
+    });
+  });
 });
