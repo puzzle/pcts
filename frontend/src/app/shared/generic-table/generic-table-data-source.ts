@@ -35,6 +35,21 @@ export class GenCol<T> {
     this.sortingAccessor = sortValue;
     return this;
   }
+
+  public withDateSortingAccessor(getDate: (model: T) => Date | string | null | undefined) {
+    this.sortingAccessor = (model: T) => {
+      const date = getDate(model);
+
+      if (!date) {
+        return Number.MAX_SAFE_INTEGER;
+      }
+
+      return new Date(date)
+        .getTime();
+    };
+
+    return this;
+  }
 }
 
 export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T> {
@@ -53,6 +68,8 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
   shouldLink = false;
 
   sortedBy: string;
+
+  autoSortedBy?: string;
 
   constructor(columnDefs: GenCol<T>[], initialData?: T[]) {
     super(initialData);
@@ -88,6 +105,11 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
     return this;
   }
 
+  public withAutoSortedBy(autoSortedBy: string) {
+    this.autoSortedBy = autoSortedBy;
+    return this;
+  }
+
   public setFilter(filter: F) {
     this.filterObject = filter;
     this.reloadData();
@@ -101,6 +123,32 @@ export class GenericTableDataSource<T, F = unknown> extends MatTableDataSource<T
     } else {
       const currentFilter = this.filterObject;
       filteredEntries = data.filter((obj: T) => this.filterCustomPredicates(obj, currentFilter));
+    }
+
+    if (this.autoSortedBy) {
+      const sortColumn = this.columnDefs.find((column) => column.columnName === this.autoSortedBy);
+
+      if (sortColumn) {
+        filteredEntries = [...filteredEntries].sort((a, b) => {
+          const aValue = sortColumn.sortingAccessor(a);
+          const bValue = sortColumn.sortingAccessor(b);
+
+          if (aValue == null) {
+            return bValue == null ? 0 : 1;
+          }
+
+          if (bValue == null) {
+            return -1;
+          }
+
+          if (typeof aValue === 'number' && typeof bValue === 'number') {
+            return aValue - bValue;
+          }
+
+          return String(aValue)
+            .localeCompare(String(bValue));
+        });
+      }
     }
 
     const hasMoreEntriesToDisplay = this._limit !== undefined && filteredEntries.length > this._limit;

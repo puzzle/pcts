@@ -1,4 +1,11 @@
 import { GenericTableDataSource, GenCol } from './generic-table-data-source';
+import {
+  getCertificateTable,
+  getDegreeTable,
+  getExperienceTable
+} from '../../features/member/detail-view/cv/member-detail-cv-table-definition';
+import { DegreeOverviewModel } from '../../features/member/detail-view/cv/degree-overview.model';
+import { ExperienceOverviewModel } from '../../features/member/detail-view/cv/experience-overview.model';
 
 interface TestModel {
   id: number;
@@ -203,5 +210,169 @@ describe('GenericTableDataSource', () => {
 
     expect(ds.shouldLink)
       .toBe(true);
+  });
+
+  it('should configure automatic sorting via withAutoSortedBy', () => {
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('name');
+
+    expect(ds.autoSortedBy)
+      .toBe('name');
+  });
+
+  it('should automatically sort degrees by endDate ascending with null dates last', () => {
+    interface DegreeTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<DegreeTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: DegreeTestModel[] = [
+      { endDate: new Date('2030-06-01') },
+      { endDate: null },
+      { endDate: new Date('2028-03-01') },
+      { endDate: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('endDate');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.endDate))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
+
+  it('should automatically sort experiences by endDate ascending with null dates last', () => {
+    interface ExperienceTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<ExperienceTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: ExperienceTestModel[] = [
+      { endDate: new Date('2030-06-01') },
+      { endDate: null },
+      { endDate: new Date('2028-03-01') },
+      { endDate: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('endDate');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.endDate))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
+
+  it('should automatically sort certificates by completedAt ascending with null dates last', () => {
+    interface CertificateTestModel {
+      completedAt: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<CertificateTestModel>('completedAt')
+      .withDateSortingAccessor((e) => e.completedAt)];
+
+    const data: CertificateTestModel[] = [
+      { completedAt: new Date('2030-06-01') },
+      { completedAt: null },
+      { completedAt: new Date('2028-03-01') },
+      { completedAt: new Date('2025-09-01') }
+    ];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('completedAt');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData.map((e) => e.completedAt))
+      .toEqual([
+        new Date('2025-09-01'),
+        new Date('2028-03-01'),
+        new Date('2030-06-01'),
+        null
+      ]);
+  });
+
+  it('should not sort when configured sort column does not exist', () => {
+    interface CalculationViewTestModel {
+      endDate: Date | null;
+    }
+
+    const columns = [GenCol.fromAttr<CalculationViewTestModel>('endDate')
+      .withDateSortingAccessor((e) => e.endDate)];
+
+    const data: CalculationViewTestModel[] = [{ endDate: new Date('2030-06-01') },
+      { endDate: new Date('2028-03-01') }];
+
+    const ds = new GenericTableDataSource(columns, data)
+      .withAutoSortedBy('missingColumn');
+
+    ds.setFilter(null);
+
+    expect(ds.filteredData)
+      .toEqual(data);
+  });
+
+  it('should configure date sorting accessors for calculation view tables', () => {
+    const tables = [getDegreeTable(),
+      getExperienceTable(),
+      getCertificateTable()];
+
+    tables.forEach((table) => {
+      expect(table.columnDefs[0].sortingAccessor)
+        .toBeDefined();
+    });
+  });
+
+  it('should use endDate as sorting accessor for degree table', () => {
+    const table = getDegreeTable();
+
+    const degree: DegreeOverviewModel = {
+      id: 1,
+      name: '',
+      degreeTypeName: '',
+      startDate: new Date('2020-01-01'),
+      endDate: new Date('2025-06-01')
+    };
+
+    expect(table.columnDefs[0].sortingAccessor(degree))
+      .toBe(new Date('2025-06-01')
+        .getTime());
+  });
+
+  it('should calculate workName for experience table', () => {
+    const table = getExperienceTable();
+
+    const experience: ExperienceOverviewModel = {
+      id: 1,
+      name: 'Developer',
+      employer: 'Example Company',
+      experienceTypeName: '',
+      comment: null,
+      startDate: new Date('2020-01-01'),
+      endDate: null,
+      percent: 100
+    };
+
+    const workNameColumn = table.columnDefs.find((column) => column.columnName === 'workName');
+
+    expect(workNameColumn)
+      .toBeDefined();
+    expect(workNameColumn!.getValue(experience))
+      .toBe('Example Company\nDeveloper');
   });
 });

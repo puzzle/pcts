@@ -6,6 +6,7 @@ import { ExperienceCalculationModel } from '../experience-calculation/experience
 import { Relevancy } from '../relevancy.enum';
 import { GenericTableDataSource } from '../../../shared/generic-table/generic-table-data-source';
 import { DegreeCalculationModel } from '../degree-calculation/degree-calculation.dto';
+import { CertificateCalculationModel } from '../certificate-calculation/certificate-calculation.model';
 
 describe('CalculationFormComponent', () => {
   let component: CalculationFormComponent;
@@ -29,6 +30,24 @@ describe('CalculationFormComponent', () => {
       .toBeTruthy();
   });
 
+  it('should use completedAt as sorting accessor for certificates', () => {
+    const completedAt = new Date('2025-06-01');
+
+    const mockCertificate = {
+      certificate: {
+        completedAt
+      }
+    } as CertificateCalculationModel;
+
+    const sortingAccessor =
+      component.certificateTableDataSource.columnDefs[0].sortingAccessor;
+
+    expect(sortingAccessor)
+      .toBeDefined();
+    expect(sortingAccessor!(mockCertificate))
+      .toBe(completedAt.getTime());
+  });
+
   it('should have correct amount of columns in table', () => {
     expect(component.degreeTableDataSource.columnDefs.length)
       .toEqual(6);
@@ -41,6 +60,7 @@ describe('CalculationFormComponent', () => {
       mockExperienceCalc = {
         experience: {
           name: 'Test Experience',
+          endDate: new Date('2025-06-01'),
           experienceType: {
             highlyRelevantPoints: 10,
             limitedRelevantPoints: 5,
@@ -49,6 +69,17 @@ describe('CalculationFormComponent', () => {
         },
         relevancy: Relevancy.STRONGLY
       } as ExperienceCalculationModel;
+    });
+
+    it('should use endDate as sorting accessor for experiences', () => {
+      const sortingAccessor =
+        component.experienceTableDataSource.columnDefs[0].sortingAccessor;
+
+      expect(sortingAccessor)
+        .toBeDefined();
+      expect(sortingAccessor!(mockExperienceCalc))
+        .toBe(new Date('2025-06-01')
+          .getTime());
     });
 
     it('should correctly map standard properties in columns via getValue', () => {
@@ -106,6 +137,7 @@ describe('CalculationFormComponent', () => {
       mockDegreeCalc = {
         degree: {
           name: 'Master of Science',
+          endDate: new Date('2025-06-01'),
           type: {
             highlyRelevantPoints: 100,
             limitedRelevantPoints: 50,
@@ -118,6 +150,17 @@ describe('CalculationFormComponent', () => {
           [Relevancy.POORLY]: { weight: 0 }
         }
       } as DegreeCalculationModel;
+    });
+
+    it('should use endDate as sorting accessor for degrees', () => {
+      const sortingAccessor =
+        component.degreeTableDataSource.columnDefs[0].sortingAccessor;
+
+      expect(sortingAccessor)
+        .toBeDefined();
+      expect(sortingAccessor!(mockDegreeCalc))
+        .toBe(new Date('2025-06-01')
+          .getTime());
     });
 
     it('should correctly map standard properties in degree columns via getValue', () => {

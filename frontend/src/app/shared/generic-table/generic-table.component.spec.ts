@@ -27,6 +27,8 @@ describe('GenericTableComponent', () => {
       GenCol.fromAttr<DegreeOverviewModel>('name'),
       GenCol.fromAttr<DegreeOverviewModel>('degreeTypeName'),
       GenCol.fromAttr<DegreeOverviewModel>('startDate'),
+      GenCol.fromAttr<DegreeOverviewModel>('endDate')
+        .withDateSortingAccessor((e: DegreeOverviewModel) => e.endDate),
       GenCol.fromAttr<DegreeOverviewModel>('id')
     ];
 
@@ -43,7 +45,7 @@ describe('GenericTableComponent', () => {
 
   it('should initialize columns and columnNames from the provided data source', () => {
     expect(component.columns().length)
-      .toBe(4);
+      .toBe(5);
     expect(component.columnNames())
       .toContain('degreeTypeName');
     expect(component.dataSource().data.length)
@@ -193,3 +195,5 @@ describe('GenericTableComponent', () => {
     });
   });
 });
+
+
