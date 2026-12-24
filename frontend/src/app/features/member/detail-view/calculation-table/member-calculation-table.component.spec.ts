@@ -70,7 +70,7 @@ describe('MemberCalculationTableComponent', () => {
         .toHaveBeenCalledWith(42, 7);
     });
 
-    it('should update calculationTable data when service returns data', () => {
+    it('should load calculations into calculationsResource when service returns data', () => {
       const calcData = [{ id: 1,
         points: 10 }] as CalculationModel[];
       memberServiceMock.getCalculationsByMemberIdAndOptionalRoleId?.mockReturnValue(of(calcData));
@@ -78,7 +78,7 @@ describe('MemberCalculationTableComponent', () => {
       fixture.componentRef.setInput('memberId', 1);
       fixture.detectChanges();
 
-      expect(component.calculationTable().data)
+      expect(component.calculationsResource.value())
         .toEqual(calcData);
     });
 
