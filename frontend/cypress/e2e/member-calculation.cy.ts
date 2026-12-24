@@ -375,4 +375,56 @@ describe('MemberCalculation', () => {
         .should('be.visible');
     });
   });
+
+  it('should autofill percentage weights based on checked relevancy checkboxes', () => {
+    memberDetailPage.visit(1)
+      .switchTab('Administrator');
+
+    memberDetailPage.addCalculation()
+      .click();
+
+    calculationDetailViewPage.setStatus('Aktiv');
+
+    degreeTableHelper.tableRows()
+      .first()
+      .then(($row) => {
+        const expectWeights = (strongly: string, normal: string, poorly: string) => {
+          degreeTableHelper.getPercentageInputField($row, Relevancy.STRONGLY)
+            .should('have.value', strongly);
+          degreeTableHelper.getPercentageInputField($row, Relevancy.NORMAL)
+            .should('have.value', normal);
+          degreeTableHelper.getPercentageInputField($row, Relevancy.POORLY)
+            .should('have.value', poorly);
+        };
+
+        degreeTableHelper.expandRow($row);
+
+        expectWeights('0', '0', '0');
+        degreeTableHelper.expectWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.STRONGLY);
+        expectWeights('100', '0', '0');
+        degreeTableHelper.expectNoWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.POORLY);
+        expectWeights('50', '0', '50');
+        degreeTableHelper.expectNoWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.NORMAL);
+        expectWeights('0', '0', '0');
+        degreeTableHelper.expectWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.NORMAL, false);
+        expectWeights('50', '0', '50');
+        degreeTableHelper.expectNoWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.POORLY, false);
+        expectWeights('100', '0', '0');
+        degreeTableHelper.expectNoWarning($row);
+
+        degreeTableHelper.setRowCheckboxRelevancy($row, Relevancy.STRONGLY, false);
+        expectWeights('0', '0', '0');
+        degreeTableHelper.expectWarning($row);
+      });
+  });
 });
