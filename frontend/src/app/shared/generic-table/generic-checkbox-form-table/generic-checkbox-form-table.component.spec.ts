@@ -132,22 +132,26 @@ describe('GenericCheckboxFormTableComponent', () => {
       fixture.detectChanges();
     };
 
+    const expectRelevancies = (expected: Partial<DegreeCalculationModel['relevancies']>): void => {
+      const { relevancies } = component.value()[0];
+      Object.values(Relevancy)
+        .forEach((relevancy) => {
+          expect(relevancies[relevancy])
+            .toEqual(expected[relevancy] ?? { checked: false,
+              weight: 0 });
+        });
+    };
+
     it('should autofill weight to 100 when 1 checkbox is checked', () => {
       const row = createUncheckedRow();
       setSingleRow(row);
 
       component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: true,
-          weight: 100 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: false,
-          weight: 0 });
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 100 }
+      });
     });
 
     it('should autofill weights to 50/50 when 2 checkboxes are checked', () => {
@@ -157,16 +161,12 @@ describe('GenericCheckboxFormTableComponent', () => {
       component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
       component.updateInputFields(component.value()[0], Relevancy.POORLY);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: true,
-          weight: 50 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: true,
-          weight: 50 });
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 50 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 50 }
+      });
     });
 
     it('should set all weights to 0 when all 3 checkboxes are checked', () => {
@@ -177,16 +177,14 @@ describe('GenericCheckboxFormTableComponent', () => {
       component.updateInputFields(component.value()[0], Relevancy.NORMAL);
       component.updateInputFields(component.value()[0], Relevancy.POORLY);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: true,
-          weight: 0 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: true,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: true,
-          weight: 0 });
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 0 },
+        [Relevancy.NORMAL]: { checked: true,
+          weight: 0 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 0 }
+      });
     });
 
     it('should recalculate weights to 50/50 when unchecking from 3 to 2 checkboxes', () => {
@@ -201,16 +199,12 @@ describe('GenericCheckboxFormTableComponent', () => {
 
       component.updateInputFields(component.value()[0], Relevancy.NORMAL);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: true,
-          weight: 50 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: true,
-          weight: 50 });
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 50 },
+        [Relevancy.POORLY]: { checked: true,
+          weight: 50 }
+      });
     });
 
     it('should recalculate weight to 100 when unchecking from 2 to 1 checkbox', () => {
@@ -223,16 +217,10 @@ describe('GenericCheckboxFormTableComponent', () => {
 
       component.updateInputFields(component.value()[0], Relevancy.POORLY);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: true,
-          weight: 100 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: false,
-          weight: 0 });
+      expectRelevancies({
+        [Relevancy.STRONGLY]: { checked: true,
+          weight: 100 }
+      });
     });
 
     it('should reset all weights to 0 when unchecking the last checkbox', () => {
@@ -243,16 +231,7 @@ describe('GenericCheckboxFormTableComponent', () => {
 
       component.updateInputFields(component.value()[0], Relevancy.STRONGLY);
 
-      const { relevancies } = component.value()[0];
-      expect(relevancies[Relevancy.STRONGLY])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.NORMAL])
-        .toEqual({ checked: false,
-          weight: 0 });
-      expect(relevancies[Relevancy.POORLY])
-        .toEqual({ checked: false,
-          weight: 0 });
+      expectRelevancies({});
     });
   });
 });
