@@ -34,7 +34,6 @@ public class CalculationPersistenceService extends PersistenceBase<Calculation, 
             case ACTIVE -> {
                 setPublicationFields(calculation);
                 setStateOfOldActiveCalculationsToArchived(calculation);
-                setDateOfArchival(calculation);
             }
             case ARCHIVED -> setDateOfArchival(calculation);
             default -> {
