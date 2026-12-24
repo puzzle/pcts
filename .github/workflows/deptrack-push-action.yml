@@ -37,6 +37,7 @@ jobs:
           ls -la
           cd ..
           ls -la
+          cat sbom-npm.json
 
       - name: 'Merge frontend and backend SBOMs'
         run: |
