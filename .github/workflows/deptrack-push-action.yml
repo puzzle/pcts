@@ -2,11 +2,11 @@
 name: 'Dependency Track Deployment'
 
 on:
-#  pull_request:
-#    types:
-#      - closed
-#    branches:
-#      - main
+  #  pull_request:
+  #    types:
+  #      - closed
+  #    branches:
+  #      - main
 
   push:
     branches:
@@ -14,7 +14,7 @@ on:
 
 jobs:
   generate-and-push-sbom:
-#    if: github.event.pull_request.merged == true
+    #    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     environment: STAGING
     steps:
@@ -32,9 +32,9 @@ jobs:
 
       - name: 'Generate SBOM for npm dependencies'
         working-directory: frontend
-        run: | 
+        run: |
           cdxgen -o ../sbom-npm.json -t npm .
-          ls -la frontend/
+          ls -la 
 
       - name: 'Merge frontend and backend SBOMs'
         run: |
