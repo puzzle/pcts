@@ -39,27 +39,26 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate)),
-  GenCol.fromAttr<DegreeOverviewModel>('name'),
-  GenCol.fromAttr('degreeTypeName')];
+const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate))
+  .withDateSortingAccessor((e: DegreeOverviewModel) => e.endDate),
+GenCol.fromAttr<DegreeOverviewModel>('name'),
+GenCol.fromAttr('degreeTypeName')];
 
 const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate)),
+  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate))
+    .withDateSortingAccessor((e: ExperienceOverviewModel) => e.endDate),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),
   GenCol.fromAttr('comment'),
   GenCol.fromAttr<ExperienceOverviewModel>('percent', [(p: number) => `${p} %`]),
   GenCol.fromAttr('experienceTypeName')
 ];
 
-const getCertificateColumns = (): GenCol<CertificateOverviewModel>[] => [GenCol.fromAttr('completedAt', [(d: Date) => {
-  return d ? formatDateLocale(d) : '';
-}]),
-GenCol.fromAttr('certificateTypeName'),
-GenCol.fromAttr('comment')];
-GenCol.fromAttr<CertificateOverviewModel>('completedAt', [(d: Date) => {
+const getCertificateColumns = (): GenCol<CertificateOverviewModel>[] => [GenCol.fromAttr<CertificateOverviewModel>('completedAt', [(d: Date) => {
   return d ? formatDateLocale(d) : '';
 }])
-  .withDateSortingAccessor((e: CertificateOverviewModel) => e.completedAt);
+  .withDateSortingAccessor((e: CertificateOverviewModel) => e.completedAt),
+GenCol.fromAttr('certificateTypeName'),
+GenCol.fromAttr('comment')];
 
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceOverviewModel>[] => [GenCol.fromCalculated('leadershipExperienceType', (e: LeadershipExperienceOverviewModel) => {
   return e.leadershipExperienceType ? e.leadershipExperienceType.name : '';
