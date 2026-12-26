@@ -8,12 +8,7 @@ import { CalculationState, calculationStateSortingPriority } from '../../../calc
 import { inject } from '@angular/core';
 import { ScopedTranslationService } from '../../../../shared/i18n-prefix.provider';
 import { CalculationModel } from '../../../calculations/calculationDto';
-
-const formatRange = (start: Date, end: Date | null): string => {
-  const s = formatDateLocale(start);
-  const e = end ? formatDateLocale(end) : 'heute';
-  return `${s} - ${e}`;
-};
+import { formatRange } from '../../../../shared/utils/DateHandler';
 
 export const getDegreeTable = () => new GenericTableDataSource(getDegreeColumns())
   .withLimit(10)
@@ -36,14 +31,14 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate))
+const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate, 'TODAY'))
   .withCustomSortingAccessor((e: DegreeOverviewModel) => new Date(e.startDate)
     .getTime()),
 GenCol.fromAttr<DegreeOverviewModel>('name'),
 GenCol.fromAttr('degreeTypeName')];
 
 const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate))
+  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate, 'TODAY'))
     .withCustomSortingAccessor((e: ExperienceOverviewModel) => new Date(e.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),

@@ -23,6 +23,7 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/autocomplete';
 import { InvalidTotalError } from '../../../shared/generic-table/error/invalid-total-error';
 import { HintBoxComponent } from '../../../shared/hint-box/hint-box.component';
+import { formatRange } from '../../../shared/utils/DateHandler';
 
 export interface NoRelevancyError<T extends RelevancyModel> extends ValidationError { kind: 'noRelevancy';
   row: T; }
@@ -56,18 +57,13 @@ const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>
   GenCol.fromAttr('points')];
 
 const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('name', (e: ExperienceCalculationModel) => e.experience.name),
+  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate, 'TODAY'))
+    .withCustomSortingAccessor((e: ExperienceCalculationModel) => new Date(e.experience.startDate)
+      .getTime()),
+  GenCol.fromCalculated('workName', (e: ExperienceCalculationModel) => `${e.experience.employer}\n${e.experience.name}`),
   GenCol.fromCalculated('highlyRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.highlyRelevantPoints),
   GenCol.fromCalculated('limitedRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.limitedRelevantPoints),
   GenCol.fromCalculated('littleRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.littleRelevantPoints),
-  GenCol.fromCalculated('points', (e: ExperienceCalculationModel) => {
-    switch (e.relevancy) {
-      case Relevancy.STRONGLY: return e.experience.experienceType.highlyRelevantPoints;
-      case Relevancy.NORMAL: return e.experience.experienceType.limitedRelevantPoints;
-      case Relevancy.POORLY: return e.experience.experienceType.littleRelevantPoints;
-      default: return 0;
-    }
-  }),
   GenCol.fromCalculated('errorCol', () => {})
 ];
 
