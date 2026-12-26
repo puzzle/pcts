@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.17.0](https://github.com/puzzle/pcts/compare/0.16.0...0.17.0) (2026-12-26)
+
+
+### Features
+
+* add life experience to calculation points  [#1096](https://github.com/puzzle/pcts/issues/1096) ([35ad3f1](https://github.com/puzzle/pcts/commit/35ad3f131e7ea53c9023153721cd57ecf97ae91f))
+* auto calculate values after checkbox selection on calculation form [#1028](https://github.com/puzzle/pcts/issues/1028) ([57975ed](https://github.com/puzzle/pcts/commit/57975edc884f7777d08a3cdd6c96f436ac9f1fe6))
+
+
+### Miscellaneous Chores
+
+* **deps:** update angularmaterial monorepo to v22.3.4 ([#1127](https://github.com/puzzle/pcts/issues/1127)) ([6cb370b](https://github.com/puzzle/pcts/commit/6cb370be0d543cac90f651fd3058bd6c13fc8a4f))
+* **deps:** update dependency @ngx-translate/core to v18.2.0 ([#1145](https://github.com/puzzle/pcts/issues/1145)) ([86cf501](https://github.com/puzzle/pcts/commit/86cf5016a84d76a341b4ba636272ddbc734e3f4f))
+* **deps:** update nginx/nginx-unprivileged docker tag to v1.31.11 ([#1126](https://github.com/puzzle/pcts/issues/1126)) ([3107898](https://github.com/puzzle/pcts/commit/31078989593a915211852a89b103e3f91e91bb7d))
+* fix dependecy track pipeline by switching to pnpm [#1118](https://github.com/puzzle/pcts/issues/1118) ([6bf02cd](https://github.com/puzzle/pcts/commit/6bf02cd84a2ac68cb6f39787d6e3f44fe30383e3))
+* ignore SonarQube rule about timezones [#1124](https://github.com/puzzle/pcts/issues/1124) ([b74e693](https://github.com/puzzle/pcts/commit/b74e693f34c1dc8f68b1b8f8f9af1465ecb43d4c))
+
+
+### Docs
+
+* showcase ui in readme  [#997](https://github.com/puzzle/pcts/issues/997) ([3f9ef50](https://github.com/puzzle/pcts/commit/3f9ef502447647a3848bfd6b77ce6451f537d414))
+
 ## [0.16.0](https://github.com/puzzle/pcts/compare/0.15.0...0.16.0) (2026-12-21)
 
 
