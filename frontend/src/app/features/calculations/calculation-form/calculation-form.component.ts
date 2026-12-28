@@ -1,4 +1,4 @@
-import { Component, effect, input, linkedSignal } from '@angular/core';
+import { Component, effect, inject, input, linkedSignal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { disabled, form, FormField, SchemaPath, validate, ValidationError } from '@angular/forms/signals';
 
@@ -24,6 +24,7 @@ import { MatOption } from '@angular/material/autocomplete';
 import { InvalidTotalError } from '../../../shared/generic-table/error/invalid-total-error';
 import { HintBoxComponent } from '../../../shared/hint-box/hint-box.component';
 import { formatRange } from '../../../shared/utils/DateHandler';
+import { ScopedTranslationService } from '../../../shared/i18n-prefix.provider';
 
 export interface NoRelevancyError<T extends RelevancyModel> extends ValidationError { kind: 'noRelevancy';
   row: T; }
@@ -56,8 +57,8 @@ const getCertificateColumns = (): GenCol<CertificateTypeModel>[] => [GenCol.from
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>[] => [GenCol.fromAttr('name'),
   GenCol.fromAttr('points')];
 
-const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate))
+const getExperienceColumns = (todayLabel: string): GenCol<ExperienceCalculationModel>[] => [
+  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate, todayLabel))
     .withCustomSortingAccessor((e: ExperienceCalculationModel) => new Date(e.experience.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceCalculationModel) => `${e.experience.employer}\n${e.experience.name}`),
@@ -123,11 +124,13 @@ export class CalculationFormComponent {
     validateWeightsAddingUpTo100(calc.degreeCalculations);
   });
 
+  private readonly scopedTranslation = inject(ScopedTranslationService);
+
   certificateTableDataSource = new GenericTableDataSource(getCertificateColumns());
 
   leadershipExperienceTableDataSource = new GenericTableDataSource(getLeadershipExperienceColumns());
 
-  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns());
+  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns(this.scopedTranslation.instant('TODAY')));
 
   degreeTableDataSource = new GenericTableDataSource(getDegreeColumns())
     .withDetailViewLink();

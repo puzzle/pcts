@@ -203,7 +203,8 @@
     "FORM": {
       "SAVE_FORM": "Speichern",
       "CANCEL": "Abbrechen"
-    }
+    },
+    "TODAY": "heute"
   },
   "ERROR": {
     "NOT_AUTHENTICATED": "Benutzer ist nicht oder falsch angemeldet.",
