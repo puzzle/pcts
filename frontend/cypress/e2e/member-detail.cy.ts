@@ -180,6 +180,24 @@ describe('MemberDetailView', () => {
       memberDetailPage.visit(1);
     });
 
+    afterEach(() => {
+      memberDetailPage.visit(1);
+      updateMemberRoles(1, () => {
+        formPage.hasRole('Developer')
+          .then((exists) => {
+            if (exists) {
+              formPage.removeRole('Developer');
+            }
+          });
+        formPage.hasRole('Intern')
+          .then((exists) => {
+            if (!exists) {
+              formPage.selectRole('Intern');
+            }
+          });
+      });
+    });
+
     it('should display role tab when adding a new role in member form', () => {
       updateMemberRoles(1, () => formPage.selectRole('Developer'));
 

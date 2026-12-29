@@ -111,6 +111,14 @@ class FormPage {
       .contains(roleName)
       .click();
   }
+
+  hasRole(roleName: string): Cypress.Chainable<boolean> {
+    return cy.get('mat-chip-grid')
+      .then((grid) => grid
+        .find('mat-chip-row')
+        .toArray()
+        .some((element) => element.textContent?.includes(roleName)));
+  }
 }
 
 export default new FormPage();

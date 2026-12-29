@@ -105,6 +105,7 @@ export default tsEslint.config(
         JQuery: 'readonly',
         Document: 'readonly',
         URL: 'readonly',
+        afterEach: 'readonly'
       },
     },
     rules: {
