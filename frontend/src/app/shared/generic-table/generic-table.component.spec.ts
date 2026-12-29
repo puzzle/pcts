@@ -1,38 +1,67 @@
+import { Component, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GenericTableComponent } from './generic-table.component';
-import { GenCol, GenericTableDataSource } from './generic-table-data-source';
+import { GenCol, TableConfig } from './table-config';
+import { RowDetailTemplateDirective } from './rowDetailTemplate.directive';
 import { DegreeOverviewModel } from '../../features/member/detail-view/cv/degree-overview.model';
 import { degreeOverviewList } from '../test/test-data';
-import {
-  GenericCvContentComponent
-} from '../../features/member/detail-view/generic-cv-content/generic-cv-content.component';
-import { signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
+@Component({
+  standalone: true,
+  imports: [GenericTableComponent,
+    RowDetailTemplateDirective],
+  template: `
+    <app-generic-table [config]="config" [data]="data" [idAttr]="idAttr">
+      @if (withDetail) {
+        <ng-template [appExpandableRow]="config" let-row>{{ row.name }}</ng-template>
+      }
+    </app-generic-table>
+  `
+})
+class TableHostComponent {
+  table = viewChild.required(GenericTableComponent<DegreeOverviewModel>);
+
+  config!: TableConfig<DegreeOverviewModel>;
+
+  data: DegreeOverviewModel[] = [];
+
+  idAttr?: keyof DegreeOverviewModel = 'id';
+
+  withDetail = true;
+}
 
 describe('GenericTableComponent', () => {
   let component: GenericTableComponent<DegreeOverviewModel>;
   let fixture: ComponentFixture<GenericTableComponent<DegreeOverviewModel>>;
-  let dataSource: GenericTableDataSource<DegreeOverviewModel>;
+  let config: TableConfig<DegreeOverviewModel>;
+  let columns: GenCol<DegreeOverviewModel>[];
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [GenericCvContentComponent]
+      imports: [GenericTableComponent,
+        TableHostComponent],
+      providers: [{ provide: TranslateService,
+        useValue: {
+          instant: (key: string) => key
+        } }]
     })
       .compileComponents();
 
     fixture = TestBed.createComponent(GenericTableComponent<DegreeOverviewModel>);
     component = fixture.componentInstance;
 
-    const columns = [
+    columns = [
       GenCol.fromAttr<DegreeOverviewModel>('name'),
       GenCol.fromAttr<DegreeOverviewModel>('degreeTypeName'),
       GenCol.fromAttr<DegreeOverviewModel>('startDate'),
       GenCol.fromAttr<DegreeOverviewModel>('id')
     ];
 
-    dataSource = new GenericTableDataSource(columns, degreeOverviewList);
+    config = new TableConfig<DegreeOverviewModel>(columns);
 
-    fixture.componentRef.setInput('dataSource', dataSource);
+    fixture.componentRef.setInput('config', config);
+    fixture.componentRef.setInput('data', degreeOverviewList);
     fixture.detectChanges();
   });
 
@@ -41,25 +70,25 @@ describe('GenericTableComponent', () => {
       .toBeTruthy();
   });
 
-  it('should initialize columns and columnNames from the provided data source', () => {
+  it('should initialize columns and columnNames from the provided config', () => {
     expect(component.columns().length)
       .toBe(4);
     expect(component.columnNames())
       .toContain('degreeTypeName');
-    expect(component.dataSource().data.length)
+    expect(component['matDataSource'].data.length)
       .toBe(3);
   });
 
   describe('Sorting Logic (Effect)', () => {
-    it('should assign the sortingAccessor to the data source via effect', () => {
-      expect(dataSource.sortingDataAccessor)
+    it('should assign the sortingAccessor to the matDataSource via effect', () => {
+      expect(component['matDataSource'].sortingDataAccessor)
         .toBeTruthy();
-      expect(dataSource.sort)
+      expect(component['matDataSource'].sort)
         .toBeTruthy();
     });
 
     it('should correctly sort Date objects using the accessor', () => {
-      const accessor = dataSource.sortingDataAccessor;
+      const accessor = component['matDataSource'].sortingDataAccessor;
       const row = degreeOverviewList[0];
 
       const dateResult = accessor(row, 'startDate');
@@ -72,7 +101,7 @@ describe('GenericTableComponent', () => {
     });
 
     it('should correctly sort Strings (case-insensitive)', () => {
-      const accessor = dataSource.sortingDataAccessor;
+      const accessor = component['matDataSource'].sortingDataAccessor;
       const row = degreeOverviewList[0];
 
       const stringResult = accessor(row, 'name');
@@ -83,7 +112,7 @@ describe('GenericTableComponent', () => {
 
   describe('Display and Formatting', () => {
     it('should retrieve values correctly using getDisplayValue', () => {
-      const col = dataSource.columnDefs.find((c) => c.columnName === 'name')!;
+      const col = config.columnDefs.find((c) => c.columnName === 'name')!;
       const row = degreeOverviewList[1];
 
       const val = component['getDisplayValue'](col, row);
@@ -94,9 +123,7 @@ describe('GenericTableComponent', () => {
   });
 
   describe('Interactions (Expansion & Filtering)', () => {
-    it('should toggle expansion and notify data source', () => {
-      const spy = jest.spyOn(dataSource, 'toggleIgnoreLimit');
-
+    it('should toggle expansion state', () => {
       expect(component.isExpanded())
         .toBe(false);
 
@@ -104,19 +131,24 @@ describe('GenericTableComponent', () => {
 
       expect(component.isExpanded())
         .toBe(true);
-      expect(spy)
-        .toHaveBeenCalled();
     });
 
     it('should detect if filter is applied', () => {
       expect(component.areEntriesCut())
         .toBe(false);
 
-      dataSource.hasMoreEntriesToDisplay.set(true);
+      fixture.componentRef.setInput('config', new TableConfig(columns)
+        .withLimit(1));
+      fixture.detectChanges();
 
       expect(component.areEntriesCut())
         .toBe(true);
-      dataSource.hasMoreEntriesToDisplay.set(false);
+
+      fixture.componentRef.setInput('config', config);
+      fixture.detectChanges();
+
+      expect(component.areEntriesCut())
+        .toBe(false);
     });
 
     describe('Router Integration', () => {
@@ -146,22 +178,29 @@ describe('GenericTableComponent', () => {
     });
 
     describe('Expandable Rows', () => {
-      it('should add expand colum to columnNames when isRowExpansionEnabled is true', () => {
-        (component as any).isRowExpansionEnabled = signal(true);
+      it('should add expand colum to columnNames when rowDetailTemplate is present', () => {
+        const hostFixture = TestBed.createComponent(TableHostComponent);
+        hostFixture.componentInstance.config = config;
+        hostFixture.componentInstance.data = degreeOverviewList;
+        hostFixture.componentInstance.idAttr = 'id';
+        hostFixture.componentInstance.withDetail = true;
+        hostFixture.detectChanges();
 
-        fixture.componentRef.setInput('dataSource', new GenericTableDataSource(dataSource.columnDefs, dataSource.data));
-
-        expect(component.columnNames())
+        expect(hostFixture.componentInstance.table()
+          .columnNames())
           .toContain('expand');
       });
 
-      it('should not add expand colum to columnNames when isRowExpansionEnabled is false', () => {
-        (component as any).isRowExpansionEnabled = signal(false);
-        fixture.componentRef.setInput('dataSource', dataSource);
+      it('should not add expand colum to columnNames when rowDetailTemplate is missing', () => {
+        const hostFixture = TestBed.createComponent(TableHostComponent);
+        hostFixture.componentInstance.config = config;
+        hostFixture.componentInstance.data = degreeOverviewList;
+        hostFixture.componentInstance.idAttr = 'id';
+        hostFixture.componentInstance.withDetail = false;
+        hostFixture.detectChanges();
 
-        fixture.componentRef.setInput('dataSource', new GenericTableDataSource(dataSource.columnDefs, dataSource.data));
-
-        expect(component.columnNames()).not.toContain('expand');
+        expect(hostFixture.componentInstance.table()
+          .columnNames()).not.toContain('expand');
       });
 
       describe('Expansion Toggle Logic', () => {
