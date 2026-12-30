@@ -5,7 +5,6 @@ import static ch.puzzle.pcts.util.TestData.ROLE_1_ID;
 import static ch.puzzle.pcts.util.TestDataModels.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,8 +35,6 @@ class CalculationTemplateBusinessServiceTest {
     private ExperienceBusinessService experienceBusinessService;
     @Mock
     private RoleBusinessService roleBusinessService;
-    @Mock
-    private CalculationBusinessService calculationBusinessService;
 
     @InjectMocks
     private CalculationTemplateBusinessService calculationTemplateBusinessService;
@@ -63,7 +60,6 @@ class CalculationTemplateBusinessServiceTest {
         when(experienceBusinessService.findAllByMember(member)).thenReturn(List.of(EXPERIENCE_2));
         when(leadershipExperienceBusinessService.findAllByMember(member)).thenReturn(List.of(LEADERSHIP_EXPERIENCE_1));
         when(certificateBusinessService.findAllByMember(member)).thenReturn(List.of(CERTIFICATE_1));
-        when(calculationBusinessService.sortCalculationsByEndDate(any(Calculation.class))).thenReturn(calculation);
 
         Calculation result = calculationTemplateBusinessService.getCalculationTemplate(memberId, roleId);
 
