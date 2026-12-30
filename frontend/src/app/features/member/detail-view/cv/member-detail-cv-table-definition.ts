@@ -1,5 +1,5 @@
 import { DegreeOverviewModel } from './degree-overview.model';
-import { GenCol, GenericTableDataSource } from '../../../../shared/generic-table/generic-table-data-source';
+import { GenCol, TableConfig } from '../../../../shared/generic-table/table-config';
 import { ExperienceOverviewModel } from './experience-overview.model';
 import { LeadershipExperienceOverviewModel } from './leadership-experience-overview.model';
 import { formatDateLocale } from '../../../../shared/format/date-format';
@@ -15,23 +15,23 @@ const formatRange = (start: Date, end: Date | null): string => {
   return `${s} - ${e}`;
 };
 
-export const getDegreeTable = () => new GenericTableDataSource(getDegreeColumns())
+export const getDegreeTable = () => new TableConfig(getDegreeColumns())
   .withLimit(10)
   .withDetailViewLink();
 
-export const getExperienceTable = () => new GenericTableDataSource(getExperienceColumns())
+export const getExperienceTable = () => new TableConfig(getExperienceColumns())
   .withLimit(10)
   .withDetailViewLink();
 
-export const getCertificateTable = () => new GenericTableDataSource(getCertificateColumns())
+export const getCertificateTable = () => new TableConfig(getCertificateColumns())
   .withLimit(10)
   .withDetailViewLink();
 
-export const getLeadershipExperienceTable = () => new GenericTableDataSource(getLeadershipExperienceColumns())
+export const getLeadershipExperienceTable = () => new TableConfig(getLeadershipExperienceColumns())
   .withLimit(10)
   .withDetailViewLink();
 
-export const getCalculationTable = () => new GenericTableDataSource(getCalculationColumns())
+export const getCalculationTable = () => new TableConfig(getCalculationColumns())
   .withLimit(10)
   .withDetailViewLink()
   .withSortedBy('state');

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GenericCheckboxFormTableComponent } from './generic-checkbox-form-table.component';
 import { degreeCalculation1, degreeCalculation2 } from '../../test/test-data';
 import { Relevancy } from '../../../features/calculations/relevancy.enum';
-import { GenCol, GenericTableDataSource } from '../generic-table-data-source';
+import { GenCol, TableConfig } from '../table-config';
 import { DegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation.dto';
 import { toDegreeCalculationModel } from '../../../features/calculations/degree-calculation/degree-calculation-mapper';
 
@@ -13,7 +13,7 @@ describe('GenericCheckboxFormTableComponent', () => {
   const degreeCalculations = [toDegreeCalculationModel(degreeCalculation1),
     toDegreeCalculationModel(degreeCalculation2)] as DegreeCalculationModel[];
 
-  const getTableData = () => new GenericTableDataSource(getColumns())
+  const getTableConfig = () => new TableConfig(getColumns())
     .withLimit(10)
     .withDetailViewLink();
 
@@ -35,7 +35,7 @@ describe('GenericCheckboxFormTableComponent', () => {
     fixture = TestBed.createComponent<GenericCheckboxFormTableComponent<DegreeCalculationModel>>(GenericCheckboxFormTableComponent);
 
     fixture.componentRef.setInput('value', degreeCalculations);
-    fixture.componentRef.setInput('table', getTableData());
+    fixture.componentRef.setInput('config', getTableConfig());
 
     component = fixture.componentInstance;
     await fixture.whenStable();

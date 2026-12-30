@@ -1,12 +1,12 @@
 @if (data().length > 0) {
   <table
     mat-table
-    [dataSource]="dataSource()"
+    [dataSource]="matDataSource"
     [trackBy]="trackRow"
     class="table member-table m-0"
     matSort
     [matSortDisabled]="disableSorting()"
-    [matSortActive]="disableSorting() ? '' : dataSource().sortedBy"
+    [matSortActive]="disableSorting() ? '' : config().sortedBy"
     matSortDirection="asc"
     data-testid="generic-table"
     multiTemplateDataRows
@@ -68,7 +68,7 @@
       mat-row
       *matRowDef="let row; columns: columnNames(); let index = dataIndex;"
       (click)="isRowExpansionEnabled() ? toggleRowExpansion(row) : this.entrySelected.emit(row)"
-      [class.cursor-pointer]="dataSource().shouldLink"
+      [class.cursor-pointer]="config().shouldLink"
       (keydown.enter)="isRowExpansionEnabled() ? toggleRowExpansion(row) : this.entrySelected.emit(row)"
       [class.row-background-gray]="index % 2 == 0"
       class="main-row"
