@@ -5,7 +5,6 @@ import { memberOverviewResolver } from './features/member/overview/member-overvi
 import { MemberOverviewComponent } from './features/member/overview/member-overview.component';
 import { provideI18nPrefix } from './shared/i18n-prefix.provider';
 import { MemberDetailViewComponent } from './features/member/detail-view/member-detail-view.component';
-import { tabResolver } from './features/member/detail-view/tab-resolver';
 import { authGuard } from './core/auth/guard/auth.guard';
 import { memberIdResolver } from './features/member/member-id-resolver';
 import { CertificateOverviewComponent } from './features/certificates/certificate-overview/certificate-overview.component';
@@ -18,6 +17,9 @@ import {
 } from './features/certificates/certificate-overview/filter.resolver';
 import { calculationResolver } from './features/calculations/calculation-resolver';
 import { calculationTemplateResolver } from './features/calculations/calculation-template-resolver';
+import {
+  MemberCalculationTableComponent
+} from './features/member/detail-view/calculation-table/member-calculation-table.component';
 
 export const routes: Routes = [
   {
@@ -46,13 +48,15 @@ export const routes: Routes = [
       {
         path: ':id',
         canActivate: [authGuard('selfOrAdmin')],
+        resolve: { memberId: memberIdResolver },
         children: [{
           path: '',
           component: MemberDetailViewComponent,
-          resolve:
-              { memberId: memberIdResolver,
-                tabIndex: tabResolver }
         },
+          {
+            path: 'role/:roleId',
+            component: MemberCalculationTableComponent
+          },
         {
           path: 'calculation/:calculationId',
           providers: [provideI18nPrefix('CALCULATION')],
