@@ -1,4 +1,10 @@
   <app-generic-table [dataSource]="table()" [disableSorting]="true">
+    <ng-template appColumnTemplate="workName" let-row>
+      @if (row.experience.employer; as employer) {
+        <b>{{ employer }}</b><br/>
+      }
+      {{ row.experience.name }}
+    </ng-template>
     <ng-template appColumnTemplate="highlyRelevant" let-row>
       <mat-radio-button [disabled]="disabled()" [checked]="shouldBeChecked(row, Relevancy.STRONGLY)" [name]=getIndexOfRow(row) (change)="changeData(row, Relevancy.STRONGLY)"/>
     </ng-template>

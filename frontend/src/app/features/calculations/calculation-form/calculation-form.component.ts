@@ -1,4 +1,4 @@
-import { Component, effect, input, linkedSignal } from '@angular/core';
+import { Component, effect, inject, input, linkedSignal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { disabled, form, FormField, SchemaPath, validate, ValidationError } from '@angular/forms/signals';
 
@@ -23,6 +23,8 @@ import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/autocomplete';
 import { InvalidTotalError } from '../../../shared/generic-table/error/invalid-total-error';
 import { HintBoxComponent } from '../../../shared/hint-box/hint-box.component';
+import { formatRange } from '../../../shared/utils/DateHandler';
+import { ScopedTranslationService } from '../../../shared/i18n-prefix.provider';
 
 export interface NoRelevancyError<T extends RelevancyModel> extends ValidationError { kind: 'noRelevancy';
   row: T; }
@@ -55,19 +57,16 @@ const getCertificateColumns = (): GenCol<CertificateTypeModel>[] => [GenCol.from
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>[] => [GenCol.fromAttr('name'),
   GenCol.fromAttr('points')];
 
-const getExperienceColumns = (): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('name', (e: ExperienceCalculationModel) => e.experience.name),
+const getExperienceColumns = (scopedTranslation = inject(ScopedTranslationService)): GenCol<ExperienceCalculationModel>[] => [
+  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => {
+    return formatRange(e.experience.startDate, e.experience.endDate, scopedTranslation.instant('TODAY'));
+  })
+    .withCustomSortingAccessor((e: ExperienceCalculationModel) => new Date(e.experience.startDate)
+      .getTime()),
+  GenCol.fromCalculated('workName', (e: ExperienceCalculationModel) => `${e.experience.employer}\n${e.experience.name}`),
   GenCol.fromCalculated('highlyRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.highlyRelevantPoints),
   GenCol.fromCalculated('limitedRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.limitedRelevantPoints),
   GenCol.fromCalculated('littleRelevant', (e: ExperienceCalculationModel) => e.experience.experienceType.littleRelevantPoints),
-  GenCol.fromCalculated('points', (e: ExperienceCalculationModel) => {
-    switch (e.relevancy) {
-      case Relevancy.STRONGLY: return e.experience.experienceType.highlyRelevantPoints;
-      case Relevancy.NORMAL: return e.experience.experienceType.limitedRelevantPoints;
-      case Relevancy.POORLY: return e.experience.experienceType.littleRelevantPoints;
-      default: return 0;
-    }
-  }),
   GenCol.fromCalculated('errorCol', () => {})
 ];
 

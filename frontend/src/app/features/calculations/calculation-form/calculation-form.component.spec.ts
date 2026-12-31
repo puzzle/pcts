@@ -41,6 +41,9 @@ describe('CalculationFormComponent', () => {
       mockExperienceCalc = {
         experience: {
           name: 'Test Experience',
+          employer: 'Test company',
+          startDate: new Date('2024-01-01'),
+          endDate: new Date('2025-01-01'),
           experienceType: {
             highlyRelevantPoints: 10,
             limitedRelevantPoints: 5,
@@ -51,42 +54,29 @@ describe('CalculationFormComponent', () => {
       } as ExperienceCalculationModel;
     });
 
-    it('should correctly map standard properties in columns via getValue', () => {
+    it('should map experience columns in order via getValue', () => {
+      const mockExp = mockExperienceCalc;
       const [
-        nameCol,
+        dateRangeCol,
+        workNameCol,
         highlyCol,
         limitedCol,
-        littleCol
+        littleCol,
+        errorCol
       ] = component.experienceTableDataSource.columnDefs;
 
-      expect(nameCol.getValue(mockExperienceCalc))
-        .toBe('Test Experience');
-      expect(highlyCol.getValue(mockExperienceCalc))
+      expect(workNameCol.getValue(mockExp))
+        .toBe('Test company\nTest Experience');
+      expect(dateRangeCol.getValue(mockExp))
+        .toContain(' - ');
+      expect(highlyCol.getValue(mockExp))
         .toBe(10);
-      expect(limitedCol.getValue(mockExperienceCalc))
+      expect(limitedCol.getValue(mockExp))
         .toBe(5);
-      expect(littleCol.getValue(mockExperienceCalc))
+      expect(littleCol.getValue(mockExp))
         .toBe(2);
-    });
-
-    const relevancyCases = [
-      { relevancy: Relevancy.STRONGLY,
-        expected: 10 },
-      { relevancy: Relevancy.NORMAL,
-        expected: 5 },
-      { relevancy: Relevancy.POORLY,
-        expected: 2 },
-      { relevancy: 'UNKNOWN_RELEVANCY' as any,
-        expected: 0 }
-    ];
-
-    relevancyCases.forEach(({ relevancy, expected }) => {
-      it(`should calculate points correctly for ${relevancy} relevancy`, () => {
-        mockExperienceCalc.relevancy = relevancy;
-        const pointsCol = component.experienceTableDataSource.columnDefs[4];
-        expect(pointsCol.getValue(mockExperienceCalc))
-          .toEqual(expected);
-      });
+      expect(errorCol.getValue(mockExp))
+        .toBeUndefined();
     });
   });
 

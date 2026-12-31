@@ -175,6 +175,8 @@
       "LIMITED_RELEVANT": "Bedingt relevant",
       "LITTLE_RELEVANT": "Wenig relevant",
       "ERROR_COL": "",
+      "WORK_NAME": "Position",
+      "DATE_RANGE": "Zeitraum",
       "HINT_BOX": {
         "HINT": "Hinweis",
         "WARNING": "Warnung"
@@ -201,7 +203,8 @@
     "FORM": {
       "SAVE_FORM": "Speichern",
       "CANCEL": "Abbrechen"
-    }
+    },
+    "TODAY": "heute"
   },
   "ERROR": {
     "NOT_AUTHENTICATED": "Benutzer ist nicht oder falsch angemeldet.",
