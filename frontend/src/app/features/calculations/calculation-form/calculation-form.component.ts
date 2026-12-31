@@ -57,8 +57,10 @@ const getCertificateColumns = (): GenCol<CertificateTypeModel>[] => [GenCol.from
 const getLeadershipExperienceColumns = (): GenCol<LeadershipExperienceTypeModel>[] => [GenCol.fromAttr('name'),
   GenCol.fromAttr('points')];
 
-const getExperienceColumns = (todayLabel: string): GenCol<ExperienceCalculationModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => formatRange(e.experience.startDate, e.experience.endDate, todayLabel))
+const getExperienceColumns = (scopedTranslation = inject(ScopedTranslationService)): GenCol<ExperienceCalculationModel>[] => [
+  GenCol.fromCalculated('dateRange', (e: ExperienceCalculationModel) => {
+    return formatRange(e.experience.startDate, e.experience.endDate, scopedTranslation.instant('TODAY'));
+  })
     .withCustomSortingAccessor((e: ExperienceCalculationModel) => new Date(e.experience.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceCalculationModel) => `${e.experience.employer}\n${e.experience.name}`),
@@ -124,13 +126,11 @@ export class CalculationFormComponent {
     validateWeightsAddingUpTo100(calc.degreeCalculations);
   });
 
-  private readonly scopedTranslation = inject(ScopedTranslationService);
-
   certificateTableDataSource = new GenericTableDataSource(getCertificateColumns());
 
   leadershipExperienceTableDataSource = new GenericTableDataSource(getLeadershipExperienceColumns());
 
-  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns(this.scopedTranslation.instant('TODAY')));
+  experienceTableDataSource = new GenericTableDataSource(getExperienceColumns());
 
   degreeTableDataSource = new GenericTableDataSource(getDegreeColumns())
     .withDetailViewLink();

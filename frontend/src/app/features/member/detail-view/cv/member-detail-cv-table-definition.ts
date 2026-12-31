@@ -31,8 +31,7 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => {
-  const scopedTranslationService = inject(ScopedTranslationService);
+const getDegreeColumns = (scopedTranslationService = inject(ScopedTranslationService)): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => {
   return formatRange(e.startDate, e.endDate, scopedTranslationService.instant('TODAY'));
 })
   .withCustomSortingAccessor((e: DegreeOverviewModel) => new Date(e.startDate)
@@ -40,9 +39,8 @@ const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalcul
 GenCol.fromAttr<DegreeOverviewModel>('name'),
 GenCol.fromAttr('degreeTypeName')];
 
-const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
+const getExperienceColumns = (scopedTranslationService = inject(ScopedTranslationService)): GenCol<ExperienceOverviewModel>[] => [
   GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => {
-    const scopedTranslationService = inject(ScopedTranslationService);
     return formatRange(e.startDate, e.endDate, scopedTranslationService.instant('TODAY'));
   })
     .withCustomSortingAccessor((e: ExperienceOverviewModel) => new Date(e.startDate)
