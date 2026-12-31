@@ -72,7 +72,7 @@ describe('DateHandler', () => {
         .toBe('01.01.2024 - 30.06.2024');
     });
 
-    it('should format an open-ended range with "heute" when end is null', () => {
+    it('should format an open-ended correctly when end is null', () => {
       const start = new Date('2024-06-01T00:00:00Z');
       const result = formatRange(start, null, 'TODAY');
 
