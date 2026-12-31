@@ -36,7 +36,6 @@ import { MemberService } from '../member.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ExperienceOverviewModel } from './cv/experience-overview.model';
 import { RolePointsModel } from './RolePointsModel';
-import { ScopedTranslationService } from '../../../shared/i18n-prefix.provider';
 
 @Component({
   selector: 'app-member-detail-view',
@@ -71,8 +70,6 @@ export class MemberDetailViewComponent {
   private readonly experienceService = inject(ExperienceService);
 
   private readonly leadershipExperienceService = inject(LeadershipExperienceService);
-
-  private readonly scopedTranslation = inject(ScopedTranslationService);
 
   tabIndex = input.required<number>();
 
@@ -109,11 +106,11 @@ export class MemberDetailViewComponent {
 
   leadershipExperienceData = computed(() => this.memberOverviewResource.value()?.cv.leadershipExperiences ?? []);
 
-  readonly experienceTable = getExperienceTable(this.scopedTranslation.instant('TODAY'));
+  readonly experienceTable = getExperienceTable();
 
   readonly certificateTable = getCertificateTable();
 
-  readonly degreeTable = getDegreeTable(this.scopedTranslation.instant('TODAY'));
+  readonly degreeTable = getDegreeTable();
 
   readonly leadershipExperienceTable = getLeadershipExperienceTable();
 

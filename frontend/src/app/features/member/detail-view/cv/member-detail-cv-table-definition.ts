@@ -10,11 +10,13 @@ import { ScopedTranslationService } from '../../../../shared/i18n-prefix.provide
 import { CalculationModel } from '../../../calculations/calculationDto';
 import { formatRange } from '../../../../shared/utils/DateHandler';
 
-export const getDegreeTable = (todayLabel: string) => new GenericTableDataSource(getDegreeColumns(todayLabel))
+const scopedTranslationService = inject(ScopedTranslationService);
+
+export const getDegreeTable = () => new GenericTableDataSource(getDegreeColumns())
   .withLimit(10)
   .withDetailViewLink();
 
-export const getExperienceTable = (todayLabel: string) => new GenericTableDataSource(getExperienceColumns(todayLabel))
+export const getExperienceTable = () => new GenericTableDataSource(getExperienceColumns())
   .withLimit(10)
   .withDetailViewLink();
 
@@ -31,14 +33,14 @@ export const getCalculationTable = () => new GenericTableDataSource(getCalculati
   .withDetailViewLink()
   .withSortedBy('state');
 
-const getDegreeColumns = (todayLabel: string): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate, todayLabel))
+const getDegreeColumns = (): GenCol<DegreeOverviewModel>[] => [GenCol.fromCalculated('dateRange', (e: DegreeOverviewModel) => formatRange(e.startDate, e.endDate, scopedTranslationService.instant('TODAY')))
   .withCustomSortingAccessor((e: DegreeOverviewModel) => new Date(e.startDate)
     .getTime()),
 GenCol.fromAttr<DegreeOverviewModel>('name'),
 GenCol.fromAttr('degreeTypeName')];
 
-const getExperienceColumns = (todayLabel: string): GenCol<ExperienceOverviewModel>[] => [
-  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate, todayLabel))
+const getExperienceColumns = (): GenCol<ExperienceOverviewModel>[] => [
+  GenCol.fromCalculated('dateRange', (e: ExperienceOverviewModel) => formatRange(e.startDate, e.endDate, scopedTranslationService.instant('TODAY')))
     .withCustomSortingAccessor((e: ExperienceOverviewModel) => new Date(e.startDate)
       .getTime()),
   GenCol.fromCalculated('workName', (e: ExperienceOverviewModel) => `${e.employer}\n${e.name}`),
@@ -64,7 +66,6 @@ const getCalculationColumns = (): GenCol<CalculationModel>[] => [
     return e.points.toFixed(2);
   }),
   GenCol.fromAttr<CalculationModel>('state', [(s: CalculationState) => {
-    const scopedTranslationService = inject(ScopedTranslationService);
     return scopedTranslationService.instant(s);
   }])
     .withCustomSortingAccessor((e) => calculationStateSortingPriority[e.state]),
