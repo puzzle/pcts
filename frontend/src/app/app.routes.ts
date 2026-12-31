@@ -52,11 +52,11 @@ export const routes: Routes = [
         children: [{
           path: '',
           component: MemberDetailViewComponent,
-          children: [{
+        },
+          {
             path: 'role/:roleId',
             component: MemberCalculationTableComponent
-          }]
-        },
+          },
         {
           path: 'calculation/:calculationId',
           providers: [provideI18nPrefix('CALCULATION')],
